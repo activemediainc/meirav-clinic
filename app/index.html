@@ -237,12 +237,13 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
   .row{flex-wrap:wrap}
   .row .end{width:100%;justify-content:flex-start;padding-inline-start:76px}
   .row.simple .end{width:auto;padding-inline-start:0}
-  .grid3{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:minmax(0,1fr)}
+  .field input[type=date],.field input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:42px;text-align:start}
   .backdrop{align-items:flex-end;padding:0}
   .sheet{width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:env(safe-area-inset-bottom,0px)}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
-@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+@media (max-width:420px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 
