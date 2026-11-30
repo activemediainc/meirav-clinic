@@ -1364,6 +1364,9 @@ function sessionSheet(id, preset={}){
       if(past && st.value==="scheduled") st.value="done"; else if(!past && st.value==="done") st.value="scheduled"; };
     form.elements.date.addEventListener("change",autoStatus); form.elements.time.addEventListener("change",autoStatus);
     form.elements.mode.addEventListener("change",()=>{ const r=form.elements.mode.value==="remote"; document.getElementById("zoom-field").hidden=!r; if(r && !zoomAutoOn() && !form.elements.zoomJoinUrl.value) form.elements.zoomJoinUrl.value=S.settings.zoomPersonalLink||""; });
+    /* New session: an empty time field fills with the next half hour (16:09 -> 16:30) when first tapped. */
+    if(!id){ const tm=form.elements.time; const fill=()=>{ if(tm.value) return; const n=new Date(); let m=n.getHours()*60+n.getMinutes(); m=(Math.floor(m/30)+1)*30%1440; tm.value=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+      tm.addEventListener("pointerdown",fill); tm.addEventListener("focus",fill); }
     if(!id) form.elements.clientId.addEventListener("change",()=>{ const c=S.clients.get(form.elements.clientId.value); if(c){ form.elements.fee.value=c.fee; form.elements.mode.value=c.mode||"in_person"; form.elements.mode.dispatchEvent(new Event("change")); } });
   });
 }
