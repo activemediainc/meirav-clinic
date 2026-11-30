@@ -227,6 +227,10 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
   .nav-btn{flex-direction:column;gap:2px;font-size:.72rem;padding:6px 4px;flex:1;align-items:center;text-align:center}
   main{padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .mobile-lang{display:inline-flex}
+  .topline{row-gap:8px}
+  .topline h1{flex:1 1 100%}
+  .topline .sub{order:1}
+  .topline > :not(h1):not(.sub){order:2}
   h1{font-size:1.35rem}
   .profile{grid-template-columns:minmax(0,1fr)}
   .balance-card{text-align:start}
