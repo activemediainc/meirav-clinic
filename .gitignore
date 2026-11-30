@@ -1,0 +1,11 @@
+# Never commit client data, exports or secrets
+*.backup.json
+*-export*.json
+clinic-data*.json
+.env*
+.dev.vars
+.wrangler/
+# Build output (made by the workflow)
+pwa/site/index.html
+pwa/site/sw.js
+pwa/site/.nojekyll

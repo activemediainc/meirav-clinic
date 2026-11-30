@@ -1,0 +1,1827 @@
+<title>הקליניקה של מירב</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap">
+<style>
+/* Layout: side rail on desktop, bottom tab bar on phone; one working column of rows and ledgers. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --surface-2:#e8efec; --ink:#1b2523; --muted:#5a6966; --line:#d6dfdc;
+  --accent:#2c6b5f; --accent-ink:#ffffff; --accent-soft:#d9ebe5;
+  --private:#5b5aa8; --private-soft:#e6e5f6;
+  --good:#2b7340; --good-soft:#dcefe0; --warn:#9a4f17; --warn-soft:#f7e5d6; --danger:#a32f2f; --danger-soft:#f6dede;
+  --shadow:0 10px 30px rgba(20,40,35,.16);
+  --f-display:"Rubik","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant","Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111716; --surface:#192120; --surface-2:#212b29; --ink:#e4ebe9; --muted:#9caaa6; --line:#2c3836;
+  --accent:#7cc0b0; --accent-ink:#0d1a17; --accent-soft:#1e3a34;
+  --private:#aeadf0; --private-soft:#2a2a48;
+  --good:#86c99a; --good-soft:#1c3324; --warn:#e5a16c; --warn-soft:#3a2a1c; --danger:#ef8c8c; --danger-soft:#3b1f1f;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111716; --surface:#192120; --surface-2:#212b29; --ink:#e4ebe9; --muted:#9caaa6; --line:#2c3836;
+  --accent:#7cc0b0; --accent-ink:#0d1a17; --accent-soft:#1e3a34;
+  --private:#aeadf0; --private-soft:#2a2a48;
+  --good:#86c99a; --good-soft:#1c3324; --warn:#e5a16c; --warn-soft:#3a2a1c; --danger:#ef8c8c; --danger-soft:#3b1f1f;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+a.btn{color:inherit;text-decoration:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:1.6rem;font-weight:600}
+h2{font-size:1.15rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;display:flex;flex-direction:column;gap:4px;
+  padding-block:20px;padding-inline:12px;border-inline-end:1px solid var(--line);background:var(--surface)}
+.brand{font-family:var(--f-display);font-weight:600;font-size:1.05rem;padding:4px 10px 18px;color:var(--accent)}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:.8rem}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:start;color:var(--muted);font-weight:600}
+.nav-btn svg{width:20px;height:20px;flex:none}
+.nav-btn:hover{background:var(--surface-2);color:var(--ink)}
+.nav-btn[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.rail .spacer{flex:1}
+.lang-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+
+main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topline h1{flex:1;min-width:0}
+.topline .sub{color:var(--muted);font-size:.95rem;width:100%}
+.mobile-lang{display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;
+  padding:9px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.btn.ghost{border-color:transparent;background:none;color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger-soft)}
+.btn.danger.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn svg{width:18px;height:18px}
+
+.banner{border:1px solid var(--warn-soft);background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:var(--r);font-weight:500}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi .label{color:var(--muted);font-size:.85rem;font-weight:600}
+.kpi .value{font-family:var(--f-display);font-size:1.5rem;font-weight:600}
+.kpi.owed .value{color:var(--warn)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{flex:1}
+.panel-head .meta{color:var(--muted);font-size:.9rem}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:0}
+.row.click{cursor:pointer}
+.row.click:hover{background:var(--surface-2)}
+.row .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .title{font-weight:600;overflow-wrap:anywhere}
+.row .detail{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.row .end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.when{flex:none;width:64px;text-align:center;border-radius:8px;background:var(--surface-2);padding:6px 4px;line-height:1.15}
+.when b{display:block;font-family:var(--f-display);font-size:1.1rem}
+.when span{font-size:.75rem;color:var(--muted)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty p{margin:0;max-width:44ch}
+.group-label{padding:8px 16px;background:var(--surface-2);color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between}
+
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.danger{background:var(--danger-soft);color:var(--danger)}
+.chip.muted{background:var(--surface-2);color:var(--muted)}
+.chip.accent{background:var(--accent-soft);color:var(--accent)}
+.paybox{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 10px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--muted);background:var(--surface)}
+.paybox input{width:16px;height:16px;margin:0;accent-color:var(--good);pointer-events:none}
+.paybox.owed{border-color:var(--danger-soft);color:var(--danger);background:var(--danger-soft)}
+.paybox.on{border-color:var(--good-soft);color:var(--good);background:var(--good-soft)}
+.picklist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.picklist{max-height:260px}
+.picklist label.pick{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.picklist label.pick:last-child{border-bottom:0}
+.field .picklist input[type="checkbox"]{width:18px;height:18px;padding:0;margin:0;border:0;accent-color:var(--good);flex:none}
+.picklist .pd{flex:1;min-width:0}
+.picklist .pf{font-weight:700}
+.calbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calbar h2{flex:1;min-width:0;font-size:1.2rem}
+.navbtns{display:inline-flex;gap:4px}
+.navbtns .btn{padding:7px 11px}
+.calwrap{overflow-x:auto}
+.tgrid{display:grid;grid-template-columns:52px repeat(var(--days),minmax(var(--colmin),1fr));min-width:0}
+.tgrid .dh{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 4px;text-align:center;cursor:pointer}
+.tgrid .dh b{display:block;font-family:var(--f-display);font-size:1.15rem}
+.tgrid .dh span{display:block;font-size:.78rem;color:var(--muted);font-weight:600}
+.tgrid .dh.today b{background:var(--accent);color:var(--accent-ink);border-radius:999px;display:inline-block;min-width:2em;padding:0 6px}
+.tgrid .corner{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.tgrid .hours{position:relative}
+.tgrid .hours div{height:var(--hh);font-size:.72rem;color:var(--muted);text-align:center;transform:translateY(-.6em)}
+.tgrid .col{position:relative;border-inline-start:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}
+.tgrid .col.today{background-color:color-mix(in srgb,var(--accent-soft) 35%,transparent)}
+.slot{position:absolute;inset-inline:0;height:calc(var(--hh)/2);cursor:copy}
+.slot:hover{background:color-mix(in srgb,var(--accent-soft) 70%,transparent)}
+.ev{position:absolute;border-radius:6px;padding:3px 6px;font-size:.78rem;line-height:1.25;overflow:hidden;cursor:pointer;border-inline-start:3px solid var(--accent);background:var(--accent-soft);color:var(--ink);z-index:1}
+.ev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev span{color:var(--muted);white-space:nowrap}
+.ev.owed{border-color:var(--danger);background:var(--danger-soft)}
+.ev.paid{border-color:var(--good);background:var(--good-soft)}
+.ev.cancelled{border-color:var(--line);background:var(--surface-2);opacity:.75}
+.ev.cancelled b{text-decoration:line-through}
+.nowline{position:absolute;inset-inline:0;height:2px;background:var(--danger);z-index:3}
+.nowline::before{content:"";position:absolute;inset-inline-start:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mgrid .wd{padding:8px 6px;font-size:.78rem;font-weight:700;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+.mcell{min-height:104px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.mcell:nth-child(7n+8){border-inline-start:0}
+.mcell.out{background:var(--bg);color:var(--muted)}
+.mcell .dn{font-weight:700;font-size:.85rem;align-self:flex-start;padding:0 6px;border-radius:999px}
+.mcell.today .dn{background:var(--accent);color:var(--accent-ink)}
+.mchip{font-size:.74rem;border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--accent-soft);border-inline-start:3px solid var(--accent)}
+.mchip.owed{background:var(--danger-soft);border-color:var(--danger)}
+.mchip.paid{background:var(--good-soft);border-color:var(--good)}
+.mchip.cancelled{background:var(--surface-2);border-color:var(--line);text-decoration:line-through}
+.mmore{font-size:.72rem;color:var(--muted);font-weight:700}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 8px 10px;gap:2px}
+.cgrid .wd{text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);padding:4px 0}
+.cday{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:10px;cursor:pointer;min-width:0}
+.cday .num{font-weight:600;font-size:.95rem;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.cday.out{color:var(--muted);opacity:.55}
+.cday.today .num{color:var(--accent);font-weight:800}
+.cday.sel .num{background:var(--ink);color:var(--bg)}
+.cday.sel.today .num{background:var(--accent);color:var(--accent-ink)}
+.dots{display:flex;gap:2px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dots i.owed{background:var(--danger)} .dots i.paid{background:var(--good)}
+@media (max-width:720px){ .mcell{min-height:64px} .mchip .nm{display:none} .mgrid .wd{font-size:.7rem;padding:6px 2px} }
+.chip.private{background:var(--private-soft);color:var(--private)}
+.ev.private{border-color:var(--private);background:var(--private-soft)}
+.mchip.private{background:var(--private-soft);border-color:var(--private)}
+.dots i.private{background:var(--private)}
+.amount{font-weight:700}
+.amount.owed{color:var(--warn)}
+.amount.credit{color:var(--good)}
+
+.seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:180px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px}
+
+.profile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.facts{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--muted)}
+.facts span b{color:var(--ink);font-weight:600}
+.balance-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;text-align:center;min-width:170px}
+.balance-card .value{font-family:var(--f-display);font-size:1.7rem;font-weight:600}
+.balance-card .label{color:var(--muted);font-size:.85rem;font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notes{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+
+.settings{display:flex;flex-direction:column;gap:14px;padding:16px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-weight:600;font-size:.9rem}
+.field .hint{color:var(--muted);font-size:.82rem}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;width:100%}
+.field textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+.backdrop{position:fixed;inset:0;background:rgba(10,20,18,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.sheet{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.sheet-head h2{flex:1}
+.sheet-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.sheet-foot{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap;position:sticky;bottom:0;background:var(--surface)}
+.sheet-foot .grow{flex:1}
+.x{border:0;background:none;cursor:pointer;font-size:1.4rem;line-height:1;color:var(--muted);padding:4px 8px}
+.future{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:.88rem}
+
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));inset-inline-start:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:999px;font-weight:600;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+[dir="rtl"] .toast{transform:translateX(50%)}
+
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;gap:0;z-index:40;
+    padding-block:6px calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));
+    border-inline-end:0;border-top:1px solid var(--line)}
+  .brand,.rail .spacer,.rail .lang-btn{display:none}
+  .nav-btn{flex-direction:column;gap:2px;font-size:.72rem;padding:6px 4px;flex:1;align-items:center;text-align:center}
+  main{padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .mobile-lang{display:inline-flex}
+  h1{font-size:1.35rem}
+  .profile{grid-template-columns:minmax(0,1fr)}
+  .balance-card{text-align:start}
+  .row{flex-wrap:wrap}
+  .row .end{width:100%;justify-content:flex-start;padding-inline-start:76px}
+  .row.simple .end{width:auto;padding-inline-start:0}
+  .grid3{grid-template-columns:1fr 1fr}
+  .backdrop{align-items:flex-end;padding:0}
+  .sheet{width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Main"></nav>
+  <main id="main"><div class="wrap"><div class="empty"><p>טוען…</p></div></div></main>
+</div>
+<div id="layer"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- Text in both languages ---------- */
+const T = {
+ he:{
+  appName:"הקליניקה של מירב", appSub:"לקוחות, פגישות ותשלומים",
+  overview:"סקירה", clients:"לקוחות", sessions:"פגישות", payments:"תשלומים", settings:"הגדרות",
+  switchLang:"English", loading:"טוען את הנתונים…", slow:"הנתונים עדיין לא נטענו. ייתכן שאין חיבור לאינטרנט.",
+  localMode:"מצב תצוגה בלבד: הנתונים כאן לא נשמרים. כדי לשמור, יש לפתוח את האפליקציה כשמחוברים לחשבון Claude.",
+  owedTotal:"חובות פתוחים", incomeMonth:"התקבל החודש", heldMonth:"פגישות שהתקיימו החודש", upcomingWeek:"פגישות ב־7 הימים הקרובים",
+  todayAndNext:"היום והימים הקרובים", openBalances:"לקוחות עם יתרת חוב", needsUpdate:"פגישות שעברו וממתינות לעדכון",
+  needsUpdateHint:"סמני אם הפגישה התקיימה כדי שתיכנס לחיוב.",
+  noUpcoming:"אין פגישות מתוכננות לשבוע הקרוב.", noBalances:"אין חובות פתוחים. כל הלקוחות שילמו.",
+  newClient:"לקוח חדש", newSession:"פגישה חדשה", newPayment:"רישום תשלום",
+  searchClients:"חיפוש לפי שם או טלפון", showArchived:"הצגת לקוחות בארכיון", archived:"בארכיון",
+  noClients:"עדיין אין לקוחות. אפשר להוסיף לקוח ראשון, או לטעון נתוני דוגמה כדי לראות איך זה עובד.",
+  loadExamples:"טעינת נתוני דוגמה", noMatch:"לא נמצאו לקוחות שמתאימים לחיפוש.",
+  owes:"חייב/ת", credit:"זכות", settled:"מאוזן", balance:"יתרה",
+  lastSession:"פגישה אחרונה", nextSession:"פגישה הבאה", perSession:"לפגישה",
+  edit:"עריכה", back:"חזרה ללקוחות", copyStatement:"העתקת סיכום חוב",
+  copied:"הסיכום הועתק. אפשר להדביק בוואטסאפ או במייל.", copyFail:"לא הצלחתי להעתיק. אפשר לסמן את הטקסט ולהעתיק ידנית.",
+  clientSessions:"פגישות", clientPayments:"תשלומים", noClientSessions:"עדיין אין פגישות ללקוח הזה.", noClientPayments:"עדיין לא נרשמו תשלומים.",
+  phone:"טלפון", email:"אימייל", fee:"מחיר לפגישה", notes:"הערות", name:"שם מלא", defaultMode:"סוג פגישה רגיל",
+  notesHint:"הערות אדמיניסטרטיביות בלבד (למשל ימים קבועים או הסדר תשלום).",
+  in_person:"בקליניקה", remote:"זום",
+  status:"סטטוס", scheduled:"מתוכננת", done:"התקיימה", cancelled:"בוטלה בזמן", late_cancel:"ביטול מאוחר (בחיוב)",
+  statusHint:"ביטול מאוחר נכנס לחיוב, ביטול בזמן לא.",
+  markDone:"התקיימה", paid:"שולם", partial:"שולם חלקית", unpaid:"לא שולם", noCharge:"ללא חיוב",
+  filterUpcoming:"קרובות", filterPast:"עברו", filterUnpaid:"לא שולמו", filterAll:"הכול",
+  noSessions:"אין פגישות להצגה בתצוגה הזו.",
+  client:"לקוח/ה", date:"תאריך", time:"שעה", duration:"משך (דקות)", type:"סוג", zoomLink:"קישור לזום",
+  zoomHint:"נלקח מהקישור הקבוע שבהגדרות. אפשר לשנות לפגישה הזו.", zoomAutoHint:"בשמירה תיווצר פגישת זום חדשה עם קישור ייחודי. אפשר גם להדביק קישור משלך.", zoomAutoHas:"קישור ייחודי לפגישה הזו, נוצר בזום.",
+  zoomAuto:"ליצור פגישת זום נפרדת לכל טיפול", zoomAutoSetHint:"בשמירת פגישה בזום תיווצר פגישה חדשה בחשבון הזום שלך, עם קישור ייחודי וחדר המתנה. הזזה או ביטול באפליקציה יעדכנו גם את הזום.", zoomFailed:"לא הצלחנו ליצור את הפגישה בזום ({msg}). אפשר ללחוץ שוב על שמירה כדי לשמור בלי זום.", zoomFailedPersonal:"לא הצלחנו ליצור את הפגישה בזום ({msg}). אפשר ללחוץ שוב על שמירה כדי לשמור עם הקישור הקבוע שלך.", zoomCreated:"נשמר. נוצרה פגישת זום עם קישור ייחודי", zoomDelFailed:"הפגישה נמחקה מהאפליקציה, אבל לא מהזום. אפשר למחוק אותה ידנית בזום.",
+  calendarSoon:"הסנכרון לגוגל קלנדר כבוי. אפשר להפעיל אותו בהגדרות, תחת זום ויומן.",
+  openZoom:"פתיחת זום", openCalendar:"ביומן",
+  amount:"סכום", method:"אמצעי תשלום", receipt:"מספר קבלה", note:"הערה",
+  cash:"מזומן", bit:"ביט", paybox:"פייבוקס", transfer:"העברה בנקאית", check:"צ׳ק", card:"כרטיס אשראי", other:"אחר",
+  noPayments:"עדיין לא נרשמו תשלומים.", monthTotal:"סה״כ",
+  save:"שמירה", cancel:"ביטול", del:"מחיקה", delArm:"לחיצה נוספת תמחק לצמיתות",
+  archive:"העברה לארכיון", unarchive:"החזרה מהארכיון",
+  deleteClientWarn:"מחיקת לקוח מוחקת גם את כל הפגישות והתשלומים שלו.",
+  saved:"נשמר", deleted:"נמחק", saveFail:"השמירה נכשלה. בדקי את החיבור לאינטרנט ונסי שוב.",
+  required:"צריך למלא שם", pickClient:"צריך לבחור לקוח/ה", amountRequired:"צריך לרשום סכום גדול מאפס",
+  defaults:"ברירות מחדל", defaultFee:"מחיר רגיל לפגישה", defaultDuration:"משך פגישה רגיל (דקות)",
+  language:"שפה", exampleData:"נתוני דוגמה", exampleHint:"נתוני הדוגמה מסומנים ״(דוגמה)״. אפשר למחוק אותם בכל רגע בלי לגעת בשאר הנתונים.",
+  removeExamples:"מחיקת נתוני הדוגמה", examplesLoaded:"נתוני הדוגמה נטענו", examplesRemoved:"נתוני הדוגמה נמחקו",
+  privacy:"פרטיות", privacyText:"הנתונים נשמרים בחשבון Claude של מי שמשתמשת באפליקציה, ונראים רק לה. גם מי שיצר את האפליקציה לא רואה אותם.",
+  example:"(דוגמה)", today:"היום", tomorrow:"מחר",
+  statementHead:"סיכום פגישות שטרם שולמו", statementTotal:"סה״כ לתשלום",
+  sessionsCount:"פגישות", minutes:"דק׳", recordPaymentFor:"רישום תשלום",
+  paidBox:"שולם", paidHint:"פגישה שהתקיימה ולא סומנה כשולמה נספרת כחוב.", coversSessions:"עבור הפגישות", coversHint:"הפגישות שמסומנות כאן יסומנו כשולמו. הסכום מחושב לפיהן ואפשר לשנות אותו.", noUnpaidFor:"אין ללקוח/ה פגישות שלא שולמו.", pickClientFirst:"בוחרים לקוח/ה, והפגישות שלא שולמו יופיעו כאן.", pickAll:"סימון הכול", pickNone:"ניקוי", prepay:"מראש", payDeleteNote:"מחיקת התשלום תסמן את הפגישות שלו כלא שולמו.",
+  privateEvent:"אירוע פרטי", newPrivate:"אירוע פרטי", eventTitle:"כותרת", eventLocation:"מקום", titleRequired:"צריך לכתוב כותרת", allDayish:"בלי שעה",
+  privateHint:"אירוע פרטי לא קשור ללקוח ולא נכנס לחשבון התשלומים. כשהסנכרון פועל הוא נשמר גם ביומן.",
+  copyInvite:"העתקת הזמנה לוואטסאפ", copyLinkOnly:"העתקת הקישור בלבד", copiedInvite:"הועתק. אפשר להדביק בוואטסאפ.",
+  noSessionsDay:"אין פגישות ביום הזה.", noClientYet:"לבחור לקוח/ה",
+  cv_day:"יום", cv_week:"שבוע", cv_month:"חודש", cv_list:"רשימה",
+  pullLast:"בדיקה אחרונה מול היומן", pullNever:"עדיין לא נבדק מול היומן. אפשר ללחוץ על עדכון מהיומן.", pullStats:"{e} אירועים ביומן, {l} פגישות מקושרות, {a} נוספו, {m} עודכנו, {r} נמחקו", syncOff:"הסנכרון ליומן כבוי בהגדרות", h_calendar_timeout:"היומן לא ענה בזמן. ייתכן שמחכה אישור גישה בחלון אחר.",
+  pullBtn:"עדכון מהיומן", pullNone:"אין שינויים ביומן", pullEmpty:"היומן החזיר תשובה ריקה, לא שיניתי כלום. כדאי לנסות שוב.", pullDone:"עודכן מהיומן: {a} נוספו, {m} זזו, {c} נמחקו", cancelledInCal:"בוטלה ביומן גוגל",
+  connections:"זום ויומן", zoomPersonal:"קישור הזום הקבוע שלי", zoomPasscode:"סיסמת זום", zoomPersonalHint:"הקישור ייכנס אוטומטית לכל פגישה בזום.",
+  calendarSync:"סנכרון פגישות לגוגל קלנדר", calendarSyncHint:"סנכרון בשני הכיוונים. שמירה באפליקציה יוצרת או מעדכנת אירוע ביומן, וביטול או מחיקה מסירים אותו. הזזה של אירוע ביומן מעדכנת את הפגישה, ומחיקה שלו מוחקת את הפגישה (פגישה ששולמה נשארת ומסומנת כבוטלה). הלקוח לא מקבל הזמנה.",
+  testConn:"בדיקת חיבור ליומן", connOk:"החיבור ליומן עובד", conflict:"יש ביומן אירוע אחר באותה שעה: {list}. לחיצה נוספת על שמירה תשמור בכל זאת.",
+  calFailed:"{msg} לחיצה נוספת על שמירה תשמור בלי לעדכן את היומן.", noTimeNoCal:"פגישה בלי שעה לא נכנסת ליומן. צריך לבחור שעה, או לכבות את הסנכרון בהגדרות.",
+  savedCal:"נשמר ונכנס ליומן", removedCal:"הוסר מהיומן", calDeleteFailed:"לא הצלחתי להסיר מהיומן: {msg} הפגישה לא נמחקה.", syncing:"מעדכן את היומן…", inCalendar:"ביומן",
+  h_connect_calendar:"גוגל קלנדר לא מחובר לחשבון Claude. צריך להוסיף אותו בהגדרות של Claude תחת Connectors.", h_reconnect_calendar:"צריך להתחבר מחדש לגוגל קלנדר בהגדרות של Claude.",
+  h_calendar_not_allowed:"לאפליקציה אין הרשאה ליומן. צריך לאשר את הגישה בתפריט ההרשאות של הדף.", h_calendar_needs_approval:"צריך לאשר לאפליקציה גישה ליומן בחלון שנפתח.",
+  h_choose_calendar_account:"צריך לבחור באיזה חשבון גוגל להשתמש.", h_calendar_error:"גוגל קלנדר החזיר שגיאה.", h_zoom:"חסר קישור זום קבוע בהגדרות.", h_not_connected:"מהדף הזה אין גישה ליומן.",
+  calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
+ },
+ en:{
+  appName:"Meirav's Practice", appSub:"Clients, sessions and payments",
+  overview:"Overview", clients:"Clients", sessions:"Sessions", payments:"Payments", settings:"Settings",
+  switchLang:"עברית", loading:"Loading your data…", slow:"Your data hasn't loaded yet. You may be offline.",
+  localMode:"Preview only: nothing here is saved. To save, open the app while signed in to Claude.",
+  owedTotal:"Outstanding", incomeMonth:"Received this month", heldMonth:"Sessions held this month", upcomingWeek:"Sessions in the next 7 days",
+  todayAndNext:"Today and coming days", openBalances:"Clients with a balance due", needsUpdate:"Past sessions to update",
+  needsUpdateHint:"Mark whether each session took place so it is charged.",
+  noUpcoming:"No sessions scheduled for the coming week.", noBalances:"No open balances. Everyone is paid up.",
+  newClient:"New client", newSession:"New session", newPayment:"Record payment",
+  searchClients:"Search by name or phone", showArchived:"Show archived clients", archived:"Archived",
+  noClients:"No clients yet. Add your first client, or load example data to see how it works.",
+  loadExamples:"Load example data", noMatch:"No clients match your search.",
+  owes:"Owes", credit:"Credit", settled:"Settled", balance:"Balance",
+  lastSession:"Last session", nextSession:"Next session", perSession:"per session",
+  edit:"Edit", back:"Back to clients", copyStatement:"Copy balance summary",
+  copied:"Summary copied. Paste it into WhatsApp or email.", copyFail:"Couldn't copy. Select the text and copy it yourself.",
+  clientSessions:"Sessions", clientPayments:"Payments", noClientSessions:"No sessions for this client yet.", noClientPayments:"No payments recorded yet.",
+  phone:"Phone", email:"Email", fee:"Fee per session", notes:"Notes", name:"Full name", defaultMode:"Usual session type",
+  notesHint:"Administrative notes only (e.g. regular day, payment arrangement).",
+  in_person:"In clinic", remote:"Zoom",
+  status:"Status", scheduled:"Scheduled", done:"Held", cancelled:"Cancelled in time", late_cancel:"Late cancellation (charged)",
+  statusHint:"Late cancellations are charged; timely ones are not.",
+  markDone:"Held", paid:"Paid", partial:"Part paid", unpaid:"Unpaid", noCharge:"No charge",
+  filterUpcoming:"Upcoming", filterPast:"Past", filterUnpaid:"Unpaid", filterAll:"All",
+  noSessions:"No sessions in this view.",
+  client:"Client", date:"Date", time:"Time", duration:"Length (min)", type:"Type", zoomLink:"Zoom link",
+  zoomHint:"Taken from your personal link in Settings. You can change it for this session.", zoomAutoHint:"A new Zoom meeting with its own link is created when you save. You can also paste your own link.", zoomAutoHas:"This session's own link, created in Zoom.",
+  zoomAuto:"Create a separate Zoom meeting for each session", zoomAutoSetHint:"Saving a Zoom session creates a new meeting in your Zoom account, with its own link and a waiting room. Moving or cancelling it in the app updates Zoom too.", zoomFailed:"Could not create the Zoom meeting ({msg}). Press Save again to save without Zoom.", zoomFailedPersonal:"Could not create the Zoom meeting ({msg}). Press Save again to use your personal link.", zoomCreated:"Saved. Zoom meeting created with its own link", zoomDelFailed:"Deleted from the app, but not from Zoom. You can delete it in Zoom yourself.",
+  calendarSoon:"Google Calendar sync is off. You can turn it on in Settings, under Zoom and calendar.",
+  openZoom:"Open Zoom", openCalendar:"In calendar",
+  amount:"Amount", method:"Method", receipt:"Receipt no.", note:"Note",
+  cash:"Cash", bit:"Bit", paybox:"PayBox", transfer:"Bank transfer", check:"Cheque", card:"Credit card", other:"Other",
+  noPayments:"No payments recorded yet.", monthTotal:"Total",
+  save:"Save", cancel:"Cancel", del:"Delete", delArm:"Tap again to delete for good",
+  archive:"Archive", unarchive:"Restore from archive",
+  deleteClientWarn:"Deleting a client also deletes all their sessions and payments.",
+  saved:"Saved", deleted:"Deleted", saveFail:"Couldn't save. Check your connection and try again.",
+  required:"Name is required", pickClient:"Choose a client", amountRequired:"Enter an amount above zero",
+  defaults:"Defaults", defaultFee:"Usual fee per session", defaultDuration:"Usual session length (min)",
+  language:"Language", exampleData:"Example data", exampleHint:"Example records are marked “(example)”. You can delete them any time without touching your own data.",
+  removeExamples:"Delete example data", examplesLoaded:"Example data loaded", examplesRemoved:"Example data deleted",
+  privacy:"Privacy", privacyText:"Data is saved in the Claude account of the person using the app and is visible only to them. Not even the person who made the app can see it.",
+  example:"(example)", today:"Today", tomorrow:"Tomorrow",
+  statementHead:"Unpaid sessions", statementTotal:"Total due",
+  sessionsCount:"sessions", minutes:"min", recordPaymentFor:"Record payment",
+  paidBox:"Paid", paidHint:"A held session that is not ticked as paid counts as owed.", coversSessions:"For sessions", coversHint:"Ticked sessions will be marked paid. The amount is the sum of them and you can change it.", noUnpaidFor:"This client has no unpaid sessions.", pickClientFirst:"Choose a client and their unpaid sessions appear here.", pickAll:"Select all", pickNone:"Clear", prepay:"in advance", payDeleteNote:"Deleting this payment marks its sessions as unpaid again.",
+  privateEvent:"Private event", newPrivate:"Private event", eventTitle:"Title", eventLocation:"Place", titleRequired:"Enter a title", allDayish:"No time",
+  privateHint:"A private event has no client and is not part of payments. When sync is on, it is also saved to the calendar.",
+  copyInvite:"Copy WhatsApp invite", copyLinkOnly:"Copy link only", copiedInvite:"Copied. Paste it into WhatsApp.",
+  noSessionsDay:"No sessions on this day.", noClientYet:"choose a client",
+  cv_day:"Day", cv_week:"Week", cv_month:"Month", cv_list:"List",
+  pullLast:"Last calendar check", pullNever:"Not checked against the calendar yet. Press Update from calendar.", pullStats:"{e} events in calendar, {l} linked sessions, {a} added, {m} updated, {r} deleted", syncOff:"Calendar sync is off in Settings", h_calendar_timeout:"The calendar didn't answer in time. An access prompt may be waiting.",
+  pullBtn:"Update from calendar", pullNone:"No changes in the calendar", pullEmpty:"The calendar returned nothing, so nothing was changed. Try again.", pullDone:"Updated from calendar: {a} added, {m} moved, {c} deleted", cancelledInCal:"Cancelled in Google Calendar",
+  connections:"Zoom and calendar", zoomPersonal:"My personal Zoom link", zoomPasscode:"Zoom passcode", zoomPersonalHint:"Added automatically to every Zoom session.",
+  calendarSync:"Sync sessions to Google Calendar", calendarSyncHint:"Two-way. Saving in the app creates or updates a calendar event, and cancelling or deleting removes it. Moving an event in the calendar updates the session, and deleting it deletes the session (a paid session is kept and marked cancelled). Clients are not invited.",
+  testConn:"Test calendar connection", connOk:"Calendar connection works", conflict:"Your calendar already has something at this time: {list}. Press Save again to save anyway.",
+  calFailed:"{msg} Press Save again to save without updating the calendar.", noTimeNoCal:"A session without a time can't go into the calendar. Pick a time, or turn off sync in Settings.",
+  savedCal:"Saved and added to calendar", removedCal:"Removed from calendar", calDeleteFailed:"Couldn't remove it from the calendar: {msg} The session was not deleted.", syncing:"Updating calendar…", inCalendar:"In calendar",
+  h_connect_calendar:"Google Calendar isn't connected to your Claude account. Add it in Claude settings under Connectors.", h_reconnect_calendar:"Reconnect Google Calendar in Claude settings.",
+  h_calendar_not_allowed:"This page isn't allowed to use your calendar. Allow it in the page's permissions menu.", h_calendar_needs_approval:"Approve calendar access in the window that opened.",
+  h_choose_calendar_account:"Choose which Google account to use.", h_calendar_error:"Google Calendar returned an error.", h_zoom:"Add your personal Zoom link in Settings.", h_not_connected:"This page can't reach your calendar here.",
+  calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
+ }
+};
+const METHODS=["bit","cash","transfer","paybox","check","card","other"];
+const STATUSES=["scheduled","done","late_cancel","cancelled"];
+const CHARGED=new Set(["done","late_cancel"]);
+/* A session counts as owed once it took place: marked held / late-cancelled, or still "scheduled" but its time has passed. */
+function isPast(date, time){ const n=new Date(); const today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+  return date<today || (date===today && !!time && time<=n.toTimeString().slice(0,5)); }
+function isCharged(s){ if(s.kind==="private") return false; return CHARGED.has(s.status) || (s.status==="scheduled" && isPast(s.date, s.time)); }
+
+let lang = (()=>{ try{ return localStorage.getItem("lang")==="en"?"en":"he"; }catch{ return "he"; } })();
+const t = k => (T[lang][k] ?? T.he[k] ?? k);
+const locale = () => lang==="he" ? "he-IL" : "en-GB";
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="he" ? "rtl" : "ltr";
+  document.title = t("appName");
+}
+
+/* ---------- Calendar + Zoom scheduler (from integrations/scheduler.js, exports removed) ---------- */
+const Sched = (() => {
+/**
+ * Meirav clinic app – Google Calendar + Zoom scheduling module.
+ *
+ * Dependency-free ES module that runs in the browser (desktop and phone).
+ *
+ *   import { createScheduler } from './scheduler.js';
+ *   const s = createScheduler({ mode: 'demo' });            // no real accounts
+ *   const s = createScheduler({ mode: 'connector', zoomPersonalLink });  // inside a claude.ai Artifact (v1)
+ *   const s = createScheduler({ mode: 'live', googleClientId, zoomFunctionUrl }); // standalone website (later)
+ *   await s.connectGoogle();                                 // live mode only, shows Google sign-in
+ *   const r = await s.scheduleSession({ client:{name,email}, start, durationMin, mode:'remote' });
+ *   // r = { sessionId, calendarEventId, calendarLink, zoomMeetingId, zoomJoinUrl, invitedClient }
+ *   await s.updateSession(r, { start, durationMin, mode });
+ *   await s.cancelSession(r);
+ *   await s.checkConflicts(start, durationMin);             // -> [{start,end}] busy slots
+ *
+ * Three backends, same interface:
+ * - 'demo'      everything in memory, no accounts. For trying the flow.
+ * - 'connector' (v1) runs inside a claude.ai Artifact. Artifact pages cannot fetch other
+ *               hosts, so Google Calendar is reached through the viewer's claude.ai
+ *               "Google Calendar" connector (Artifact `mcp` capability). Zoom: Meirav's
+ *               fixed personal meeting link (with waiting room) is put into each remote
+ *               session. No Google Cloud project, no Zoom app.
+ * - 'live'      standalone website. Direct Google OAuth + a per-session Zoom meeting via
+ *               a small serverless function. More setup; use if the app leaves claude.ai.
+ *
+ * Design notes ('live')
+ * - Google Calendar is called straight from the browser with a short-lived (1 hour)
+ *   access token from Google Identity Services. Nothing is stored on a server.
+ * - Zoom's API needs a secret and blocks browser calls, so Zoom goes through a tiny
+ *   serverless function (see zoom-function/worker.js). The browser sends its Google
+ *   token; the function checks it belongs to Meirav before touching Zoom.
+ * - Privacy: the calendar event title holds only the client's first name, and
+ *   clinical notes never leave the app (they are not written to Google or Zoom).
+ *
+ * ASSUMPTIONS (marked so they can be changed):
+ * - A1: Time zone is Asia/Jerusalem.
+ * - A2: Default session length is 50 minutes.
+ * - A3: Remote sessions use Zoom; in-person sessions use the clinic address as location.
+ * - A4: The client is NOT invited (Roy's decision, 28 Nov 2026). Events go only to Meirav's
+ *       calendar; she sends the Zoom link herself. sendInvite:true per session overrides it.
+ */
+
+const DEFAULTS = {
+  timeZone: 'Asia/Jerusalem',          // A1
+  durationMin: 50,                      // A2
+  clinicAddress: "מלצ'ט 35, תל אביב",   // A3 (Roy, 28 Nov 2026)
+  calendarId: 'primary',
+  titleTemplate: { he: 'פגישה טיפולית – {firstName}', en: 'Therapy session – {firstName}' },
+  lang: 'he',
+  reminderMinutes: [60 * 24, 60],       // email a day before, popup an hour before
+};
+
+const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.freebusy email';
+const CAL_API = 'https://www.googleapis.com/calendar/v3';
+
+const TEXT = {
+  he: {
+    remoteDesc: (url, pwd) => `פגישה בזום\nקישור: ${url}${pwd ? `\nסיסמה: ${pwd}` : ''}`,
+    inPersonDesc: (addr) => (addr ? `פגישה בקליניקה\n${addr}` : 'פגישה בקליניקה'),
+    footer: 'לביטול או שינוי, נא ליצור קשר עם מירב.',
+  },
+  en: {
+    remoteDesc: (url, pwd) => `Zoom session\nLink: ${url}${pwd ? `\nPasscode: ${pwd}` : ''}`,
+    inPersonDesc: (addr) => (addr ? `In-person session\n${addr}` : 'In-person session'),
+    footer: 'To cancel or reschedule, please contact Meirav.',
+  },
+};
+
+class SchedulerError extends Error {
+  constructor(code, message, cause) {
+    super(message);
+    this.code = code;   // 'not_connected' | 'google_api' | 'zoom' | 'invalid_input' | 'auth'
+    this.cause = cause;
+  }
+}
+
+function createScheduler(options = {}) {
+  const cfg = { ...DEFAULTS, ...options };
+  if (cfg.mode === 'connector') return createConnectorBackend(cfg);
+  if (cfg.mode !== 'live') return createDemoBackend(cfg);
+  if (!cfg.googleClientId) throw new SchedulerError('invalid_input', 'googleClientId is required in live mode');
+  return createLiveBackend(cfg);
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+function firstName(name = '') {
+  return String(name).trim().split(/\s+/)[0] || '';
+}
+
+function buildTitle(cfg, client) {
+  const tpl = cfg.titleTemplate[cfg.lang] || cfg.titleTemplate.he;
+  return tpl.replace('{firstName}', firstName(client.name)).replace('{name}', client.name || '');
+}
+
+function validate(input) {
+  if (!input || !input.client || !input.client.name) throw new SchedulerError('invalid_input', 'client.name is required');
+  const start = new Date(input.start);
+  if (Number.isNaN(start.getTime())) throw new SchedulerError('invalid_input', 'start must be a valid date/time');
+  if (!['in_person', 'remote'].includes(input.mode)) throw new SchedulerError('invalid_input', "mode must be 'in_person' or 'remote'");
+  if (input.client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.client.email)) {
+    throw new SchedulerError('invalid_input', 'client.email is not a valid address');
+  }
+}
+
+function endOf(start, durationMin) {
+  return new Date(new Date(start).getTime() + durationMin * 60000);
+}
+
+/** Builds the Google Calendar event resource. Exported for tests. */
+function buildEvent(cfg, s, zoom) {
+  const t = TEXT[cfg.lang] || TEXT.he;
+  const start = new Date(s.start);
+  const end = endOf(start, s.durationMin);
+  const desc = [s.mode === 'remote' && zoom ? t.remoteDesc(zoom.joinUrl, zoom.password) : t.inPersonDesc(cfg.clinicAddress), '', t.footer].join('\n');
+  const event = {
+    summary: buildTitle(cfg, s.client),
+    description: desc,
+    location: s.mode === 'remote' && zoom ? zoom.joinUrl : cfg.clinicAddress || undefined,
+    start: { dateTime: start.toISOString(), timeZone: cfg.timeZone },
+    end: { dateTime: end.toISOString(), timeZone: cfg.timeZone },
+    visibility: 'private',
+    guestsCanSeeOtherGuests: false,
+    guestsCanInviteOthers: false,
+    reminders: { useDefault: false, overrides: cfg.reminderMinutes.map((m, i) => ({ method: i === 0 ? 'email' : 'popup', minutes: m })) },
+    extendedProperties: { private: { meiravApp: '1', sessionMode: s.mode, zoomMeetingId: zoom ? String(zoom.id) : '' } },
+  };
+  if (s.sendInvite && s.client.email) event.attendees = [{ email: s.client.email, displayName: s.client.name }];
+  return event;
+}
+
+function normalize(input, cfg) {
+  return {
+    client: { name: input.client.name, email: input.client.email || '' },
+    start: new Date(input.start).toISOString(),
+    durationMin: Number(input.durationMin) || cfg.durationMin,
+    mode: input.mode,
+    sendInvite: input.sendInvite === true, // A4: off unless asked for
+  };
+}
+
+/* ------------------------------------------------------------------ live backend */
+
+function createLiveBackend(cfg) {
+  let token = null; // { access_token, expiresAt } kept in memory only
+  let tokenClient = null;
+  const fetchFn = cfg.fetch || globalThis.fetch.bind(globalThis);
+
+  async function loadGis() {
+    if (globalThis.google?.accounts?.oauth2) return;
+    await new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'https://accounts.google.com/gsi/client';
+      el.async = true;
+      el.onload = resolve;
+      el.onerror = () => reject(new SchedulerError('auth', 'Could not load Google sign-in'));
+      document.head.appendChild(el);
+    });
+  }
+
+  function requestToken(prompt) {
+    return new Promise((resolve, reject) => {
+      tokenClient.callback = (resp) => {
+        if (resp.error) return reject(new SchedulerError('auth', resp.error_description || resp.error));
+        token = { access_token: resp.access_token, expiresAt: Date.now() + (resp.expires_in - 60) * 1000 };
+        resolve();
+      };
+      tokenClient.error_callback = (e) => reject(new SchedulerError('auth', e?.message || 'Google sign-in was closed'));
+      tokenClient.requestAccessToken({ prompt });
+    });
+  }
+
+  async function connectGoogle({ hint } = {}) {
+    await loadGis();
+    tokenClient = google.accounts.oauth2.initTokenClient({ client_id: cfg.googleClientId, scope: GOOGLE_SCOPES, hint, callback: () => {} });
+    await requestToken('consent');
+    return true;
+  }
+
+  async function accessToken() {
+    if (!tokenClient) throw new SchedulerError('not_connected', 'Connect Google first');
+    if (!token || Date.now() > token.expiresAt) await requestToken(''); // silent refresh while signed in
+    return token.access_token;
+  }
+
+  async function gcal(method, path, body, query = {}) {
+    const qs = new URLSearchParams(query).toString();
+    const res = await fetchFn(`${CAL_API}${path}${qs ? `?${qs}` : ''}`, {
+      method,
+      headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 204 || res.status === 410) return null; // 410 = already deleted
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new SchedulerError('google_api', data.error?.message || `Google Calendar error ${res.status}`, data);
+    return data;
+  }
+
+  async function zoom(method, path, body) {
+    if (!cfg.zoomFunctionUrl) throw new SchedulerError('zoom', 'zoomFunctionUrl is not configured');
+    const res = await fetchFn(`${cfg.zoomFunctionUrl.replace(/\/$/, '')}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new SchedulerError('zoom', data.error || `Zoom error ${res.status}`, data);
+    return data;
+  }
+
+  const createZoom = (s) => zoom('POST', '/meetings', { topic: buildTitle(cfg, s.client), start: s.start, durationMin: s.durationMin, timeZone: cfg.timeZone });
+  const sendUpdates = (s) => (s.sendInvite && s.client.email ? 'all' : 'none');
+  const calPath = (id = '') => `/calendars/${encodeURIComponent(cfg.calendarId)}/events${id ? `/${encodeURIComponent(id)}` : ''}`;
+
+  async function scheduleSession(input) {
+    validate(input);
+    const s = normalize(input, cfg);
+    const z = s.mode === 'remote' ? await createZoom(s) : null;
+    let ev;
+    try {
+      ev = await gcal('POST', calPath(), buildEvent(cfg, s, z), { sendUpdates: sendUpdates(s) });
+    } catch (e) {
+      if (z) await zoom('DELETE', `/meetings/${z.id}`).catch(() => {}); // don't leave an orphan Zoom meeting
+      throw e;
+    }
+    return result(s, ev, z);
+  }
+
+  async function updateSession(prev, changes) {
+    const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
+    validate(s);
+    let z = prev.zoomMeetingId ? { id: prev.zoomMeetingId, joinUrl: prev.zoomJoinUrl, password: prev.zoomPassword } : null;
+    if (s.mode === 'remote' && !z) z = await createZoom(s);
+    else if (s.mode === 'remote' && z) await zoom('PATCH', `/meetings/${z.id}`, { topic: buildTitle(cfg, s.client), start: s.start, durationMin: s.durationMin, timeZone: cfg.timeZone });
+    else if (s.mode === 'in_person' && z) { await zoom('DELETE', `/meetings/${z.id}`); z = null; }
+    const ev = await gcal('PUT', calPath(prev.calendarEventId), buildEvent(cfg, s, z), { sendUpdates: sendUpdates(s) });
+    return result(s, ev, z);
+  }
+
+  async function cancelSession(prev) {
+    if (prev.zoomMeetingId) await zoom('DELETE', `/meetings/${prev.zoomMeetingId}`).catch((e) => { if (e.cause?.code !== 3001) throw e; });
+    await gcal('DELETE', calPath(prev.calendarEventId), null, { sendUpdates: sendUpdates(prev.session) });
+    return true;
+  }
+
+  async function checkConflicts(start, durationMin = cfg.durationMin) {
+    const data = await gcal('POST', '/freeBusy', {
+      timeMin: new Date(start).toISOString(),
+      timeMax: endOf(start, durationMin).toISOString(),
+      timeZone: cfg.timeZone,
+      items: [{ id: cfg.calendarId }],
+    });
+    return data.calendars?.[cfg.calendarId]?.busy || [];
+  }
+
+  async function listUpcoming(days = 14) {
+    const now = new Date();
+    const data = await gcal('GET', calPath(), null, {
+      timeMin: now.toISOString(), timeMax: new Date(now.getTime() + days * 864e5).toISOString(),
+      singleEvents: 'true', orderBy: 'startTime', privateExtendedProperty: 'meiravApp=1',
+    });
+    return data.items || [];
+  }
+
+  function disconnect() {
+    if (token && globalThis.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token.access_token, () => {});
+    token = null;
+  }
+
+  return { mode: 'live', connectGoogle, disconnect, isConnected: () => !!token, scheduleSession, updateSession, cancelSession, checkConflicts, listUpcoming };
+}
+
+function result(s, ev, z) {
+  return {
+    sessionId: ev.id,
+    calendarEventId: ev.id,
+    calendarLink: ev.htmlLink,
+    zoomMeetingId: z ? String(z.id) : null,
+    zoomJoinUrl: z ? z.joinUrl : null,
+    zoomPassword: z ? z.password || null : null,
+    zoomStartUrl: z ? z.startUrl || null : null,
+    invitedClient: !!(s.sendInvite && s.client.email),
+    session: s,
+  };
+}
+
+/* ------------------------------------------------------------------ connector backend (v1) */
+
+/** Local wall-clock "YYYY-MM-DDTHH:MM:SS" in cfg.timeZone (the connector wants no offset). */
+function localIso(date, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(date)).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/** Arguments for the Google Calendar connector's create_event / update_event. Exported for tests. */
+function buildConnectorArgs(cfg, s, zoom) {
+  const ev = buildEvent(cfg, s, zoom);
+  const args = {
+    summary: ev.summary,
+    description: ev.description,
+    startTime: localIso(s.start, cfg.timeZone),
+    endTime: localIso(endOf(s.start, s.durationMin), cfg.timeZone),
+    timeZone: cfg.timeZone,
+    visibility: 'private',
+    overrideReminders: ev.reminders.overrides,
+    notificationLevel: s.sendInvite && s.client.email ? 'ALL' : 'NONE',
+  };
+  if (ev.location) args.location = ev.location;
+  if (cfg.calendarId && cfg.calendarId !== 'primary') args.calendarId = cfg.calendarId;
+  if (ev.attendees) {
+    args.attendees = ev.attendees;
+    args.guestPermissions = { guestsCanInviteOthers: false, guestsCanSeeGuests: false, guestsCanModify: false };
+  }
+  return args;
+}
+
+/** Reads id/link from the connector's reply. Verified 28 Nov 2026 with one test event (created
+ *  and deleted in "Merav Work"): create_event returns the event at top level with `id`, `htmlLink`,
+ *  and start/end as {dateTime (UTC), timeZone}. Other spellings are still accepted defensively. */
+function readEventReply(payload) {
+  const p = (payload && (payload.event || payload.data || payload)) || {};
+  const id = p.id || p.eventId || p.event_id;
+  if (!id) throw new SchedulerError('google_api', 'Google Calendar did not return an event id');
+  return { id, htmlLink: p.htmlLink || p.html_link || p.link || p.url || null };
+}
+
+const CONNECTOR = 'Google Calendar';
+const CONNECTOR_ERRORS = {
+  server_not_connected: 'connect_calendar',  // add Google Calendar in claude.ai Settings > Connectors
+  needs_reauth: 'reconnect_calendar',
+  not_in_manifest: 'calendar_not_allowed',
+  approval_required: 'calendar_needs_approval',
+  selection_required: 'choose_calendar_account',
+};
+
+function createConnectorBackend(cfg) {
+  let mcpPromise = null;
+  const getMcp = () => (mcpPromise ||= (cfg.mcp ? Promise.resolve(cfg.mcp) : globalThis.claude?.use?.('mcp') ?? Promise.resolve(null)));
+  const personalZoom = () => (cfg.zoomPersonalLink ? { id: null, joinUrl: cfg.zoomPersonalLink, password: cfg.zoomPersonalPasscode || '' } : null);
+
+  async function call(tool, input) {
+    const mcp = await getMcp();
+    if (!mcp) throw new SchedulerError('not_connected', 'This page cannot reach claude.ai connectors here');
+    try {
+      const r = await mcp.callTool(CONNECTOR, tool, input);
+      return r.payload;
+    } catch (e) {
+      const err = new SchedulerError(e.code === 'tool_error' ? 'google_api' : 'not_connected', e.message || String(e), e);
+      err.uiHint = CONNECTOR_ERRORS[e.code] || 'calendar_error';
+      throw err;
+    }
+  }
+
+  function check(s) {
+    if (s.mode === 'remote' && !cfg.zoomPersonalLink) {
+      throw new SchedulerError('zoom', 'Add your personal Zoom link in Settings before booking a remote session');
+    }
+  }
+
+  async function scheduleSession(input) {
+    validate(input);
+    const s = normalize(input, cfg); check(s);
+    const z = s.mode === 'remote' ? personalZoom() : null;
+    const ev = readEventReply(await call('create_event', buildConnectorArgs(cfg, s, z)));
+    return result(s, ev, z);
+  }
+
+  async function updateSession(prev, changes) {
+    const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
+    validate(s); check(s);
+    const z = s.mode === 'remote' ? personalZoom() : null;
+    const args = buildConnectorArgs(cfg, s, z);
+    delete args.attendees; delete args.guestPermissions;          // attendees are not re-sent on update
+    if (!args.location) args.location = '';                        // clear old Zoom link when switching to in-person
+    const payload = await call('update_event', { eventId: prev.calendarEventId, ...args });
+    let ev;
+    try { ev = readEventReply(payload); } catch { ev = { id: prev.calendarEventId, htmlLink: prev.calendarLink }; }
+    return result(s, ev, z);
+  }
+
+  async function cancelSession(prev) {
+    const level = prev.session?.sendInvite && prev.session?.client?.email ? 'ALL' : 'NONE';
+    const args = { eventId: prev.calendarEventId, notificationLevel: level };
+    if (cfg.calendarId && cfg.calendarId !== 'primary') args.calendarId = cfg.calendarId;
+    await call('delete_event', args);
+    return true;
+  }
+
+  /** Overlapping events in Meirav's calendar (any event, not only the app's). */
+  async function checkConflicts(start, durationMin = cfg.durationMin, excludeEventId = null) {
+    const payload = await call('list_events', {
+      startTime: localIso(start, cfg.timeZone), endTime: localIso(endOf(start, durationMin), cfg.timeZone), timeZone: cfg.timeZone, pageSize: 10,
+      ...(cfg.calendarId && cfg.calendarId !== 'primary' ? { calendarId: cfg.calendarId } : {}),
+    });
+    const items = payload?.events || payload?.items || (Array.isArray(payload) ? payload : []);
+    return items
+      .filter((e) => e.status !== 'cancelled' && (!excludeEventId || e.id !== excludeEventId))
+      .map((e) => ({ id: e.id, start: e.start?.dateTime || e.startTime || e.start, end: e.end?.dateTime || e.endTime || e.end, title: e.summary || '' }));
+  }
+
+  return {
+    mode: 'connector',
+    async connectGoogle() { await call('list_events', { pageSize: 1 }); return true; }, // first call asks the viewer to allow the connector
+    disconnect: () => {},
+    isConnected: () => true,
+    scheduleSession, updateSession, cancelSession, checkConflicts,
+    async listUpcoming() { return []; }, // the app's own db is the source of truth in v1
+  };
+}
+
+/* ------------------------------------------------------------------ demo backend */
+
+/** Behaves like the live backend but keeps everything in memory. No accounts needed. */
+function createDemoBackend(cfg) {
+  const events = new Map();
+  let n = 0;
+  const fakeZoom = () => {
+    const id = String(80000000000 + Math.floor(Math.random() * 9999999999));
+    return { id, joinUrl: `https://zoom.us/j/${id}?pwd=demo`, password: String(100000 + Math.floor(Math.random() * 899999)) };
+  };
+  const wait = () => new Promise((r) => setTimeout(r, 250));
+
+  async function save(s, id, z) {
+    const ev = { id, htmlLink: `#demo-event-${id}`, ...buildEvent(cfg, s, z) };
+    events.set(id, ev);
+    return result(s, ev, z);
+  }
+
+  return {
+    mode: 'demo',
+    connectGoogle: async () => true,
+    disconnect: () => {},
+    isConnected: () => true,
+    async scheduleSession(input) {
+      validate(input); await wait();
+      const s = normalize(input, cfg);
+      return save(s, `demo${++n}`, s.mode === 'remote' ? fakeZoom() : null);
+    },
+    async updateSession(prev, changes) {
+      const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
+      validate(s); await wait();
+      let z = prev.zoomMeetingId ? { id: prev.zoomMeetingId, joinUrl: prev.zoomJoinUrl, password: prev.zoomPassword } : null;
+      if (s.mode === 'remote' && !z) z = fakeZoom();
+      if (s.mode === 'in_person') z = null;
+      return save(s, prev.calendarEventId, z);
+    },
+    async cancelSession(prev) { await wait(); events.delete(prev.calendarEventId); return true; },
+    async checkConflicts(start, durationMin = cfg.durationMin) {
+      const a = new Date(start).getTime(); const b = endOf(start, durationMin).getTime();
+      return [...events.values()]
+        .filter((e) => new Date(e.start.dateTime).getTime() < b && new Date(e.end.dateTime).getTime() > a)
+        .map((e) => ({ start: e.start.dateTime, end: e.end.dateTime }));
+    },
+    async listUpcoming() { return [...events.values()].sort((x, y) => x.start.dateTime.localeCompare(y.start.dateTime)); },
+  };
+}
+
+return { createScheduler, SchedulerError };
+})();
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,"0");
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayISO = () => isoDay(new Date());
+const addDays = (iso,n) => { const d=new Date(iso+"T12:00"); d.setDate(d.getDate()+n); return isoDay(d); };
+const money = n => new Intl.NumberFormat(locale(),{style:"currency",currency:"ILS",maximumFractionDigits:0}).format(Math.round(n||0));
+const fmtDate = (iso,opts) => new Intl.DateTimeFormat(locale(), opts||{weekday:"short",day:"numeric",month:"short"}).format(new Date(iso+"T12:00"));
+const fmtMonth = ym => new Intl.DateTimeFormat(locale(),{month:"long",year:"numeric"}).format(new Date(ym+"-15T12:00"));
+const dayLabel = iso => iso===todayISO()?t("today"):iso===addDays(todayISO(),1)?t("tomorrow"):fmtDate(iso);
+const safeUrl = u => /^https:\/\//i.test(u||"") ? u : "";
+const num = v => { const n=parseFloat(String(v).replace(/[^\d.\-]/g,"")); return isFinite(n)?n:0; };
+const sessKey = s => (s.date||"")+" "+(s.time||"");
+
+/* ---------- Data ---------- */
+const S = { mode:"loading", slow:false, clients:new Map(), sessions:new Map(), payments:new Map(),
+  settings:{defaultFee:350, defaultDuration:50, zoomPersonalLink:"", zoomPersonalPasscode:"", calendarId:"9d2b4cfb68c7d4663d3b72c287c46951dda0fec04cc6b470d13782f07e422ef4@group.calendar.google.com", clinicAddress:"מלצ'ט 35, תל אביב", calendarSync:false, zoomAuto:true} };
+const R = {}; // db refs
+const ui = { view:"overview", clientId:null, sessFilter:"upcoming", q:"", archived:false,
+  calMode:(()=>{ if(window.innerWidth<720) return "month"; try{ const m=localStorage.getItem("calMode"); if(m) return m; }catch{} return "week"; })(), calDate:null };
+
+async function boot(){
+  applyLang(); render();
+  const slowTimer = setTimeout(()=>{ if(S.mode==="loading"){ S.slow=true; render(); } }, 10000);
+  let db=null, user=null, id=null;
+  try{
+    if(window.claude && typeof window.claude.use==="function"){
+      [db,user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      id = user ? await user.id() : null;
+    }
+  }catch(e){ db=null; }
+  clearTimeout(slowTimer);
+  if(!db || !id){ S.mode="local"; S.slow=false; render(); return; }
+  const base = "data/users/"+id;
+  const book = db.doc(base+"/book");
+  R.clients = book.collection("clients"); R.sessions = book.collection("sessions"); R.payments = book.collection("payments");
+  R.settings = db.doc(base+"/settings");
+  let pending = 4; const firstTimer = setTimeout(()=>{ if(S.mode==="loading"){ S.slow=true; render(); } }, 10000);
+  const arrived = () => { if(--pending===0){ clearTimeout(firstTimer); S.mode="db"; S.slow=false; setTimeout(()=>pullFromCalendar(false),300); } };
+  const onErr = e => { console.warn("db", e); S.mode = S.mode==="loading" ? "local" : S.mode; render(); };
+  for(const k of ["clients","sessions","payments"]){
+    let first=true;
+    R[k].onSnapshot(snap => {
+      const m=new Map(); snap.docs.forEach(d => m.set(d.id, {...d.data(), id:d.id})); S[k]=m;
+      if(first && !snap.metadata.fromCache){ first=false; arrived(); }
+      render();
+    }, onErr);
+  }
+  let firstS=true;
+  R.settings.onSnapshot(snap => {
+    if(snap.exists) S.settings = {...S.settings, ...snap.data()};
+    if(firstS && !snap.metadata.fromCache){ firstS=false; arrived(); }
+    render();
+  }, onErr);
+}
+
+async function put(kind, rec){
+  const { id, ...body } = rec;
+  if(S.mode!=="db"){ S[kind].set(id, rec); render(); return true; }
+  try{ await R[kind].doc(id).set(body); return true; }
+  catch(e){ console.warn(e); toast(e?.code==="quota_exceeded" ? e.message : t("saveFail")); return false; }
+}
+async function del(kind, id){
+  if(S.mode!=="db"){ S[kind].delete(id); render(); return true; }
+  try{ await R[kind].doc(id).delete(); return true; }
+  catch(e){ toast(t("saveFail")); return false; }
+}
+async function saveSettings(patch){
+  S.settings = {...S.settings, ...patch};
+  if(S.mode!=="db"){ render(); return; }
+  try{ await R.settings.set(S.settings); }catch{ toast(t("saveFail")); }
+}
+
+/* ---------- Ledger: payments cover charged sessions oldest first ---------- */
+function ledgers(){
+  const L = new Map();
+  for(const c of S.clients.values()) L.set(c.id,{charges:0,paid:0,balance:0,sessions:[],payments:[],perSession:new Map(),last:null,next:null});
+  const get = id => L.get(id) || (L.set(id,{charges:0,paid:0,balance:0,sessions:[],payments:[],perSession:new Map(),last:null,next:null}), L.get(id));
+  const today = todayISO();
+  for(const s of S.sessions.values()){ if(s.kind==="private") continue; const l=get(s.clientId); l.sessions.push(s); }
+  for(const p of S.payments.values()){ const l=get(p.clientId); l.payments.push(p); l.paid += num(p.amount); }
+  for(const l of L.values()){
+    l.sessions.sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+    l.payments.sort((a,b)=>a.date<b.date?1:-1);
+    l.balance = 0;
+    for(const s of l.sessions){
+      if(isCharged(s)){
+        const fee=num(s.fee); l.charges+=fee;
+        if(s.paid===true) l.perSession.set(s.id,"paid"); else { l.perSession.set(s.id,"unpaid"); l.balance+=fee; }
+      } else l.perSession.set(s.id, s.status==="cancelled" ? "none" : s.paid===true ? "prepaid" : "future");
+      if(s.status!=="cancelled"){
+        if(s.date<today || (s.date===today && s.status!=="scheduled")) l.last=s;
+        else if(!l.next && s.status==="scheduled") l.next=s;
+      }
+    }
+  }
+  return L;
+}
+const clientName = id => S.clients.get(id)?.name || "—";
+const sessName = s => s.kind==="private" ? (s.title||t("privateEvent")) : S.clients.get(s.clientId)?.name || (s.calTitle ? `${s.calTitle} · ${t("noClientYet")}` : "—");
+
+/* ---------- Icons ---------- */
+const I = {
+ overview:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>',
+ sessions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h3v3h-3z"/></svg>',
+ payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 9.5v6M18 9.5v6"/></svg>',
+ settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M4.3 4.3l1.9 1.9M17.8 17.8l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.3 19.7l1.9-1.9M17.8 6.2l1.9-1.9"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+/* ---------- Rendering ---------- */
+const $main = document.getElementById("main"), $rail = document.getElementById("rail"), $layer = document.getElementById("layer");
+
+function renderRail(){
+  const items=["overview","clients","sessions","payments","settings"];
+  const cur = ui.view==="client" ? "clients" : ui.view;
+  $rail.innerHTML = `<div class="brand">${esc(t("appName"))}<small>${esc(t("appSub"))}</small></div>` +
+    items.map(v=>`<button class="nav-btn" data-act="nav" data-v="${v}" ${cur===v?'aria-current="page"':""}>${I[v]}<span>${esc(t(v))}</span></button>`).join("") +
+    `<div class="spacer"></div><button class="lang-btn" data-act="lang" id="lang-rail">${esc(t("switchLang"))}</button>`;
+}
+
+function banner(){
+  if(S.mode==="local") return `<div class="banner">${esc(t("localMode"))}</div>`;
+  if(S.slow) return `<div class="banner">${esc(t("slow"))}</div>`;
+  return "";
+}
+function top(title, sub, buttons){
+  return `<div class="topline"><h1>${esc(title)}</h1>${buttons||""}<button class="btn small mobile-lang" data-act="lang">${esc(t("switchLang"))}</button>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>`;
+}
+const addBtn = (act,label) => `<button class="btn primary" data-act="${act}">${I.plus}<span>${esc(label)}</span></button>`;
+
+function balChip(b){
+  if(b>0.5) return `<span class="chip warn num">${esc(t("owes"))} ${money(b)}</span>`;
+  if(b<-0.5) return `<span class="chip good num">${esc(t("credit"))} ${money(-b)}</span>`;
+  return `<span class="chip muted">${esc(t("settled"))}</span>`;
+}
+function payChip(state){
+  return state==="paid"?`<span class="chip good">${esc(t("paid"))}</span>`:
+         state==="partial"?`<span class="chip warn">${esc(t("partial"))}</span>`:
+         state==="unpaid"?`<span class="chip danger">${esc(t("unpaid"))}</span>`:
+         state==="none"?`<span class="chip muted">${esc(t("noCharge"))}</span>`:"";
+}
+function privateRow(s, opts={}){
+  const d=new Date(s.date+"T12:00"); const cal=safeUrl(s.calendarLink);
+  const parts=[s.time||t("allDayish"), s.time?`${s.durationMin||S.settings.defaultDuration} ${t("minutes")}`:"", s.location].filter(Boolean);
+  return `<li class="row click private-row" data-act="editSession" data-id="${esc(s.id)}">
+    <div class="when"><b class="num">${d.getDate()}</b><span>${esc(new Intl.DateTimeFormat(locale(),{month:"short"}).format(d))}</span></div>
+    <div class="main"><span class="title">${esc(s.title||t("privateEvent"))}</span>
+      <span class="detail num">${(opts.hideDate)?"":esc(dayLabel(s.date))+" · "}${esc(parts.join(" · "))}</span></div>
+    <div class="end"><span class="chip private">${esc(t("privateEvent"))}</span>${cal?`<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`:""}</div></li>`;
+}
+function sessionRow(s, L, opts={}){
+  if(s.kind==="private") return privateRow(s, opts);
+  const st = L.get(s.clientId)?.perSession.get(s.id);
+  const past = s.date < todayISO() || (s.date===todayISO() && (s.time||"00:00") <= new Date().toTimeString().slice(0,5));
+  const d = new Date(s.date+"T12:00");
+  const parts = [s.time, `${s.durationMin||S.settings.defaultDuration} ${t("minutes")}`, t(s.mode||"in_person"), money(s.fee)].filter(Boolean);
+  const zoom = safeUrl(s.zoomJoinUrl), cal = safeUrl(s.calendarLink);
+  let end = "";
+  if(s.status==="scheduled" && past) end += `<button class="btn small primary" data-act="markDone" data-id="${esc(s.id)}">✓ ${esc(t("markDone"))}</button>`;
+  else if(s.status!=="scheduled") end += `<span class="chip ${s.status==="done"?"accent":"muted"}">${esc(t(s.status))}</span>`;
+  if(s.status!=="cancelled") end += `<label class="paybox ${s.paid===true?"on":isCharged(s)?"owed":""}" data-act="togglePaid" data-id="${esc(s.id)}"><input type="checkbox" tabindex="-1" ${s.paid===true?"checked":""}><span>${esc(t("paidBox"))}</span></label>`;
+  if(zoom && s.status==="scheduled") end += `<button class="btn small" data-act="copyInvite" data-id="${esc(s.id)}">${esc(t("copyInvite"))}</button><a class="btn small" href="${esc(zoom)}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`;
+  if(cal) end += `<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`;
+  else if(s.calendarEventId) end += `<span class="chip accent">${esc(t("inCalendar"))}</span>`;
+  return `<li class="row click" data-act="editSession" data-id="${esc(s.id)}">
+    <div class="when"><b class="num">${d.getDate()}</b><span>${esc(new Intl.DateTimeFormat(locale(),{month:"short"}).format(d))}</span></div>
+    <div class="main"><span class="title">${opts.hideName?esc(dayLabel(s.date)):esc(sessName(s))}</span>
+      <span class="detail num">${(opts.hideName||opts.hideDate)?"":esc(dayLabel(s.date))+" · "}${esc(parts.join(" · "))}</span></div>
+    <div class="end">${end}</div></li>`;
+}
+
+function viewOverview(L){
+  const today=todayISO(), week=addDays(today,7), ym=today.slice(0,7);
+  let owed=0; const debtors=[];
+  for(const c of S.clients.values()){ const b=L.get(c.id)?.balance||0; if(b>0.5){ owed+=b; debtors.push([c,b]); } }
+  debtors.sort((a,b)=>b[1]-a[1]);
+  const income=[...S.payments.values()].filter(p=>(p.date||"").startsWith(ym)).reduce((a,p)=>a+num(p.amount),0);
+  const all=[...S.sessions.values()];
+  const held=all.filter(s=>s.kind!=="private" && s.date?.startsWith(ym) && s.status==="done").length;
+  const upcoming=all.filter(s=>s.status==="scheduled" && s.date>=today && s.date<=week).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const nowT=new Date().toTimeString().slice(0,5);
+  const stale=all.filter(s=>s.kind!=="private" && s.status==="scheduled" && (s.date<today || (s.date===today && (s.time||"")<nowT))).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const upcomingFuture = upcoming.filter(s=>!stale.includes(s));
+  const greet = fmtDate(today,{weekday:"long",day:"numeric",month:"long"});
+  const pullBtnO = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
+  return `${top(t("overview"), greet, pullBtnO+addBtn("newSession",t("newSession")))}${banner()}
+  <div class="kpis">
+    <div class="kpi owed"><span class="label">${esc(t("owedTotal"))}</span><span class="value num">${money(owed)}</span></div>
+    <div class="kpi"><span class="label">${esc(t("incomeMonth"))}</span><span class="value num">${money(income)}</span></div>
+    <div class="kpi"><span class="label">${esc(t("heldMonth"))}</span><span class="value num">${held}</span></div>
+    <div class="kpi"><span class="label">${esc(t("upcomingWeek"))}</span><span class="value num">${upcomingFuture.length}</span></div>
+  </div>
+  ${stale.length?`<section class="panel"><div class="panel-head"><h2>${esc(t("needsUpdate"))}</h2><span class="meta">${esc(t("needsUpdateHint"))}</span></div><ul class="rows">${stale.slice(0,12).map(s=>sessionRow(s,L)).join("")}</ul></section>`:""}
+  <div class="two">
+    <section class="panel"><div class="panel-head"><h2>${esc(t("todayAndNext"))}</h2></div>
+      ${upcomingFuture.length?`<ul class="rows">${upcomingFuture.map(s=>sessionRow(s,L)).join("")}</ul>`:`<div class="empty"><p>${esc(t("noUpcoming"))}</p></div>`}</section>
+    <section class="panel"><div class="panel-head"><h2>${esc(t("openBalances"))}</h2></div>
+      ${debtors.length?`<ul class="rows">${debtors.map(([c,b])=>`<li class="row click simple" data-act="openClient" data-id="${esc(c.id)}"><div class="main"><span class="title">${esc(c.name)}</span></div><div class="end"><span class="amount owed num">${money(b)}</span><button class="btn small" data-act="newPayment" data-client="${esc(c.id)}" data-amount="${Math.round(b)}">${esc(t("recordPaymentFor"))}</button></div></li>`).join("")}</ul>`
+        :`<div class="empty"><p>${esc(S.clients.size?t("noBalances"):t("noClients"))}</p>${S.clients.size?"":`<div class="actions">${addBtn("newClient",t("newClient"))}<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button></div>`}</div>`}</section>
+  </div>`;
+}
+
+function clientListHTML(L){
+  const q=ui.q.trim().toLowerCase();
+  let list=[...S.clients.values()].filter(c=>ui.archived || c.active!==false);
+  if(q) list=list.filter(c=>(c.name||"").toLowerCase().includes(q) || (c.phone||"").replace(/\D/g,"").includes(q.replace(/\D/g,"")||"\u0000"));
+  list.sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale()));
+  if(!S.clients.size) return `<div class="empty"><p>${esc(t("noClients"))}</p><div class="actions">${addBtn("newClient",t("newClient"))}<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button></div></div>`;
+  if(!list.length) return `<div class="empty"><p>${esc(t("noMatch"))}</p></div>`;
+  return `<ul class="rows">${list.map(c=>{ const l=L.get(c.id); const nx=l?.next, ls=l?.last;
+    const det=[c.phone, nx?`${t("nextSession")}: ${dayLabel(nx.date)} ${nx.time||""}`: ls?`${t("lastSession")}: ${fmtDate(ls.date)}`:""].filter(Boolean).join(" · ");
+    return `<li class="row click simple" data-act="openClient" data-id="${esc(c.id)}"><div class="main"><span class="title">${esc(c.name)} ${c.active===false?`<span class="chip muted">${esc(t("archived"))}</span>`:""}</span><span class="detail num">${esc(det)}</span></div><div class="end">${balChip(l?.balance||0)}</div></li>`;}).join("")}</ul>`;
+}
+function viewClients(L){
+  return `${top(t("clients"), "", addBtn("newClient",t("newClient")))}${banner()}
+  <div class="toolbar"><input class="search" id="client-search" type="search" placeholder="${esc(t("searchClients"))}" value="${esc(ui.q)}" autocomplete="off">
+    <label style="display:flex;gap:6px;align-items:center;color:var(--muted)"><input type="checkbox" id="show-archived" ${ui.archived?"checked":""}> ${esc(t("showArchived"))}</label></div>
+  <section class="panel" id="client-list">${clientListHTML(L)}</section>`;
+}
+
+function viewClient(L){
+  const c=S.clients.get(ui.clientId);
+  if(!c){ ui.view="clients"; return viewClients(L); }
+  const l=L.get(c.id); const b=l.balance;
+  const facts=[[t("phone"),c.phone],[t("email"),c.email],[t("fee"),money(c.fee)+" "+t("perSession")],[t("type"),t(c.mode||"in_person")]].filter(f=>f[1]);
+  const sess=[...l.sessions].reverse();
+  return `<div><button class="btn ghost small" data-act="nav" data-v="clients">${lang==="he"?"→":"←"} ${esc(t("back"))}</button></div>${banner()}
+  <div class="profile">
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h1>${esc(c.name)} ${c.active===false?`<span class="chip muted">${esc(t("archived"))}</span>`:""}</h1>
+      <div class="facts num">${facts.map(([k,v])=>`<span>${esc(k)}: <b>${esc(v)}</b></span>`).join("")}</div>
+      <div class="actions">
+        <button class="btn primary" data-act="newSession" data-client="${esc(c.id)}">${I.plus}<span>${esc(t("newSession"))}</span></button>
+        <button class="btn" data-act="newPayment" data-client="${esc(c.id)}" data-amount="${b>0?Math.round(b):""}">${esc(t("newPayment"))}</button>
+        <button class="btn" data-act="editClient" data-id="${esc(c.id)}">${esc(t("edit"))}</button>
+        ${b>0.5?`<button class="btn ghost" data-act="copyStatement" data-id="${esc(c.id)}">${esc(t("copyStatement"))}</button>`:""}
+      </div>
+    </div>
+    <div class="balance-card"><div class="label">${esc(t("balance"))}</div><div class="value num ${b>0.5?"amount owed":b<-0.5?"amount credit":""}">${money(Math.abs(b))}</div><div class="label">${esc(b>0.5?t("owes"):b<-0.5?t("credit"):t("settled"))}</div></div>
+  </div>
+  ${c.notes?`<div class="notes">${esc(c.notes)}</div>`:""}
+  <div class="two">
+    <section class="panel"><div class="panel-head"><h2>${esc(t("clientSessions"))}</h2><span class="meta num">${l.sessions.length}</span></div>
+      ${sess.length?`<ul class="rows">${sess.map(s=>sessionRow(s,L,{hideName:true})).join("")}</ul>`:`<div class="empty"><p>${esc(t("noClientSessions"))}</p></div>`}</section>
+    <section class="panel"><div class="panel-head"><h2>${esc(t("clientPayments"))}</h2><span class="meta num">${money(l.paid)}</span></div>
+      ${l.payments.length?`<ul class="rows">${l.payments.map(p=>paymentRow(p,true)).join("")}</ul>`:`<div class="empty"><p>${esc(t("noClientPayments"))}</p></div>`}</section>
+  </div>`;
+}
+
+function evClass(s,L){ if(s.kind==="private") return s.status==="cancelled"?"cancelled private":"private"; if(s.status==="cancelled") return "cancelled"; if(s.paid===true) return "paid"; if(isCharged(s)) return "owed"; return ""; }
+function weekStart(iso){ const d=new Date(iso+"T12:00"); return addDays(iso,-d.getDay()); }
+function calTitle(){
+  const d=ui.calDate||todayISO();
+  if(ui.calMode==="day") return fmtDate(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  if(ui.calMode==="week"){ const a=weekStart(d), b=addDays(a,6);
+    const sameM=a.slice(0,7)===b.slice(0,7);
+    return sameM ? `${new Date(a+"T12:00").getDate()}–${fmtDate(b,{day:"numeric",month:"long",year:"numeric"})}` : `${fmtDate(a,{day:"numeric",month:"short"})} – ${fmtDate(b,{day:"numeric",month:"short",year:"numeric"})}`; }
+  return fmtMonth(d.slice(0,7));
+}
+function timeGrid(days, L){
+  const byDay=new Map(days.map(d=>[d,[]]));
+  for(const s of S.sessions.values()) if(byDay.has(s.date) && s.time) byDay.get(s.date).push(s);
+  let h0=7, h1=22;
+  for(const arr of byDay.values()) for(const s of arr){ const [h,m]=s.time.split(":").map(Number); h0=Math.min(h0,h); h1=Math.max(h1,Math.ceil(h+(m+num(s.durationMin||50))/60)); }
+  h1=Math.min(24,h1);
+  const HH=52, today=todayISO();
+  const colmin = days.length===1 ? "0px" : "92px";
+  let html=`<div class="calwrap"><div class="tgrid" style="--days:${days.length};--hh:${HH}px;--colmin:${colmin}"><div class="corner"></div>`;
+  for(const d of days){ const x=new Date(d+"T12:00");
+    html+=`<div class="dh ${d===today?"today":""}" data-act="calDay" data-date="${d}"><span>${esc(new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(x))}</span><b class="num">${x.getDate()}</b></div>`; }
+  html+=`<div class="hours">${Array.from({length:h1-h0},(_,i)=>`<div class="num">${i?pad(h0+i)+":00":""}</div>`).join("")}</div>`;
+  const nowMin = (()=>{ const n=new Date(); return n.getHours()*60+n.getMinutes(); })();
+  for(const d of days){
+    const arr=byDay.get(d).sort((a,b)=>a.time<b.time?-1:1);
+    // side-by-side lanes for overlapping sessions
+    const lanes=[]; const pos=new Map();
+    for(const s of arr){ const st=+s.time.slice(0,2)*60+ +s.time.slice(3,5), en=st+num(s.durationMin||50);
+      let li=lanes.findIndex(e=>e<=st); if(li<0){ li=lanes.length; lanes.push(en);} else lanes[li]=en; pos.set(s.id,{st,en,li}); }
+    const nL=Math.max(1,lanes.length);
+    let col=`<div class="col ${d===today?"today":""}" style="height:${(h1-h0)*HH}px">`;
+    for(let i=0;i<(h1-h0)*2;i++){ const m=h0*60+i*30; col+=`<div class="slot" style="top:${i*HH/2}px" data-act="newSession" data-date="${d}" data-time="${pad(Math.floor(m/60))}:${pad(m%60)}" title="${esc(t("newSession"))}"></div>`; }
+    for(const s of arr){ const {st,en,li}=pos.get(s.id); const w=100/nL;
+      const top=(st-h0*60)/60*HH, h=Math.max(22,(en-st)/60*HH-2);
+      col+=`<div class="ev ${evClass(s,L)}" data-act="editSession" data-id="${esc(s.id)}" style="top:${top}px;height:${h}px;inset-inline-start:calc(${li*w}% + 2px);width:calc(${w}% - 4px)"><b>${esc(sessName(s))}</b><span class="num">${esc(s.time)}${s.kind==="private"?(s.location?" · "+esc(s.location):""):" · "+esc(t(s.mode||"in_person"))}</span></div>`; }
+    if(d===today && nowMin>=h0*60 && nowMin<=h1*60) col+=`<div class="nowline" style="top:${(nowMin-h0*60)/60*HH}px"></div>`;
+    html+=col+`</div>`;
+  }
+  const untimed=days.flatMap(d=>[...S.sessions.values()].filter(s=>s.date===d && !s.time));
+  html+=`</div></div>`;
+  if(untimed.length) html+=`<ul class="rows" style="border-top:1px solid var(--line)">${untimed.map(s=>sessionRow(s,L)).join("")}</ul>`;
+  return html;
+}
+const isPhone=()=>window.innerWidth<720;
+function monthGrid(L){
+  const d=ui.calDate||todayISO();
+  if(isPhone()) return monthCompact(L); const first=d.slice(0,7)+"-01"; const start=weekStart(first); const today=todayISO();
+  const byDay=new Map(); for(const s of S.sessions.values()){ if(!byDay.has(s.date)) byDay.set(s.date,[]); byDay.get(s.date).push(s); }
+  let html=`<div class="mgrid">`;
+  for(let i=0;i<7;i++) html+=`<div class="wd">${esc(new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(new Date(addDays(start,i)+"T12:00")))}</div>`;
+  const weeks = Math.ceil((new Date(first+"T12:00").getDay() + new Date(+first.slice(0,4), +first.slice(5,7), 0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){ const day=addDays(start,i); const arr=(byDay.get(day)||[]).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+    html+=`<div class="mcell ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""}" data-act="calDay" data-date="${day}"><span class="dn num">${new Date(day+"T12:00").getDate()}</span>
+      ${arr.slice(0,3).map(s=>`<div class="mchip ${evClass(s,L)}" data-act="editSession" data-id="${esc(s.id)}"><span class="num">${esc(s.time||"")}</span> <span class="nm">${esc(sessName(s))}</span></div>`).join("")}
+      ${arr.length>3?`<span class="mmore">+${arr.length-3}</span>`:""}</div>`; }
+  return html+`</div>`;
+}
+/* Phone month view: compact calendar with dots, and the chosen day's sessions listed below it. */
+function monthCompact(L){
+  const sel=ui.calDate||todayISO(); const first=sel.slice(0,7)+"-01"; const start=weekStart(first); const today=todayISO();
+  const byDay=new Map(); for(const s of S.sessions.values()){ if(!byDay.has(s.date)) byDay.set(s.date,[]); byDay.get(s.date).push(s); }
+  const weeks=Math.ceil((new Date(first+"T12:00").getDay()+new Date(+first.slice(0,4),+first.slice(5,7),0).getDate())/7);
+  let html=`<div class="cgrid">`;
+  for(let i=0;i<7;i++) html+=`<div class="wd">${esc(new Intl.DateTimeFormat(locale(),{weekday:"narrow"}).format(new Date(addDays(start,i)+"T12:00")))}</div>`;
+  for(let i=0;i<weeks*7;i++){ const day=addDays(start,i); const arr=(byDay.get(day)||[]).filter(s=>s.status!=="cancelled");
+    const dots=arr.slice(0,4).map(s=>`<i class="${evClass(s,L)}"></i>`).join("");
+    html+=`<button class="cday ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""} ${day===sel?"sel":""}" data-act="calPick" data-date="${day}"><span class="num">${new Date(day+"T12:00").getDate()}</span><span class="dots">${dots}</span></button>`; }
+  html+=`</div>`;
+  const list=(byDay.get(sel)||[]).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  html+=`<div class="group-label"><span>${esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"}))}</span><span class="num">${list.length} ${esc(t("sessionsCount"))}</span></div>`;
+  html+= list.length ? `<ul class="rows">${list.map(s=>sessionRow(s,L,{hideDate:true})).join("")}</ul>` : `<div class="empty"><p>${esc(t("noSessionsDay"))}</p></div>`;
+  html+=`<div class="actions" style="padding:12px 16px;border-top:1px solid var(--line)"><button class="btn" data-act="newSession" data-date="${sel}">${I.plus}<span>${esc(t("newSession"))}</span></button><button class="btn" data-act="newPrivate" data-date="${sel}">${I.plus}<span>${esc(t("newPrivate"))}</span></button></div>`;
+  return html;
+}
+let resizeT; let lastPhone=window.innerWidth<720;
+window.addEventListener("resize",()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ const ph=window.innerWidth<720; if(ph!==lastPhone){ lastPhone=ph; if(ui.view==="sessions") render(); } },150); });
+
+function viewSessions(L){
+  const pullBtn = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
+  const modes=["day","week","month","list"].map(m=>`<button data-act="calMode" data-m="${m}" aria-pressed="${ui.calMode===m}">${esc(t("cv_"+m))}</button>`).join("");
+  const privBtn=`<button class="btn" data-act="newPrivate" data-date="${esc(ui.calDate||"")}">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
+  const head=`${top(t("sessions"), "", pullBtn+privBtn+addBtn("newSession",t("newSession")))}${banner()}
+  <div class="toolbar"><div class="seg" role="group">${modes}</div></div>${pullInfoHTML()}`;
+  if(ui.calMode!=="list"){
+    const d=ui.calDate||todayISO(); const prev=lang==="he"?"→":"←", next=lang==="he"?"←":"→";
+    const bar=`<div class="panel-head calbar"><h2>${esc(calTitle())}</h2><div class="navbtns"><button class="btn small" data-act="calNav" data-dir="-1" aria-label="prev">${prev}</button><button class="btn small" data-act="calNav" data-dir="0">${esc(t("today"))}</button><button class="btn small" data-act="calNav" data-dir="1" aria-label="next">${next}</button></div></div>`;
+    const body = ui.calMode==="month" ? monthGrid(L) : timeGrid(ui.calMode==="day"?[d]:Array.from({length:7},(_,i)=>addDays(weekStart(d),i)), L);
+    return `${head}<section class="panel">${bar}${body}</section>`;
+  }
+  const today=todayISO(); let list=[...S.sessions.values()];
+  const f=ui.sessFilter;
+  if(f==="upcoming") list=list.filter(s=>s.date>=today && s.status==="scheduled");
+  if(f==="past") list=list.filter(s=>s.date<today || s.status!=="scheduled");
+  if(f==="unpaid") list=list.filter(s=>{const st=L.get(s.clientId)?.perSession.get(s.id); return st==="unpaid";});
+  list.sort((a,b)=> (f==="upcoming") ? (sessKey(a)<sessKey(b)?-1:1) : (sessKey(a)<sessKey(b)?1:-1));
+  const groups=new Map(); for(const s of list){ const k=(s.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(s); }
+  const seg=["upcoming","past","unpaid","all"].map(k=>`<button data-act="sessFilter" data-f="${k}" aria-pressed="${f===k}">${esc(t("filter"+k[0].toUpperCase()+k.slice(1)))}</button>`).join("");
+  return `${head}
+  <div class="toolbar"><div class="seg" role="group">${seg}</div></div>
+  <section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${arr.length} ${esc(t("sessionsCount"))}</span></div><ul class="rows">${arr.map(s=>sessionRow(s,L)).join("")}</ul>`).join("")
+    :`<div class="empty"><p>${esc(S.clients.size?t("noSessions"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
+}
+
+function paymentRow(p, hideName){
+  const det=[hideName?"":fmtDate(p.date), t(p.method||"other"), p.receipt?`${t("receipt")} ${p.receipt}`:"", p.note].filter(Boolean).join(" · ");
+  return `<li class="row click simple" data-act="editPayment" data-id="${esc(p.id)}"><div class="main"><span class="title">${esc(hideName?fmtDate(p.date):clientName(p.clientId))}</span><span class="detail num">${esc(det)}</span></div><div class="end"><span class="amount credit num">${money(p.amount)}</span></div></li>`;
+}
+function viewPayments(){
+  const list=[...S.payments.values()].sort((a,b)=>a.date<b.date?1:-1);
+  const groups=new Map(); for(const p of list){ const k=(p.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); }
+  return `${top(t("payments"), "", addBtn("newPayment",t("newPayment")))}${banner()}
+  <section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${esc(t("monthTotal"))} ${money(arr.reduce((a,p)=>a+num(p.amount),0))}</span></div><ul class="rows">${arr.map(p=>paymentRow(p)).join("")}</ul>`).join("")
+    :`<div class="empty"><p>${esc(S.clients.size?t("noPayments"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
+}
+
+function viewSettings(){
+  const hasEx=[...S.clients.values()].some(c=>c.example);
+  return `${top(t("settings"))}${banner()}
+  <section class="panel"><div class="panel-head"><h2>${esc(t("language"))}</h2></div>
+    <div class="settings"><div class="seg" role="group"><button data-act="setLang" data-l="he" aria-pressed="${lang==="he"}">עברית</button><button data-act="setLang" data-l="en" aria-pressed="${lang==="en"}">English</button></div></div></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("defaults"))}</h2></div>
+    <form class="settings" id="settings-form"><div class="grid2">
+      <div class="field"><label for="set-fee">${esc(t("defaultFee"))}</label><input id="set-fee" name="defaultFee" inputmode="numeric" value="${esc(S.settings.defaultFee)}"></div>
+      <div class="field"><label for="set-dur">${esc(t("defaultDuration"))}</label><input id="set-dur" name="defaultDuration" inputmode="numeric" value="${esc(S.settings.defaultDuration)}"></div>
+    </div><div><button class="btn primary" type="submit">${esc(t("save"))}</button></div></form></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("connections"))}</h2></div>
+    <form class="settings" id="conn-form">
+      <div class="grid2"><div class="field"><label for="set-zoom">${esc(t("zoomPersonal"))}</label><input id="set-zoom" name="zoomPersonalLink" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(S.settings.zoomPersonalLink)}"><span class="hint">${esc(t("zoomPersonalHint"))}</span></div>
+      <div class="field"><label for="set-zpass">${esc(t("zoomPasscode"))}</label><input id="set-zpass" name="zoomPersonalPasscode" dir="ltr" value="${esc(S.settings.zoomPersonalPasscode)}"></div></div>
+      <div class="grid2"><div class="field"><label for="set-cal">${esc(t("calendarId"))}</label><input id="set-cal" name="calendarId" type="email" dir="ltr" placeholder="primary" value="${esc(S.settings.calendarId)}"><span class="hint">${esc(t("calendarIdHint"))}</span></div>
+      <div class="field"><label for="set-addr">${esc(t("clinicAddress"))}</label><input id="set-addr" name="clinicAddress" value="${esc(S.settings.clinicAddress)}"></div></div>
+      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="set-zauto" name="zoomAuto" ${S.settings.zoomAuto!==false?"checked":""} style="margin-top:5px"><span><b>${esc(t("zoomAuto"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("zoomAutoSetHint"))}</span></span></label>
+      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="set-sync" name="calendarSync" ${S.settings.calendarSync?"checked":""} style="margin-top:5px"><span><b>${esc(t("calendarSync"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("calendarSyncHint"))}</span></span></label>
+      <div class="actions"><button class="btn primary" type="submit">${esc(t("save"))}</button><button class="btn" type="button" data-act="testConn">${esc(t("testConn"))}</button></div></form></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("exampleData"))}</h2></div>
+    <div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("exampleHint"))}</p><div class="actions">
+      ${hasEx?`<button class="btn danger" data-act="removeExamples">${esc(t("removeExamples"))}</button>`:`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div></div></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("privacy"))}</h2></div><div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("privacyText"))}</p></div></section>`;
+}
+
+function render(){
+  renderRail();
+  if(S.mode==="loading" && !S.clients.size){
+    $main.innerHTML = `<div class="wrap">${top(t("appName"))}${banner()}<div class="panel"><div class="empty"><p>${esc(t("loading"))}</p></div></div></div>`;
+    return;
+  }
+  const L=ledgers();
+  const v={overview:viewOverview,clients:viewClients,client:viewClient,sessions:viewSessions,payments:viewPayments,settings:viewSettings}[ui.view]||viewOverview;
+  const focused=document.activeElement?.id, selStart=document.activeElement?.selectionStart;
+  $main.innerHTML=`<div class="wrap">${v(L)}</div>`;
+  if(focused){ const el=document.getElementById(focused); if(el && $main.contains(el)){ el.focus(); try{ if(selStart!=null) el.setSelectionRange(selStart,selStart);}catch{} } }
+}
+
+/* ---------- Sheets (forms) ---------- */
+let sheetClose=null;
+function sheet(title, body, foot, onSubmit, onReady){
+  $layer.innerHTML=`<div class="backdrop" data-act="closeSheet"><form class="sheet" id="sheet-form" novalidate role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-head"><h2>${esc(title)}</h2><button type="button" class="x" data-act="closeSheet" aria-label="${esc(t("cancel"))}">×</button></div>
+    <div class="sheet-body">${body}<div class="field"><span class="hint" id="form-err" style="color:var(--danger)"></span></div></div>
+    <div class="sheet-foot">${foot}</div></form></div>`;
+  const form=document.getElementById("sheet-form");
+  let busy=false;
+  form.addEventListener("submit", async e=>{ e.preventDefault(); if(busy) return; busy=true;
+    const btn=form.querySelector('button[type="submit"]'); if(btn) btn.disabled=true;
+    let err; try{ err=await onSubmit(Object.fromEntries(new FormData(form)), form); }finally{ busy=false; if(btn) btn.disabled=false; }
+    if(err){ document.getElementById("form-err").textContent=err; } else closeSheet(); });
+  onReady && onReady(form);
+  setTimeout(()=>form.querySelector("input,select,textarea")?.focus(),30);
+  sheetClose=()=>{ $layer.innerHTML=""; };
+}
+function closeSheet(){ sheetClose && sheetClose(); sheetClose=null; }
+const foot = (hasDelete) => `${hasDelete?`<button type="button" class="btn danger" data-act="armDelete">${esc(t("del"))}</button>`:""}<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button><button type="submit" class="btn primary">${esc(t("save"))}</button>`;
+const opt = (v,label,sel) => `<option value="${esc(v)}" ${sel?"selected":""}>${esc(label)}</option>`;
+const clientOptions = sel => `<option value="">—</option>`+[...S.clients.values()].filter(c=>c.active!==false || c.id===sel).sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale())).map(c=>opt(c.id,c.name,c.id===sel)).join("");
+let pendingDelete=null;
+
+function clientSheet(id){
+  const c = id ? S.clients.get(id) : {name:"",phone:"",email:"",fee:S.settings.defaultFee,mode:"in_person",notes:"",active:true};
+  const body=`<div class="field"><label for="c-name">${esc(t("name"))}</label><input id="c-name" name="name" value="${esc(c.name)}" autocomplete="off"></div>
+   <div class="grid2"><div class="field"><label for="c-phone">${esc(t("phone"))}</label><input id="c-phone" name="phone" type="tel" dir="ltr" value="${esc(c.phone)}"></div>
+   <div class="field"><label for="c-email">${esc(t("email"))}</label><input id="c-email" name="email" type="email" dir="ltr" value="${esc(c.email)}"></div></div>
+   <div class="grid2"><div class="field"><label for="c-fee">${esc(t("fee"))}</label><input id="c-fee" name="fee" inputmode="numeric" value="${esc(c.fee)}"></div>
+   <div class="field"><label for="c-mode">${esc(t("defaultMode"))}</label><select id="c-mode" name="mode">${opt("in_person",t("in_person"),c.mode!=="remote")}${opt("remote",t("remote"),c.mode==="remote")}</select></div></div>
+   <div class="field"><label for="c-notes">${esc(t("notes"))}</label><textarea id="c-notes" name="notes">${esc(c.notes)}</textarea><span class="hint">${esc(t("notesHint"))}</span></div>
+   ${id?`<div><button type="button" class="btn small" data-act="toggleArchive" data-id="${esc(id)}">${esc(c.active===false?t("unarchive"):t("archive"))}</button></div><span class="hint" style="color:var(--muted)">${esc(t("deleteClientWarn"))}</span>`:""}`;
+  pendingDelete = id ? async()=>{ for(const s of [...S.sessions.values()].filter(s=>s.clientId===id)) await del("sessions",s.id);
+    for(const p of [...S.payments.values()].filter(p=>p.clientId===id)) await del("payments",p.id);
+    await del("clients",id); ui.view="clients"; render(); toast(t("deleted")); } : null;
+  sheet(id?t("edit"):t("newClient"), body, foot(!!id), async f=>{
+    if(!f.name.trim()) return t("required");
+    const rec={...c, id:id||uid("c"), name:f.name.trim(), phone:f.phone.trim(), email:f.email.trim(), fee:num(f.fee), mode:f.mode, notes:f.notes.trim(), active:c.active!==false, updatedAt:new Date().toISOString()};
+    if(!id) rec.createdAt=rec.updatedAt;
+    if(await put("clients",rec)){ toast(t("saved")); if(!id){ ui.view="client"; ui.clientId=rec.id; render(); } } else return t("saveFail");
+  });
+}
+
+function sessionSheet(id, preset={}){
+  const cl = preset.clientId ? S.clients.get(preset.clientId) : null;
+  const s = id ? S.sessions.get(id) : {clientId:preset.clientId||"", date:preset.date||todayISO(), time:preset.time||"", durationMin:S.settings.defaultDuration, mode:cl?.mode||"in_person", fee:cl?.fee ?? S.settings.defaultFee, status:"scheduled", notes:"", zoomJoinUrl:(cl?.mode==="remote"&&!zoomAutoOn()?S.settings.zoomPersonalLink:"")||"", calendarEventId:null, calendarLink:null};
+  const body=`<div class="field"><label for="s-client">${esc(t("client"))}</label><select id="s-client" name="clientId">${clientOptions(s.clientId)}</select></div>
+   <div class="grid3"><div class="field"><label for="s-date">${esc(t("date"))}</label><input id="s-date" name="date" type="date" value="${esc(s.date)}"></div>
+   <div class="field"><label for="s-time">${esc(t("time"))}</label><input id="s-time" name="time" type="time" value="${esc(s.time)}"></div>
+   <div class="field"><label for="s-dur">${esc(t("duration"))}</label><input id="s-dur" name="durationMin" inputmode="numeric" value="${esc(s.durationMin)}"></div></div>
+   <div class="grid2"><div class="field"><label for="s-mode">${esc(t("type"))}</label><select id="s-mode" name="mode">${opt("in_person",t("in_person"),s.mode!=="remote")}${opt("remote",t("remote"),s.mode==="remote")}</select></div>
+   <div class="field"><label for="s-fee">${esc(t("fee"))}</label><input id="s-fee" name="fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
+   <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button></div>`:""}</div>
+   <div class="field"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem;margin-top:-10px">${esc(t("paidHint"))}</span>
+   <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
+   ${S.settings.calendarSync?"":`<div class="future">${esc(t("calendarSoon"))}</div>`}`;
+  pendingDelete = id ? async()=>{
+    if(S.settings.calendarSync && s.schedule && s.calendarEventId){
+      toast(t("syncing"));
+      try{ await removeCalEvent(s); }
+      catch(e){ console.warn(e); toast(t("calDeleteFailed").replace("{msg}",calMsg(e))); return; }
+    }
+    if(s.paid===true){ const r=await markPaid(s,false); if(!r) return; }
+    let zdel=true; if(s.zoomMeetingId) zdel=await deleteZoom(s.zoomMeetingId);
+    await del("sessions",id); toast(zdel?t("deleted"):t("zoomDelFailed")); } : null;
+  const flow={ackConflict:false, skipCal:false, skipZoom:false};
+  sheet(id?t("edit"):t("newSession"), body, foot(!!id), async f=>{
+    if(!f.clientId) return t("pickClient");
+    const rec={...s, id:id||uid("s"), clientId:f.clientId, date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||S.settings.defaultDuration, mode:f.mode, fee:num(f.fee), status:f.status, notes:f.notes.trim(), zoomJoinUrl:f.mode==="remote"?(f.zoomJoinUrl||"").trim():"", updatedAt:new Date().toISOString()};
+    if(rec.status==="scheduled" && isPast(rec.date, rec.time) && rec.date<todayISO()) rec.status="done";
+    const zo=await syncZoom(id?s:null, rec, flow);
+    if(zo.error) return zo.error;
+    const out=await syncSession(id?s:null, zo.rec, flow);
+    if(out.error) return out.error;
+    let final=out.rec; if(zo.note) out.note=zo.note;
+    const wantPaid = f.paid==="on" && rec.status!=="cancelled";
+    if(wantPaid!==(s.paid===true)){ final = await markPaid({...final, paid:s.paid===true, paymentId:s.paymentId||null}, wantPaid); if(!final) return t("saveFail"); }
+    else if(wantPaid && s.paymentId && num(s.fee)!==num(rec.fee)){ const pp=S.payments.get(s.paymentId); if(pp && (pp.sessionIds||[]).length===1) await put("payments",{...pp, amount:num(rec.fee)}); }
+    if(await put("sessions",final)) toast(out.note||t("saved")); else return t("saveFail");
+  }, form=>{
+    form.addEventListener("input",ev=>{ if(["date","time","durationMin"].includes(ev.target.name)) flow.ackConflict=false; });
+    const autoStatus=()=>{ const st=form.elements.status, past=isPast(form.elements.date.value, form.elements.time.value);
+      if(past && st.value==="scheduled") st.value="done"; else if(!past && st.value==="done") st.value="scheduled"; };
+    form.elements.date.addEventListener("change",autoStatus); form.elements.time.addEventListener("change",autoStatus);
+    form.elements.mode.addEventListener("change",()=>{ const r=form.elements.mode.value==="remote"; document.getElementById("zoom-field").hidden=!r; if(r && !zoomAutoOn() && !form.elements.zoomJoinUrl.value) form.elements.zoomJoinUrl.value=S.settings.zoomPersonalLink||""; });
+    if(!id) form.elements.clientId.addEventListener("change",()=>{ const c=S.clients.get(form.elements.clientId.value); if(c){ form.elements.fee.value=c.fee; form.elements.mode.value=c.mode||"in_person"; form.elements.mode.dispatchEvent(new Event("change")); } });
+  });
+}
+
+/* ---------- "Paid" marks: the tick on a session is what counts. Payments are the record of money received. ---------- */
+async function markPaid(sess, paid, opts={}){
+  const now=new Date().toISOString();
+  if(paid){
+    if(sess.paid===true) return sess;
+    const pid=uid("p");
+    const pay={id:pid, clientId:sess.clientId, amount:num(sess.fee), date:todayISO(), method:S.settings.lastMethod||"bit", receipt:"", note:"", sessionIds:[sess.id], updatedAt:now};
+    if(!await put("payments",pay)) return null;
+    return {...sess, paid:true, paymentId:pid, updatedAt:now};
+  }
+  if(sess.paid!==true) return sess;
+  const p=sess.paymentId && S.payments.get(sess.paymentId);
+  if(p){
+    const rest=(p.sessionIds||[]).filter(x=>x!==sess.id);
+    if(!rest.length){ if(!await del("payments",p.id)) return null; }
+    else if(!await put("payments",{...p, sessionIds:rest, amount:Math.max(0,num(p.amount)-num(sess.fee)), updatedAt:now})) return null;
+  }
+  return {...sess, paid:false, paymentId:null, updatedAt:now};
+}
+function unpaidFor(clientId, keep=[]){
+  return [...S.sessions.values()].filter(s=>s.kind!=="private" && s.clientId===clientId && s.status!=="cancelled" && (s.paid!==true || keep.includes(s.id)))
+    .filter(s=>isCharged(s) || keep.includes(s.id) || s.date>=todayISO())
+    .sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+}
+function pickListHTML(clientId, checkedIds){
+  const list=unpaidFor(clientId, checkedIds);
+  if(!clientId) return `<div class="picklist"><span class="hint">${esc(t("pickClientFirst"))}</span></div>`;
+  if(!list.length) return `<div class="picklist"><span class="hint">${esc(t("noUnpaidFor"))}</span></div>`;
+  return `<div class="picklist">${list.map(s=>`<label class="pick"><input type="checkbox" name="sess" value="${esc(s.id)}" data-fee="${num(s.fee)}" ${checkedIds.includes(s.id)?"checked":""}><span class="pd num">${esc(fmtDate(s.date))}${s.time?" · "+esc(s.time):""}${isCharged(s)?"":` <span class="chip muted">${esc(t("prepay"))}</span>`}</span><span class="pf num">${money(s.fee)}</span></label>`).join("")}</div>`;
+}
+
+/* ---------- Private events: no client, no fee. Synced straight to the same Google calendar. ---------- */
+async function calCall(tool, args){
+  const mcp=await window.claude?.use?.("mcp"); if(!mcp) throw {code:"not_connected", uiHint:"not_connected"};
+  if(S.settings.calendarId) args.calendarId=S.settings.calendarId;
+  try{ const r=await mcp.callTool("Google Calendar", tool, args); return r?.payload; }
+  catch(e){ const m={server_not_connected:"connect_calendar",needs_reauth:"reconnect_calendar",not_in_manifest:"calendar_not_allowed",approval_required:"calendar_needs_approval",selection_required:"choose_calendar_account"}; throw {uiHint:m[e?.code]||"calendar_error", message:e?.message}; }
+}
+function privArgs(r){
+  const startIso=jerusalemISO(r.date,r.time); const end=new Date(new Date(startIso).getTime()+num(r.durationMin)*60000);
+  return {summary:r.title, description:r.notes||"", location:r.location||"", startTime:localIsoJ(startIso), endTime:localIsoJ(end.toISOString()), timeZone:"Asia/Jerusalem", notificationLevel:"NONE"};
+}
+function localIsoJ(iso){ const {date,time}=jerusalemParts(iso); return `${date}T${time}:00`; }
+async function syncPrivate(prev, rec, flow){
+  if(!S.settings.calendarSync || flow.skipCal) return {rec};
+  try{
+    const has=prev && prev.calendarEventId;
+    if(rec.status==="cancelled"){ if(has){ await removeCalEvent(prev); return {rec:{...rec, calendarEventId:null, calendarLink:null}}; } return {rec}; }
+    if(!rec.time) return {error:t("noTimeNoCal")};
+    if(has){
+      const same=prev.date===rec.date && prev.time===rec.time && num(prev.durationMin)===num(rec.durationMin) && prev.title===rec.title && (prev.location||"")===(rec.location||"") && (prev.notes||"")===(rec.notes||"");
+      if(same) return {rec};
+      await calCall("update_event",{eventId:prev.calendarEventId, ...privArgs(rec)});
+      return {rec, note:t("savedCal")};
+    }
+    const pl=await calCall("create_event",{...privArgs(rec), visibility:"private"});
+    const ev=pl?.event||pl?.data||pl||{};
+    if(!ev.id) throw {uiHint:"calendar_error", message:"no event id"};
+    appCreatedEvents.add(ev.id);
+    return {rec:{...rec, calendarEventId:ev.id, calendarLink:ev.htmlLink||null}, note:t("savedCal")};
+  }catch(e){ console.warn("private cal",e); flow.skipCal=true; return {error:t("calFailed").replace("{msg}",calMsg(e))}; }
+}
+function privateSheet(id, preset={}){
+  const p = id ? S.sessions.get(id) : {kind:"private", title:"", date:preset.date||todayISO(), time:preset.time||"", durationMin:60, location:"", notes:"", status:"scheduled"};
+  const body=`<div class="field"><label for="e-title">${esc(t("eventTitle"))}</label><input id="e-title" name="title" value="${esc(p.title)}" autocomplete="off"></div>
+   <div class="grid3"><div class="field"><label for="e-date">${esc(t("date"))}</label><input id="e-date" name="date" type="date" value="${esc(p.date)}"></div>
+   <div class="field"><label for="e-time">${esc(t("time"))}</label><input id="e-time" name="time" type="time" value="${esc(p.time)}"></div>
+   <div class="field"><label for="e-dur">${esc(t("duration"))}</label><input id="e-dur" name="durationMin" inputmode="numeric" value="${esc(p.durationMin)}"></div></div>
+   <div class="field"><label for="e-loc">${esc(t("eventLocation"))}</label><input id="e-loc" name="location" value="${esc(p.location||"")}"></div>
+   <div class="field"><label for="e-notes">${esc(t("note"))}</label><textarea id="e-notes" name="notes" style="min-height:56px">${esc(p.notes||"")}</textarea></div>
+   <span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("privateHint"))}</span>`;
+  const flow={skipCal:false};
+  pendingDelete = id ? async()=>{
+    if(S.settings.calendarSync && p.calendarEventId){ try{ await removeCalEvent(p); }catch(e){ toast(t("calDeleteFailed").replace("{msg}",calMsg(e))); return; } }
+    await del("sessions",id); toast(t("deleted")); } : null;
+  sheet(id?t("edit"):t("newPrivate"), body, foot(!!id), async f=>{
+    if(!f.title.trim()) return t("titleRequired");
+    const rec={...p, id:id||uid("e"), kind:"private", clientId:"", fee:0, title:f.title.trim(), date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||60, location:f.location.trim(), notes:f.notes.trim(), updatedAt:new Date().toISOString()};
+    const out=await syncPrivate(id?p:null, rec, flow);
+    if(out.error) return out.error;
+    if(await put("sessions",out.rec)) toast(out.note||t("saved")); else return t("saveFail");
+  });
+}
+
+function paymentSheet(id, preset={}){
+  const p = id ? S.payments.get(id) : {clientId:preset.clientId||"", amount:"", date:todayISO(), method:S.settings.lastMethod||"bit", receipt:"", note:"", sessionIds:[]};
+  const initChecked = id ? (p.sessionIds||[]) : (p.clientId ? unpaidFor(p.clientId).filter(s=>isCharged(s)).map(s=>s.id) : []);
+  if(!id && initChecked.length) p.amount = initChecked.reduce((a,sid)=>a+num(S.sessions.get(sid)?.fee),0);
+  const body=`<div class="field"><label for="p-client">${esc(t("client"))}</label><select id="p-client" name="clientId">${clientOptions(p.clientId)}</select></div>
+   <div class="field"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:.9rem;flex:1">${esc(t("coversSessions"))}</span><button type="button" class="btn small ghost" data-act="pickAll">${esc(t("pickAll"))}</button><button type="button" class="btn small ghost" data-act="pickNone">${esc(t("pickNone"))}</button></div><div id="pick-box">${pickListHTML(p.clientId, initChecked)}</div><span class="hint">${esc(t("coversHint"))}</span></div>
+   <div class="grid2"><div class="field"><label for="p-amount">${esc(t("amount"))} (₪)</label><input id="p-amount" name="amount" inputmode="decimal" value="${esc(p.amount)}"></div>
+   <div class="field"><label for="p-date">${esc(t("date"))}</label><input id="p-date" name="date" type="date" value="${esc(p.date)}"></div></div>
+   <div class="grid2"><div class="field"><label for="p-method">${esc(t("method"))}</label><select id="p-method" name="method">${METHODS.map(m=>opt(m,t(m),p.method===m)).join("")}</select></div>
+   <div class="field"><label for="p-receipt">${esc(t("receipt"))}</label><input id="p-receipt" name="receipt" value="${esc(p.receipt)}"></div></div>
+   <div class="field"><label for="p-note">${esc(t("note"))}</label><input id="p-note" name="note" value="${esc(p.note)}"></div>
+   ${id?`<span class="hint" style="color:var(--muted)">${esc(t("payDeleteNote"))}</span>`:""}`;
+  pendingDelete = id ? async()=>{
+    for(const sid of (p.sessionIds||[])){ const s=S.sessions.get(sid); if(s && s.paymentId===id) await put("sessions",{...s, paid:false, paymentId:null, updatedAt:new Date().toISOString()}); }
+    await del("payments",id); toast(t("deleted")); } : null;
+  sheet(id?t("edit"):t("newPayment"), body, foot(!!id), async f=>{
+    if(!f.clientId) return t("pickClient");
+    if(num(f.amount)<=0) return t("amountRequired");
+    const form=document.getElementById("sheet-form");
+    const chosen=[...form.querySelectorAll('input[name="sess"]:checked')].map(x=>x.value);
+    const now=new Date().toISOString();
+    const rec={...p, id:id||uid("p"), clientId:f.clientId, amount:num(f.amount), date:f.date||todayISO(), method:f.method, receipt:f.receipt.trim(), note:f.note.trim(), sessionIds:chosen, updatedAt:now};
+    if(!await put("payments",rec)) return t("saveFail");
+    for(const sid of (p.sessionIds||[])) if(!chosen.includes(sid)){ const s=S.sessions.get(sid); if(s && s.paymentId===rec.id) await put("sessions",{...s, paid:false, paymentId:null, updatedAt:now}); }
+    for(const sid of chosen){ const s=S.sessions.get(sid); if(!s) continue;
+      if(s.paid===true && s.paymentId && s.paymentId!==rec.id){ const old=S.payments.get(s.paymentId); if(old){ const rest=(old.sessionIds||[]).filter(x=>x!==sid); if(rest.length) await put("payments",{...old, sessionIds:rest, amount:Math.max(0,num(old.amount)-num(s.fee))}); else await del("payments",old.id); } }
+      if(s.paymentId!==rec.id || s.paid!==true) await put("sessions",{...s, paid:true, paymentId:rec.id, updatedAt:now}); }
+    if(f.method!==S.settings.lastMethod) saveSettings({lastMethod:f.method});
+    toast(t("saved"));
+  }, form=>{
+    const sumUp=()=>{ const tot=[...form.querySelectorAll('input[name="sess"]:checked')].reduce((a,x)=>a+num(x.dataset.fee),0); form.elements.amount.value = tot || ""; };
+    form.addEventListener("change",ev=>{
+      if(ev.target.name==="sess") sumUp();
+      if(ev.target.name==="clientId"){ const ids=unpaidFor(ev.target.value).filter(s=>isCharged(s)).map(s=>s.id); document.getElementById("pick-box").innerHTML=pickListHTML(ev.target.value, ids); sumUp(); }
+    });
+  });
+}
+
+/* ---------- Calendar sync (only on an explicit save, delete or cancel; never on load; no auto-retry) ---------- */
+function jerusalemISO(date, time){
+  const [y,m,d]=date.split("-").map(Number), [h,mi]=(time||"00:00").split(":").map(Number);
+  const guess=Date.UTC(y,m-1,d,h,mi);
+  const offAt=ms=>{ const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jerusalem",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+    return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-ms; };
+  let ms=guess-offAt(guess); ms=guess-offAt(ms);
+  return new Date(ms).toISOString();
+}
+function scheduler(zoomLink, zoomPass){
+  const st=S.settings;
+  return Sched.createScheduler({mode:"connector", zoomPersonalLink:zoomLink||st.zoomPersonalLink||"", zoomPersonalPasscode:(zoomLink&&zoomPass!=null?zoomPass:st.zoomPersonalPasscode)||"",
+    clinicAddress:st.clinicAddress||undefined, calendarId:st.calendarId||"primary", lang});
+}
+/* Delete the calendar event of a session. If Google refuses, check whether the event still exists:
+   an event that is already gone (deleted in the calendar, or by an earlier try) counts as removed. */
+async function calEventExists(sess){
+  const mcp=await window.claude?.use?.("mcp"); if(!mcp) return true;
+  const args={startTime:addDays(sess.date,-1)+"T00:00:00", endTime:addDays(sess.date,2)+"T00:00:00", timeZone:"Asia/Jerusalem", pageSize:250};
+  if(S.settings.calendarId) args.calendarId=S.settings.calendarId;
+  const r=await mcp.callTool("Google Calendar","list_events",args,{cache:false});
+  const pl=r?.payload; const items=pl?.events||pl?.items||(Array.isArray(pl)?pl:[]);
+  return items.some(e=>e && e.id===sess.calendarEventId && e.status!=="cancelled");
+}
+async function removeCalEvent(sess){
+  try{ await scheduler(sess.zoomJoinUrl).cancelSession(sess.schedule || {calendarEventId:sess.calendarEventId}); }
+  catch(e){
+    console.warn("delete_event failed, checking whether the event still exists", e);
+    let exists=true; try{ exists=await calEventExists(sess); }catch(_){ exists=true; }
+    if(exists) throw e;
+  }
+}
+function calMsg(e){ const k="h_"+(e?.uiHint || (e?.code==="zoom"?"zoom":e?.code==="not_connected"?"not_connected":"calendar_error")); return T[lang][k] ? t(k) : (e?.message||t("h_calendar_error")); }
+const FREES_SLOT = new Set(["cancelled","late_cancel"]);
+function schedInput(rec){
+  const c=S.clients.get(rec.clientId)||{};
+  return {client:{name:c.name||"", email:c.email||""}, start:jerusalemISO(rec.date,rec.time), durationMin:rec.durationMin, mode:rec.mode};
+}
+/* ---------- Zoom: one meeting per remote session, through the "Zoom for Claude" connector.
+   Called only from the Save button of a session, never on load, and never retried by itself. ---------- */
+const ZOOM="Zoom for Claude";
+function zoomAutoOn(){ return S.settings.zoomAuto!==false; }
+async function zoomCall(tool, args){
+  const mcp=await window.claude?.use?.("mcp");
+  if(!mcp){ const e=new Error("not_connected"); e.code="not_connected"; throw e; }
+  const r=await withTimeout(mcp.callTool(ZOOM, tool, args, {cache:false}), 30000);
+  let pl=r?.payload;
+  if(typeof pl==="string"){ try{ pl=JSON.parse(pl); }catch(_){ } }
+  return pl;
+}
+function zoomParse(pl){
+  const cands=[pl, pl?.meeting, pl?.data, pl?.result, pl?.data?.meeting].filter(x=>x && typeof x==="object");
+  let id=null, join=null, pwd="";
+  for(const c of cands){ id=id||c.id||c.meeting_id||c.meetingId||null; join=join||c.join_url||c.joinUrl||null; pwd=pwd||c.password||c.passcode||""; }
+  if(!join && typeof pl==="string"){ const m=pl.match(/https:\/\/[\w.-]*zoom\.us\/j\/[^\s"')]+/); if(m) join=m[0]; }
+  if(!join){ const txt=JSON.stringify(pl||""); const m=txt.match(/https:\/\/[\w.-]*zoom\.us\/j\/[^\s"'\\)]+/); if(m) join=m[0]; }
+  if(!id && join){ const m=join.match(/\/j\/(\d+)/); if(m) id=m[1]; }
+  return {id:id!=null?String(id):null, join:safeUrl(join||""), pwd:String(pwd||"")};
+}
+function zoomStart(rec){ return `${rec.date}T${rec.time}:00`; }
+function zoomTopic(rec){ const c=S.clients.get(rec.clientId); const first=(c?.name||"").trim().split(/\s+/)[0]||""; return lang==="he"?`פגישה${first?" – "+first:""}`:`Session${first?" – "+first:""}`; }
+async function deleteZoom(meetingId){
+  try{ await zoomCall("meeting_delete",{meetingId:Number(meetingId)}); return true; }
+  catch(e){ console.warn("zoom delete", e); return false; }
+}
+function zoomErr(e){ if(e?.code==="not_connected") return lang==="he"?"אין חיבור לזום מהדף הזה":"this page can't reach Zoom"; if(e?.code==="timeout") return lang==="he"?"זום לא ענה בזמן":"Zoom did not answer in time"; return String(e?.message||e).slice(0,140); }
+/* Returns {rec} with zoomMeetingId, zoomJoinUrl and zoomPassword set, or {error} */
+async function syncZoom(prev, rec, flow){
+  if(flow.skipZoom){ if(rec.mode==="remote" && !(rec.zoomJoinUrl||"").trim() && S.settings.zoomPersonalLink) rec={...rec, zoomJoinUrl:S.settings.zoomPersonalLink}; return {rec}; }
+  const had = prev?.zoomMeetingId || null;
+  const want = rec.mode==="remote" && !FREES_SLOT.has(rec.status);
+  try{
+    if(had){
+      const linkKept = (rec.zoomJoinUrl||"")===(prev.zoomJoinUrl||"");
+      if(want && linkKept){
+        const moved = prev.date!==rec.date || prev.time!==rec.time || num(prev.durationMin)!==num(rec.durationMin);
+        if(moved && rec.time) await zoomCall("meeting_update",{meetingId:Number(had), start_time:zoomStart(rec), timezone:"Asia/Jerusalem", duration:num(rec.durationMin)||50, topic:zoomTopic(rec)});
+        return {rec};
+      }
+      await deleteZoom(had); /* a failed delete only leaves an unused meeting in Zoom */
+      rec={...rec, zoomMeetingId:null, zoomPassword:"", zoomJoinUrl:want?rec.zoomJoinUrl:""};
+      if(!want) return {rec};
+    }
+    if(!want || !zoomAutoOn() || (rec.zoomJoinUrl||"").trim() || !rec.time || rec.status!=="scheduled" || isPast(rec.date, rec.time)) return {rec};
+    const pl=await zoomCall("meeting_create",{userId:"me", topic:zoomTopic(rec), type:2, start_time:zoomStart(rec), timezone:"Asia/Jerusalem", duration:num(rec.durationMin)||50, settings:{waiting_room:true, join_before_host:false}});
+    console.info("zoom meeting_create reply", pl);
+    const z=zoomParse(pl);
+    if(!z.join){ const e=new Error("no join link in Zoom's reply"); throw e; }
+    return {rec:{...rec, zoomMeetingId:z.id, zoomJoinUrl:z.join, zoomPassword:z.pwd}, note:t("zoomCreated")};
+  }catch(e){
+    console.warn("zoom", e);
+    flow.skipZoom=true;
+    return {error:t(S.settings.zoomPersonalLink?"zoomFailedPersonal":"zoomFailed").replace("{msg}",zoomErr(e))};
+  }
+}
+/* Returns {rec} with calendar fields set, or {error, conflict} */
+async function syncSession(prev, rec, flow){
+  if(!S.settings.calendarSync || flow.skipCal) return {rec};
+  const wantEvent = !FREES_SLOT.has(rec.status);
+  const has = prev && prev.schedule && prev.calendarEventId;
+  const sch = scheduler(rec.mode==="remote" ? rec.zoomJoinUrl : "", rec.mode==="remote" ? (rec.zoomMeetingId ? (rec.zoomPassword||"") : null) : null);
+  try{
+    if(wantEvent && !rec.time) return {error:t("noTimeNoCal"), noTime:true};
+    if(!wantEvent){
+      if(has){ await removeCalEvent(prev); return {rec:{...rec, calendarEventId:null, calendarLink:null, schedule:null}, note:t("removedCal")}; }
+      return {rec};
+    }
+    const input=schedInput(rec);
+    const moved = !has || prev.date!==rec.date || prev.time!==rec.time || num(prev.durationMin)!==num(rec.durationMin);
+    if(moved && !flow.ackConflict){
+      let busy=[]; try{ busy=await sch.checkConflicts(input.start, input.durationMin, has?prev.calendarEventId:undefined); }catch(e){ busy=[]; }
+      if(has){ const own=prev.time?jerusalemISO(prev.date,prev.time):""; busy=busy.filter(b=>{ const d=new Date(b.start); return isNaN(d) || d.toISOString()!==own; }); }
+      if(busy.length){ flow.ackConflict=true;
+        const list=busy.slice(0,3).map(b=>{ const d=new Date(b.start); return (b.title?b.title+" ":"")+(isNaN(d)?"":new Intl.DateTimeFormat(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jerusalem"}).format(d)); }).join(", ");
+        return {error:t("conflict").replace("{list}",list), conflict:true}; }
+    }
+    if(has){
+      const same = !moved && prev.mode===rec.mode && (prev.zoomJoinUrl||"")===(rec.zoomJoinUrl||"") && prev.clientId===rec.clientId;
+      if(same) return {rec};
+      const r=await sch.updateSession(prev.schedule, input);
+      return {rec:{...rec, calendarEventId:r.calendarEventId, calendarLink:r.calendarLink, schedule:r}, note:t("savedCal")};
+    }
+    const r=await sch.scheduleSession(input);
+    if(r?.calendarEventId) appCreatedEvents.add(r.calendarEventId);
+    return {rec:{...rec, calendarEventId:r.calendarEventId, calendarLink:r.calendarLink, schedule:r}, note:t("savedCal")};
+  }catch(e){
+    console.warn("calendar", e);
+    flow.skipCal=true;
+    return {error:t("calFailed").replace("{msg}",calMsg(e))};
+  }
+}
+
+/* ---------- Calendar -> app: read the calendar and apply moves and deletions to linked sessions.
+   Reads only from Google; writes only to the app's own data. Runs on open, when the app comes back to the screen (at most every 2 min), and from the button. ---------- */
+let pulling=false, lastPull=0; const appCreatedEvents=new Set(); /* events this app just created; never import them as new */
+function jerusalemParts(iso){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));
+  return {date:`${p.year}-${p.month}-${p.day}`, time:`${p.hour}:${p.minute}`};
+}
+function evStart(e){ const v=e.start?.dateTime||e.startTime||e.start; return typeof v==="string"?v:null; }
+function evEnd(e){ const v=e.end?.dateTime||e.endTime||e.end; return typeof v==="string"?v:null; }
+const PULL_INFO_KEY="pullInfo";
+function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout", uiHint:"calendar_timeout"}),ms))]); }
+async function pullFromCalendar(manual){
+  if(!S.settings.calendarSync || S.mode!=="db") { if(manual) toast(t("syncOff")); return; }
+  if(pulling){ if(manual) toast(t("syncing")); return; }
+  const today=todayISO(), from=addDays(today,-60), to=addDays(today,180);
+  const linked=[...S.sessions.values()].filter(s=>s.calendarEventId && s.date>=from && s.date<=to);
+  pulling=true; if(manual) toast(t("syncing"));
+  const info={at:new Date().toISOString(), events:0, linked:linked.length, moved:0, removed:0, added:0, error:""};
+  try{
+    const mcp=await withTimeout(window.claude?.use?.("mcp") ?? Promise.resolve(null), 12000);
+    if(!mcp) throw {uiHint:"not_connected", code:"not_connected"};
+    const events=new Map(); let pageToken, pages=0, sawCalendar=false;
+    do{
+      const args={startTime:from+"T00:00:00", endTime:to+"T23:59:00", timeZone:"Asia/Jerusalem", pageSize:250};
+      if(S.settings.calendarId) args.calendarId=S.settings.calendarId;
+      if(pageToken) args.pageToken=pageToken;
+      let r; try{ r=await withTimeout(mcp.callTool("Google Calendar","list_events",args,{cache:false}), 30000); }
+      catch(e){ if(e?.code==="timeout") throw e; const m={server_not_connected:"connect_calendar",needs_reauth:"reconnect_calendar",not_in_manifest:"calendar_not_allowed",approval_required:"calendar_needs_approval",selection_required:"choose_calendar_account"}; throw {uiHint:m[e?.code]||"calendar_error", message:e?.message}; }
+      let pl=r?.payload; if(typeof pl==="string"){ try{ pl=JSON.parse(pl); }catch{} }
+      if(pl && (pl.summary!==undefined || pl.accessRole!==undefined || Array.isArray(pl.events) || Array.isArray(pl.items))) sawCalendar=true;
+      const items=pl?.events||pl?.items||(Array.isArray(pl)?pl:[]);
+      for(const e of items) if(e && e.id) events.set(e.id,e);
+      pageToken=pl?.nextPageToken; pages++;
+    } while(pageToken && pages<10);
+    info.events=events.size;
+    // Safety: only act on an answer that is clearly a calendar listing.
+    if(!sawCalendar) throw {uiHint:"calendar_error", message:t("pullEmpty")};
+    const now=new Date().toISOString();
+    for(const s of linked){
+      const e=events.get(s.calendarEventId);
+      if(!e || e.status==="cancelled"){
+        // Deleted in Google: delete here too. A session marked paid is kept as cancelled so the payment record stays right.
+        if(s.paid===true) await put("sessions",{...s, status:"cancelled", calendarEventId:null, calendarLink:null, schedule:null, notes:[s.notes,t("cancelledInCal")].filter(Boolean).join("\n"), updatedAt:now});
+        else await del("sessions", s.id);
+        info.removed++; continue;
+      }
+      if(s.status==="cancelled") continue;
+      const st=evStart(e), en=evEnd(e); if(!st || !st.includes("T")) continue;
+      const {date,time}=jerusalemParts(st); const dur=en?Math.round((new Date(en)-new Date(st))/60000):num(s.durationMin);
+      if(date!==s.date || time!==s.time || (dur>0 && dur!==num(s.durationMin))){
+        const sched=s.schedule?{...s.schedule, session:{...(s.schedule.session||{}), start:new Date(st).toISOString(), durationMin:dur}}:s.schedule;
+        let status=s.status; if(status==="done" && !isPast(date,time)) status="scheduled";
+        if(s.kind==="private"){ await put("sessions",{...s, date, time, durationMin:dur>0?dur:s.durationMin, calendarLink:e.htmlLink||s.calendarLink, updatedAt:now}); info.moved++; continue; }
+        await put("sessions",{...s, date, time, status, durationMin:dur>0?dur:s.durationMin, schedule:sched, calendarLink:e.htmlLink||s.calendarLink, updatedAt:now}); info.moved++;
+      }
+    }
+    // Events created directly in Google (not linked to any session) become sessions in the app.
+    const known=new Set([...S.sessions.values()].map(s=>s.calendarEventId).filter(Boolean));
+    for(const e of events.values()){
+      if(known.has(e.id) || appCreatedEvents.has(e.id) || e.status==="cancelled") continue;
+      const st=evStart(e), en=evEnd(e); if(!st || !st.includes("T")) continue;   // skip all-day events
+      const {date,time}=jerusalemParts(st); const dur=en?Math.round((new Date(en)-new Date(st))/60000):S.settings.defaultDuration;
+      const title=String(e.summary||"");
+      const guess=(title.split(/[–\-:]/).pop()||"").trim().split(/\s+/)[0]||"";
+      const matches=guess?[...S.clients.values()].filter(c=>c.active!==false && (c.name||"").trim().split(/\s+/)[0]===guess):[];
+      const c=matches.length===1?matches[0]:null;
+      if(!c){ // not a known client: keep it as a private event
+        await put("sessions",{id:uid("e"), kind:"private", clientId:"", fee:0, title:title||t("privateEvent"), date, time, durationMin:dur>0?dur:60, location:String(e.location||""), notes:"", status:"scheduled",
+          calendarEventId:e.id, calendarLink:e.htmlLink||null, importedFromCalendar:true, updatedAt:now});
+        known.add(e.id); info.added++; continue; }
+      const loc=String(e.location||"")+" "+String(e.description||"");
+      const mode=/zoom\.us/i.test(loc)?"remote":"in_person";
+      const zoomUrl=mode==="remote"?((loc.match(/https:\/\/[^\s"<>]*zoom\.us[^\s"<>]*/i)||[])[0]||""):"";
+      const sid=uid("s");
+      await put("sessions",{id:sid, clientId:c?c.id:"", calTitle:title, date, time, durationMin:dur>0?dur:S.settings.defaultDuration, mode,
+        fee:c?num(c.fee):num(S.settings.defaultFee), status:isPast(date,time)?"done":"scheduled", notes:"", zoomJoinUrl:zoomUrl,
+        calendarEventId:e.id, calendarLink:e.htmlLink||null,
+        schedule:{calendarEventId:e.id, calendarLink:e.htmlLink||null, zoomJoinUrl:zoomUrl||null, session:{client:{name:c?c.name:guess||title, email:c?.email||""}, start:new Date(st).toISOString(), durationMin:dur, mode, sendInvite:false}},
+        importedFromCalendar:true, updatedAt:now});
+      known.add(e.id); info.added++;
+    }
+    if(info.moved||info.removed||info.added) toast(t("pullDone").replace("{m}",info.moved).replace("{c}",info.removed).replace("{a}",info.added));
+    else if(manual) toast(t("pullNone"));
+  }catch(e){ console.warn("pull",e); info.error=calMsg(e)+(e?.message&&e.uiHint==="calendar_error"?" ("+e.message+")":""); if(manual) toast(info.error); }
+  finally{ pulling=false; lastPull=Date.now(); S.pullInfo=info; try{ localStorage.setItem(PULL_INFO_KEY, JSON.stringify(info)); }catch{} if(["sessions","overview"].includes(ui.view)) render(); }
+}
+function pullInfoHTML(){
+  if(!S.settings.calendarSync) return "";
+  let i=S.pullInfo; if(!i){ try{ i=JSON.parse(localStorage.getItem(PULL_INFO_KEY)||"null"); }catch{} }
+  if(!i) return `<div class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("pullNever"))}</div>`;
+  const when=new Intl.DateTimeFormat(locale(),{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(i.at));
+  const txt = i.error ? `${t("pullLast")} ${when}: ${i.error}` : `${t("pullLast")} ${when} · ${t("pullStats").replace("{e}",i.events).replace("{l}",i.linked).replace("{m}",i.moved).replace("{r}",i.removed).replace("{a}",i.added||0)}`;
+  return `<div class="hint" style="color:${i.error?"var(--danger)":"var(--muted)"};font-size:.85rem">${esc(txt)}</div>`;
+}
+/* Check the calendar whenever the app comes back into view or gets focus (at most every 15 s), and every minute while it is on screen. */
+const pullSoon=()=>{ if(document.visibilityState==="visible" && Date.now()-lastPull>15000) pullFromCalendar(false); };
+document.addEventListener("visibilitychange",pullSoon);
+window.addEventListener("focus",pullSoon);
+setInterval(()=>{ if(document.visibilityState==="visible" && Date.now()-lastPull>55000) pullFromCalendar(false); },60000);
+
+/* ---------- Example data ---------- */
+async function loadExamples(){
+  const today=todayISO(); const ex=" "+T.he.example;
+  const cs=[{n:"דנה לוי"+ex,ph:"050-1234567",fee:350,mode:"in_person",dow:0,tm:"10:00",paidUpTo:2},
+            {n:"יואב כהן"+ex,ph:"052-7654321",fee:400,mode:"remote",dow:2,tm:"18:00",paidUpTo:4},
+            {n:"נועה ברק"+ex,ph:"054-5550000",fee:300,mode:"in_person",dow:4,tm:"16:30",paidUpTo:3}];
+  for(const c of cs){
+    const cid=uid("c"); await put("clients",{id:cid,name:c.n,phone:c.ph,email:"",fee:c.fee,mode:c.mode,notes:"",active:true,example:true,createdAt:new Date().toISOString()});
+    const pid=uid("p"); const paidIds=[];
+    for(let w=-4; w<=1; w++){
+      const d=addDays(today, w*7 + c.dow - new Date(today+"T12:00").getDay());
+      const isPast=d<today; let status=isPast?"done":"scheduled";
+      if(c.n.startsWith("נועה") && w===-2) status="late_cancel";
+      const sid=uid("s"); const paid = isPast && paidIds.length<c.paidUpTo;
+      if(paid) paidIds.push(sid);
+      await put("sessions",{id:sid,clientId:cid,date:d,time:c.tm,durationMin:50,mode:c.mode,fee:c.fee,status,notes:"",zoomJoinUrl:c.mode==="remote"?"https://zoom.us/j/0000000000":"",calendarEventId:null,calendarLink:null,paid,paymentId:paid?pid:null,example:true});
+    }
+    if(paidIds.length) await put("payments",{id:pid,clientId:cid,amount:c.fee*paidIds.length,date:addDays(today,-6),method:c.mode==="remote"?"transfer":"bit",receipt:"",note:"",sessionIds:paidIds,example:true});
+  }
+  toast(t("examplesLoaded"));
+}
+async function removeExamples(){
+  for(const k of ["sessions","payments","clients"]) for(const r of [...S[k].values()].filter(r=>r.example)) await del(k,r.id);
+  toast(t("examplesRemoved"));
+}
+
+function inviteText(sess){
+  const c=S.clients.get(sess.clientId)||{}; const first=(c.name||"").replace(/\(.*?\)/g,"").trim().split(/\s+/)[0]||"";
+  const when=fmtDate(sess.date,{weekday:"long",day:"numeric",month:"long"});
+  const link=sess.zoomJoinUrl||S.settings.zoomPersonalLink||""; const pass=sess.zoomPassword||S.settings.zoomPersonalPasscode||"";
+  return lang==="he"
+    ? `שלום ${first},\nקישור לפגישה שלנו בזום ב${when} בשעה ${sess.time||""}:\n${link}${pass?`\nסיסמה: ${pass}`:""}\n\nמירב`
+    : `Hi ${first},\nHere is the Zoom link for our session on ${when} at ${sess.time||""}:\n${link}${pass?`\nPasscode: ${pass}`:""}\n\nMeirav`;
+}
+async function copyText(txt, title){
+  try{ await navigator.clipboard.writeText(txt); toast(t("copiedInvite")); }
+  catch{ sheet(title, `<textarea style="min-height:160px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)" id="copy-text" readonly>${esc(txt)}</textarea>`, `<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button>`, async()=>null, ()=>{ const ta=document.getElementById("copy-text"); ta.focus(); ta.select(); }); toast(t("copyFail")); }
+}
+function statementText(cid){
+  const L=ledgers().get(cid); const c=S.clients.get(cid);
+  const lines=L.sessions.filter(s=>L.perSession.get(s.id)==="unpaid").map(s=>`• ${fmtDate(s.date,{day:"numeric",month:"numeric",year:"2-digit"})} · ${money(s.fee)}${s.status==="late_cancel"?" ("+t("late_cancel")+")":""}`);
+  return `${c.name}\n${t("statementHead")}:\n${lines.join("\n")}\n${t("statementTotal")}: ${money(L.balance)}`;
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){ clearTimeout(toastTimer); let el=document.getElementById("toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; el.setAttribute("role","status"); document.body.appendChild(el); } el.textContent=msg; el.hidden=false; toastTimer=setTimeout(()=>{ el.hidden=true; },2600); }
+
+/* ---------- Events ---------- */
+document.addEventListener("click", async e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const a=el.dataset.act;
+  if(a==="closeSheet"){ if(el.classList.contains("backdrop") && e.target!==el) return; closeSheet(); return; }
+  if(el.tagName==="A") { e.stopPropagation(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if(a==="nav"){ ui.view=el.dataset.v;
+    if(ui.view==="sessions" && window.innerWidth<720){ ui.calMode="month"; ui.calDate=todayISO(); } /* phone: Sessions always opens on the month view */ closeSheet(); render(); window.scrollTo(0,0); }
+  else if(a==="lang"){ setLang(lang==="he"?"en":"he"); }
+  else if(a==="setLang"){ setLang(el.dataset.l); }
+  else if(a==="openClient"){ ui.view="client"; ui.clientId=el.dataset.id; render(); window.scrollTo(0,0); }
+  else if(a==="newClient") clientSheet();
+  else if(a==="editClient") clientSheet(el.dataset.id);
+  else if(a==="newSession") sessionSheet(null,{clientId:el.dataset.client, date:el.dataset.date, time:el.dataset.time});
+  else if(a==="calMode"){ ui.calMode=el.dataset.m; try{ localStorage.setItem("calMode",ui.calMode); }catch{} render(); }
+  else if(a==="calNav"){ const d=ui.calDate||todayISO(), n=+el.dataset.dir;
+    if(el.dataset.dir==="0") ui.calDate=todayISO();
+    else if(ui.calMode==="day") ui.calDate=addDays(d,n);
+    else if(ui.calMode==="week") ui.calDate=addDays(d,7*n);
+    else { const x=new Date(d+"T12:00"); x.setDate(1); x.setMonth(x.getMonth()+n); ui.calDate=isoDay(x); }
+    render(); }
+  else if(a==="pickAll"||a==="pickNone"){ const f=document.getElementById("sheet-form"); if(f){ f.querySelectorAll('input[name="sess"]').forEach(x=>x.checked=(a==="pickAll")); f.dispatchEvent(new Event("change",{bubbles:true})); const sess=f.querySelector('input[name="sess"]'); if(sess) sess.dispatchEvent(new Event("change",{bubbles:true})); } }
+  else if(a==="copyInvite"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(inviteText(x), t("copyInvite")); }
+  else if(a==="copyLink"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(x.zoomJoinUrl||"", t("copyLinkOnly")); }
+  else if(a==="calPick"){ ui.calDate=el.dataset.date; render(); }
+  else if(a==="calDay"){ ui.calMode="day"; ui.calDate=el.dataset.date; render(); }
+  else if(a==="editSession"){ const x=S.sessions.get(el.dataset.id); if(x?.kind==="private") privateSheet(el.dataset.id); else sessionSheet(el.dataset.id); }
+  else if(a==="newPrivate") privateSheet(null,{date:el.dataset.date, time:el.dataset.time});
+  else if(a==="newPayment") paymentSheet(null,{clientId:el.dataset.client, amount:el.dataset.amount});
+  else if(a==="editPayment") paymentSheet(el.dataset.id);
+  else if(a==="markDone"){ const s=S.sessions.get(el.dataset.id); if(s && await put("sessions",{...s,status:"done",updatedAt:new Date().toISOString()})) toast(t("saved")); }
+  else if(a==="testConn"){ el.disabled=true; try{ await scheduler().connectGoogle(); toast(t("connOk")); }catch(err){ toast(calMsg(err)); } finally{ el.disabled=false; } }
+  else if(a==="togglePaid"){ const s=S.sessions.get(el.dataset.id); if(!s || el.dataset.busy) return; el.dataset.busy="1";
+    const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); delete el.dataset.busy; }
+  else if(a==="pullCal"){ el.disabled=true; await pullFromCalendar(true); el.disabled=false; }
+  else if(a==="sessFilter"){ ui.sessFilter=el.dataset.f; render(); }
+  else if(a==="loadExamples"){ el.disabled=true; await loadExamples(); }
+  else if(a==="removeExamples"){ el.disabled=true; await removeExamples(); }
+  else if(a==="toggleArchive"){ const c=S.clients.get(el.dataset.id); if(c){ await put("clients",{...c,active:c.active===false}); closeSheet(); toast(t("saved")); } }
+  else if(a==="armDelete"){ if(el.classList.contains("armed")){ const fn=pendingDelete; closeSheet(); fn && await fn(); } else { el.classList.add("armed"); el.textContent=t("delArm"); } }
+  else if(a==="copyStatement"){ const txt=statementText(el.dataset.id);
+    try{ await navigator.clipboard.writeText(txt); toast(t("copied")); }
+    catch{ sheet(t("copyStatement"), `<textarea class="field" style="min-height:160px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px" id="stmt-text" readonly>${esc(txt)}</textarea>`, `<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button>`, async()=>null, ()=>{ const ta=document.getElementById("stmt-text"); ta.focus(); ta.select(); }); toast(t("copyFail")); } }
+});
+document.addEventListener("input", e=>{
+  if(e.target.id==="client-search"){ ui.q=e.target.value; const box=document.getElementById("client-list"); if(box) box.innerHTML=clientListHTML(ledgers()); }
+});
+document.addEventListener("change", e=>{
+  if(e.target.id==="show-archived"){ ui.archived=e.target.checked; render(); }
+});
+document.addEventListener("submit", e=>{
+  if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
+    saveSettings({defaultFee:num(f.defaultFee)||350, defaultDuration:num(f.defaultDuration)||50}).then(()=>toast(t("saved"))); }
+});
+document.addEventListener("submit", e=>{
+  if(e.target.id==="conn-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
+    const z=(f.zoomPersonalLink||"").trim();
+    saveSettings({zoomPersonalLink:safeUrl(z), zoomPersonalPasscode:(f.zoomPersonalPasscode||"").trim(), calendarId:(f.calendarId||"").trim(), clinicAddress:(f.clinicAddress||"").trim(), calendarSync:f.calendarSync==="on", zoomAuto:f.zoomAuto==="on"}).then(()=>toast(t("saved"))); }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sheetClose) closeSheet(); });
+function setLang(l){ lang=l; try{ localStorage.setItem("lang",l); }catch{} applyLang(); render(); }
+
+boot();
+})();
+</script>
