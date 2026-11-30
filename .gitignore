@@ -9,3 +9,5 @@ clinic-data*.json
 pwa/site/index.html
 pwa/site/sw.js
 pwa/site/.nojekyll
+pwa/site/config.js
+pwa/site/standalone.js

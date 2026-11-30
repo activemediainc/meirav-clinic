@@ -379,6 +379,8 @@ const T = {
   calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
  }
 };
+/* Standalone site (pwa/standalone.js) may replace texts that mention claude.ai. No effect inside claude.ai. */
+try{ window.clinicStandalone?.patchTexts?.(T); }catch(e){}
 const METHODS=["bit","cash","transfer","paybox","check","card","other"];
 const STATUSES=["scheduled","done","late_cancel","cancelled"];
 const CHARGED=new Set(["done","late_cancel"]);
@@ -1520,7 +1522,7 @@ function schedInput(rec){
 /* ---------- Zoom: one meeting per remote session, through the "Zoom for Claude" connector.
    Called only from the Save button of a session, never on load, and never retried by itself. ---------- */
 const ZOOM="Zoom for Claude";
-function zoomAutoOn(){ return S.settings.zoomAuto!==false; }
+function zoomAutoOn(){ return S.settings.zoomAuto!==false && window.clinicStandalone?.zoomReady?.()!==false; }
 async function zoomCall(tool, args){
   const mcp=await window.claude?.use?.("mcp");
   if(!mcp){ const e=new Error("not_connected"); e.code="not_connected"; throw e; }

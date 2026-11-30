@@ -17,6 +17,8 @@ head = '''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="standalone.js"></script>
 '''
 tail = '''
 <script>
@@ -25,7 +27,9 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 '''
 html = head + app + tail
 (here / 'site' / 'index.html').write_text(html, encoding='utf-8')
-ver = hashlib.sha1(html.encode()).hexdigest()[:10]
+ver = hashlib.sha1((html + ''.join((here / f).read_text() for f in ('config.js', 'standalone.js'))).encode()).hexdigest()[:10]
 (here / 'site' / 'sw.js').write_text((here / 'sw.template.js').read_text().replace('__VERSION__', 'clinic-' + ver), encoding='utf-8')
 (here / 'site' / '.nojekyll').write_text('')
+import shutil
+for f in ('config.js', 'standalone.js'): shutil.copy(here / f, here / 'site' / f)
 print('built', ver)
