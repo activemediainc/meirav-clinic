@@ -1330,7 +1330,7 @@ function sessionSheet(id, preset={}){
    <div class="field"><label for="s-dur">${esc(t("duration"))}</label><input id="s-dur" name="durationMin" inputmode="numeric" value="${esc(s.durationMin)}"></div></div>
    <div class="grid2"><div class="field"><label for="s-mode">${esc(t("type"))}</label><select id="s-mode" name="mode">${opt("in_person",t("in_person"),s.mode!=="remote")}${opt("remote",t("remote"),s.mode==="remote")}</select></div>
    <div class="field"><label for="s-fee">${esc(t("fee"))}</label><input id="s-fee" name="fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
-   <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button></div>`:""}</div>
+   <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button>${safeUrl(s.zoomJoinUrl)?`<a class="btn small" href="${esc(safeUrl(s.zoomJoinUrl))}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`:""}</div>`:""}</div>
    <div class="field"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem;margin-top:-10px">${esc(t("paidHint"))}</span>
    <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
@@ -1775,6 +1775,8 @@ function toast(msg){ clearTimeout(toastTimer); let el=document.getElementById("t
 
 /* ---------- Events ---------- */
 document.addEventListener("click", async e=>{
+  /* A plain link (Open Zoom, Open in calendar) inside a clickable row opens itself, not the row. */
+  const link=e.target.closest("a[href]"); if(link && !link.dataset.act) return;
   const el=e.target.closest("[data-act]"); if(!el) return;
   const a=el.dataset.act;
   if(a==="closeSheet"){ if(el.classList.contains("backdrop") && e.target!==el) return; closeSheet(); return; }
