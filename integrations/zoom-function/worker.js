@@ -4,10 +4,10 @@
  *
  * Secrets (set with `wrangler secret put`, never in code or chat):
  *   ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET   from a Zoom "Server-to-Server OAuth" app
- *   ALLOWED_EMAIL                                         Meirav's Google address
- *   ALLOWED_ORIGIN                                        the app's web address, e.g. https://meirav-clinic.pages.dev
+ *   ALLOWED_EMAIL                                         Merav's Google address
+ *   ALLOWED_ORIGIN                                        the app's web address, e.g. https://activemediainc.github.io
  *
- * Security: every request must carry Meirav's Google access token (the same one the app
+ * Security: every request must carry Merav's Google access token (the same one the app
  * already has for Calendar). The worker asks Google whose token it is and refuses anyone else.
  */
 let cached = { token: null, exp: 0 };
@@ -24,7 +24,7 @@ async function zoomToken(env) {
   return cached.token;
 }
 
-async function isMeirav(req, env) {
+async function isMerav(req, env) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) return false;
   const r = await fetch(`https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(t)}`);
@@ -47,7 +47,7 @@ export default {
     const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, PATCH, DELETE, OPTIONS', Vary: 'Origin' };
     const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (!(await isMeirav(req, env))) return json({ error: 'not allowed' }, 403);
+    if (!(await isMerav(req, env))) return json({ error: 'not allowed' }, 403);
 
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/meetings(?:\/(\d+))?$/);

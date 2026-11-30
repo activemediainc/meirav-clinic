@@ -324,7 +324,7 @@ const T = {
   calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
  },
  en:{
-  appName:"Meirav's Practice", appSub:"Clients, sessions and payments",
+  appName:"Merav's Practice", appSub:"Clients, sessions and payments",
   overview:"Overview", clients:"Clients", sessions:"Sessions", payments:"Payments", settings:"Settings",
   switchLang:"עברית", loading:"Loading your data…", slow:"Your data hasn't loaded yet. You may be offline.",
   localMode:"Preview only: nothing here is saved. To save, open the app while signed in to Claude.",
@@ -410,7 +410,7 @@ function applyLang(){
 /* ---------- Calendar + Zoom scheduler (from integrations/scheduler.js, exports removed) ---------- */
 const Sched = (() => {
 /**
- * Meirav clinic app – Google Calendar + Zoom scheduling module.
+ * Merav clinic app – Google Calendar + Zoom scheduling module.
  *
  * Dependency-free ES module that runs in the browser (desktop and phone).
  *
@@ -429,7 +429,7 @@ const Sched = (() => {
  * - 'demo'      everything in memory, no accounts. For trying the flow.
  * - 'connector' (v1) runs inside a claude.ai Artifact. Artifact pages cannot fetch other
  *               hosts, so Google Calendar is reached through the viewer's claude.ai
- *               "Google Calendar" connector (Artifact `mcp` capability). Zoom: Meirav's
+ *               "Google Calendar" connector (Artifact `mcp` capability). Zoom: Merav's
  *               fixed personal meeting link (with waiting room) is put into each remote
  *               session. No Google Cloud project, no Zoom app.
  * - 'live'      standalone website. Direct Google OAuth + a per-session Zoom meeting via
@@ -440,7 +440,7 @@ const Sched = (() => {
  *   access token from Google Identity Services. Nothing is stored on a server.
  * - Zoom's API needs a secret and blocks browser calls, so Zoom goes through a tiny
  *   serverless function (see zoom-function/worker.js). The browser sends its Google
- *   token; the function checks it belongs to Meirav before touching Zoom.
+ *   token; the function checks it belongs to Merav before touching Zoom.
  * - Privacy: the calendar event title holds only the client's first name, and
  *   clinical notes never leave the app (they are not written to Google or Zoom).
  *
@@ -448,7 +448,7 @@ const Sched = (() => {
  * - A1: Time zone is Asia/Jerusalem.
  * - A2: Default session length is 50 minutes.
  * - A3: Remote sessions use Zoom; in-person sessions use the clinic address as location.
- * - A4: The client is NOT invited (Roy's decision, 28 Nov 2026). Events go only to Meirav's
+ * - A4: The client is NOT invited (Roy's decision, 28 Nov 2026). Events go only to Merav's
  *       calendar; she sends the Zoom link herself. sendInvite:true per session overrides it.
  */
 
@@ -474,7 +474,7 @@ const TEXT = {
   en: {
     remoteDesc: (url, pwd) => `Zoom session\nLink: ${url}${pwd ? `\nPasscode: ${pwd}` : ''}`,
     inPersonDesc: (addr) => (addr ? `In-person session\n${addr}` : 'In-person session'),
-    footer: 'To cancel or reschedule, please contact Meirav.',
+    footer: 'To cancel or reschedule, please contact Merav.',
   },
 };
 
@@ -801,7 +801,7 @@ function createConnectorBackend(cfg) {
     return true;
   }
 
-  /** Overlapping events in Meirav's calendar (any event, not only the app's). */
+  /** Overlapping events in Merav's calendar (any event, not only the app's). */
   async function checkConflicts(start, durationMin = cfg.durationMin, excludeEventId = null) {
     const payload = await call('list_events', {
       startTime: localIso(start, cfg.timeZone), endTime: localIso(endOf(start, durationMin), cfg.timeZone), timeZone: cfg.timeZone, pageSize: 10,
@@ -1757,7 +1757,7 @@ function inviteText(sess){
   const link=sess.zoomJoinUrl||S.settings.zoomPersonalLink||""; const pass=sess.zoomPassword||S.settings.zoomPersonalPasscode||"";
   return lang==="he"
     ? `שלום ${first},\nקישור לפגישה שלנו בזום ב${when} בשעה ${sess.time||""}:\n${link}${pass?`\nסיסמה: ${pass}`:""}\n\nמירב`
-    : `Hi ${first},\nHere is the Zoom link for our session on ${when} at ${sess.time||""}:\n${link}${pass?`\nPasscode: ${pass}`:""}\n\nMeirav`;
+    : `Hi ${first},\nHere is the Zoom link for our session on ${when} at ${sess.time||""}:\n${link}${pass?`\nPasscode: ${pass}`:""}\n\nMerav`;
 }
 async function copyText(txt, title){
   try{ await navigator.clipboard.writeText(txt); toast(t("copiedInvite")); }

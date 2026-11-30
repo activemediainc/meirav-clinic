@@ -8,7 +8,7 @@
  *          copy of each record wins, and deletions are kept as markers so they sync too.
  *  - mcp:  "Google Calendar" tools are answered with direct Google Calendar API calls.
  *          "Zoom for Claude" tools go to the Zoom function (integrations/zoom-function) if configured.
- *  - user: a single user ("me"). Only Meirav uses the app.
+ *  - user: a single user ("me"). Only Merav uses the app.
  * Nothing here sends client data anywhere except the signed-in user's own Google account.
  */
 (function () {
@@ -321,7 +321,7 @@
     if (!show) { gateEl?.remove(); gateEl = null; return; }
     gateEl = document.createElement('div'); gateEl.id = 'clinic-gate';
     gateEl.innerHTML = `<div class="card"><img src="icons/icon-192.png" alt="" width="72" height="72">
-      <h1>${tr('הקליניקה של מירב', "Meirav's clinic")}</h1>
+      <h1>${tr('הקליניקה של מירב', "Merav's clinic")}</h1>
       <p>${tr('הנתונים נשמרים בתיקייה מוסתרת בגוגל דרייב שלך, ומסונכרנים בין הטלפון למחשב. רק את רואה אותם.', 'Your data is kept in a hidden folder in your own Google Drive and synced between phone and computer. Only you can see it.')}</p>
       <button data-a="in">${tr('התחברות עם גוגל', 'Sign in with Google')}</button>
       <p class="err" hidden></p>
