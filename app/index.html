@@ -1787,7 +1787,9 @@ document.addEventListener("click", async e=>{
   else if(a==="openClient"){ ui.view="client"; ui.clientId=el.dataset.id; render(); window.scrollTo(0,0); }
   else if(a==="newClient") clientSheet();
   else if(a==="editClient") clientSheet(el.dataset.id);
-  else if(a==="newSession") sessionSheet(null,{clientId:el.dataset.client, date:el.dataset.date, time:el.dataset.time});
+  else if(a==="newSession"){ /* from the Sessions page, a date picked in the calendar becomes the new session's date */
+    const picked = !el.dataset.date && !el.dataset.client && ui.view==="sessions" && ui.calMode!=="list" ? ui.calDate : null;
+    sessionSheet(null,{clientId:el.dataset.client, date:el.dataset.date||picked||undefined, time:el.dataset.time}); }
   else if(a==="calMode"){ ui.calMode=el.dataset.m; try{ localStorage.setItem("calMode",ui.calMode); }catch{} render(); }
   else if(a==="calNav"){ const d=ui.calDate||todayISO(), n=+el.dataset.dir;
     if(el.dataset.dir==="0") ui.calDate=todayISO();
