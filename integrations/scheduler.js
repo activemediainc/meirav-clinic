@@ -12,6 +12,8 @@
  *   // r = { sessionId, calendarEventId, calendarLink, zoomMeetingId, zoomJoinUrl, invitedClient }
  *   await s.updateSession(r, { start, durationMin, mode });
  *   await s.cancelSession(r);
+ *   const m = await s.scheduleSeries(input, { intervalWeeks: 1, count: 12 }); // one recurring event
+ *   // m = same shape as r, for the series' master event; occurrences are instanceId(m.calendarEventId, start)
  *   await s.checkConflicts(start, durationMin);             // -> [{start,end}] busy slots
  *
  * Three backends, same interface:
@@ -102,6 +104,21 @@ function validate(input) {
   if (input.client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.client.email)) {
     throw new SchedulerError('invalid_input', 'client.email is not a valid address');
   }
+}
+
+/** RRULE for a weekly series ("every Tuesday", "every other Tuesday"), ending after `count` sessions. */
+export function seriesRule({ intervalWeeks = 1, count } = {}) {
+  const n = Math.floor(Number(count));
+  const every = Math.floor(Number(intervalWeeks)) || 1;
+  if (!(n >= 1 && n <= 104)) throw new SchedulerError('invalid_input', 'count must be between 1 and 104');
+  if (every < 1 || every > 8) throw new SchedulerError('invalid_input', 'intervalWeeks must be between 1 and 8');
+  return `RRULE:FREQ=WEEKLY${every > 1 ? `;INTERVAL=${every}` : ''};COUNT=${n}`;
+}
+
+/** Google's id for one occurrence of a recurring timed event: <masterId>_<original start in UTC, YYYYMMDDTHHMMSSZ>.
+ *  Calendar get/update/delete accept it, and changing or deleting it touches that occurrence only. */
+export function instanceId(masterId, start) {
+  return `${masterId}_${new Date(start).toISOString().replace(/\.\d{3}/, '').replace(/[-:]/g, '')}`;
 }
 
 function endOf(start, durationMin) {
@@ -228,6 +245,13 @@ function createLiveBackend(cfg) {
     return result(s, ev, z);
   }
 
+  async function scheduleSeries(input, rule) {
+    validate(input);
+    const s = normalize(input, cfg);
+    const ev = await gcal('POST', calPath(), { ...buildEvent(cfg, s, null), recurrence: [seriesRule(rule)] }, { sendUpdates: sendUpdates(s) });
+    return result(s, ev, null);
+  }
+
   async function updateSession(prev, changes) {
     const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
     validate(s);
@@ -269,7 +293,7 @@ function createLiveBackend(cfg) {
     token = null;
   }
 
-  return { mode: 'live', connectGoogle, disconnect, isConnected: () => !!token, scheduleSession, updateSession, cancelSession, checkConflicts, listUpcoming };
+  return { mode: 'live', connectGoogle, disconnect, isConnected: () => !!token, scheduleSession, scheduleSeries, updateSession, cancelSession, checkConflicts, listUpcoming };
 }
 
 function result(s, ev, z) {
@@ -369,6 +393,17 @@ function createConnectorBackend(cfg) {
     return result(s, ev, z);
   }
 
+  /** One recurring event for the whole series. A remote series starts with the personal link (if any);
+   *  the app then gives each occurrence its own Zoom meeting with updateSession on its instanceId. */
+  async function scheduleSeries(input, rule) {
+    validate(input);
+    const s = normalize(input, cfg);
+    const z = s.mode === 'remote' ? personalZoom() : null;
+    const args = { ...buildConnectorArgs(cfg, s, z), recurrenceData: [seriesRule(rule)] };
+    const ev = readEventReply(await call('create_event', args));
+    return result(s, ev, z);
+  }
+
   async function updateSession(prev, changes) {
     const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
     validate(s); check(s);
@@ -407,7 +442,7 @@ function createConnectorBackend(cfg) {
     async connectGoogle() { await call('list_events', { pageSize: 1 }); return true; }, // first call asks the viewer to allow the connector
     disconnect: () => {},
     isConnected: () => true,
-    scheduleSession, updateSession, cancelSession, checkConflicts,
+    scheduleSession, scheduleSeries, updateSession, cancelSession, checkConflicts,
     async listUpcoming() { return []; }, // the app's own db is the source of truth in v1
   };
 }
@@ -439,6 +474,15 @@ function createDemoBackend(cfg) {
       validate(input); await wait();
       const s = normalize(input, cfg);
       return save(s, `demo${++n}`, s.mode === 'remote' ? fakeZoom() : null);
+    },
+    async scheduleSeries(input, rule) {
+      validate(input); seriesRule(rule); await wait();
+      const s = normalize(input, cfg); const id = `demo${++n}`; const every = (Number(rule?.intervalWeeks) || 1) * 7 * 864e5;
+      for (let i = 0; i < Number(rule?.count); i++) {
+        const si = { ...s, start: new Date(new Date(s.start).getTime() + i * every).toISOString() };
+        events.set(instanceId(id, si.start), { id: instanceId(id, si.start), recurringEventId: id, htmlLink: `#demo-event-${id}`, ...buildEvent(cfg, si, null) });
+      }
+      return result(s, { id, htmlLink: `#demo-event-${id}` }, null);
     },
     async updateSession(prev, changes) {
       const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);

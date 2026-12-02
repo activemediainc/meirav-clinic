@@ -358,6 +358,7 @@
     if (a.overrideReminders) b.reminders = { useDefault: false, overrides: a.overrideReminders };
     if (a.attendees) b.attendees = a.attendees.map((x) => (typeof x === 'string' ? { email: x } : x));
     if (a.guestPermissions) Object.assign(b, a.guestPermissions);
+    if (a.recurrenceData) b.recurrence = a.recurrenceData; // "every Tuesday" series (connector field name)
     return b;
   }
   const calendarTools = {
