@@ -144,6 +144,7 @@
       const r = await post('/auth/unlock', { vault, credentialId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature) });
       setToken(r.access_token, r.expires_in);
       if (r.vault) lsSet(LS.vault, r.vault);
+      refreshSettings();
       return 'ok';
     } catch (e) {
       if (e.code === 'reauth') { lsSet(LS.vault, null); throw Object.assign(new Error(tr('גוגל מבקשת להתחבר שוב פעם אחת. אחרי זה הכניסה המהירה תמשיך לעבוד.', 'Google needs you to sign in once more. Quick unlock keeps working after that.')), { code: 'reauth' }); }
@@ -198,6 +199,16 @@
     if (token) fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(token.access_token) }).catch(() => {});
     turnOffUnlock();
     token = null; lsSet(LS.token, null); updateBar(); refreshSettings();
+  }
+  /** Log out: save to Drive first, then sign out of Google, end quick unlock and clear this device. */
+  async function logOut() {
+    if (!confirm(tr('להתנתק? הנתונים נשמרים בגוגל דרייב ויימחקו מהמכשיר הזה. כדי לחזור, מתחברים שוב לגוגל.', 'Log out? Your data stays in Google Drive and is removed from this device. To come back, sign in to Google again.'))) return;
+    if (hasToken() && navigator.onLine) { lastError = ''; await sync(); }
+    const unsaved = !hasToken() || !navigator.onLine || !!lastError;
+    if (unsaved && Object.keys(book.recs).length && !confirm(tr('לא הצלחתי לשמור עכשיו בדרייב. שינויים שעוד לא נשמרו יימחקו. להתנתק בכל זאת?', "Couldn't save to Drive just now. Changes that aren't saved yet will be lost. Log out anyway?"))) return;
+    signOut();
+    for (const k of [LS.book, LS.fileId, LS.synced, LS.email, LS.declined]) lsSet(k, null);
+    location.reload();
   }
 
   async function gfetch(url, opts = {}) {
@@ -398,7 +409,7 @@
       return null;
     },
   };
-  window.clinicStandalone = { signIn, signOut, sync, hasToken, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
+  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
   function patchTexts(T) {
     Object.assign(T.he, {
       h_connect_calendar: 'צריך להתחבר לגוגל (הכפתור בראש המסך) כדי לסנכרן עם היומן.',
@@ -430,7 +441,7 @@
           catch (err) { if (err.code === 'reauth') { authError = err.message; gate(true); } else if (err.name !== 'NotAllowedError') lastError = err.message; }
           finally { updateBar(); }
         }
-        if (b.dataset.a === 'out') { if (confirm(tr('להתנתק מגוגל במכשיר הזה? הנתונים נשארים בדרייב.', 'Sign out of Google on this device? Your data stays in Drive.'))) signOut(); }
+        if (b.dataset.a === 'out') logOut();
       });
     }
     const last = lsGet(LS.synced);
@@ -518,6 +529,14 @@
 
   /* Settings panel (the app asks for it when it draws Settings). */
   function settingsHtml() {
+    const email = lsGet(LS.email);
+    const signedIn = hasToken() || unlockOn();
+    const account = `<section class="panel"><div class="panel-head"><h2>${tr('חשבון', 'Account')}</h2></div><div class="settings">
+      <p style="margin:0;color:var(--muted)">${signedIn ? tr('מחוברת לגוגל', 'Signed in to Google') + (email ? ` · <span dir="ltr">${esc(email)}</span>` : '') : tr('לא מחוברת לגוגל.', 'Not signed in to Google.')}</p>
+      <div class="actions">${signedIn ? `<button class="btn danger" type="button" data-sa="logout">${tr('התנתקות', 'Log out')}</button>` : `<button class="btn primary" type="button" data-sa="login">${tr('התחברות עם גוגל', 'Sign in with Google')}</button>`}</div></div></section>`;
+    return `<div id="sa-unlock" style="display:flex;flex-direction:column;gap:22px">${account}${unlockPanel()}</div>`;
+  }
+  function unlockPanel() {
     if (!serverAuthKnown() || !passkeyCapable()) return '';
     const on = unlockOn();
     const body = on
@@ -525,17 +544,17 @@
          <div class="actions"><button class="btn" type="button" data-sa="off">${tr('כיבוי', 'Turn off')}</button></div>`
       : `<p style="margin:0;color:var(--muted)">${tr('במקום להתחבר לגוגל מחדש בכל פעם, פותחים עם זיהוי פנים, טביעת אצבע או מפתח גישה. ההפעלה מבקשת התחברות אחת לגוגל.', 'Instead of signing in to Google again each time, unlock with Face ID, fingerprint or a passkey. Turning it on asks for one Google sign-in.')}</p>
          <div class="actions"><button class="btn primary" type="button" data-sa="on">${tr('הפעלה', 'Turn on')}</button></div>`;
-    return `<section class="panel" id="sa-unlock"><div class="panel-head"><h2>${tr('כניסה מהירה', 'Quick unlock')}</h2></div><div class="settings">${body}</div></section>`;
+    return `<section class="panel"><div class="panel-head"><h2>${tr('כניסה מהירה', 'Quick unlock')}</h2></div><div class="settings">${body}</div></section>`;
   }
   function refreshSettings() {
     const el = document.getElementById('sa-unlock');
     if (!el) return;
-    const html = settingsHtml();
-    if (!html) { el.remove(); return; }
-    el.outerHTML = html;
+    el.outerHTML = settingsHtml();
   }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-sa]'); if (!b) return;
+    if (b.dataset.sa === 'logout') return logOut();
+    if (b.dataset.sa === 'login') { b.disabled = true; try { await signIn(); await sync(); } catch (x) { alert(x.message); } finally { b.disabled = false; refreshSettings(); } return; }
     if (b.dataset.sa === 'off') {
       if (!confirm(tr('לכבות את הכניסה המהירה במכשיר הזה?', 'Turn off quick unlock on this device?'))) return;
       b.disabled = true; await turnOffUnlock(); refreshSettings(); updateBar(); return;
