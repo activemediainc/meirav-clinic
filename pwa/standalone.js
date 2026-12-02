@@ -318,6 +318,22 @@
     try { book = JSON.parse(e.newValue || 'null') || { recs: {} }; emit(Object.keys(listeners)); } catch {}
   });
 
+  /** Restore from a backup: many records in one save, one redraw and one sync. */
+  function bulkWrite(ops) {
+    const kinds = new Set();
+    for (const o of ops) {
+      if (o.kind === 'settings') {
+        const cur = book.recs.settings;
+        book.recs.settings = { t: stamp(), d: JSON.parse(JSON.stringify({ ...((cur && !cur.del && cur.d) || {}), ...o.d })) };
+      } else {
+        const { id, ...body } = o.d || {};
+        book.recs[`${o.kind}/${o.id}`] = o.del ? { t: stamp(), del: true } : { t: stamp(), d: JSON.parse(JSON.stringify(body)) };
+      }
+      kinds.add(o.kind);
+    }
+    save(); emit([...kinds]); scheduleSync(300);
+  }
+
   function colRef(kind) {
     return {
       doc: (id) => ({
@@ -410,7 +426,7 @@
       return null;
     },
   };
-  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
+  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, bulkWrite, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
   function patchTexts(T) {
     Object.assign(T.he, {
       h_connect_calendar: 'צריך להתחבר לגוגל (הכפתור בראש המסך) כדי לסנכרן עם היומן.',
