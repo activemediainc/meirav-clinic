@@ -170,6 +170,36 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .mchip.private{background:var(--private-soft);border-color:var(--private)}
 .dots i.private{background:var(--private)}
 .amount{font-weight:700}
+/* Reports: filters in one row above the numbers, then the chart, then the breakdown table. */
+.rep-filters{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+.rep-filters .line{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.rep-filters .field{flex:1 1 150px}
+.rep-filters .field.narrow{flex:0 1 170px}
+.rep-filters .field input,.rep-filters .field select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
+.kpi .hint{color:var(--muted);font-size:.78rem}
+.kpi.good .value{color:var(--good)}
+.rchart{padding:14px 16px 10px}
+.rbars{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line)}
+.rbar{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default}
+.rbar i{display:block;width:min(100%,34px);background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+.rbar:hover i,.rbar:focus i{filter:brightness(1.12)}
+.rbar .tip{position:absolute;bottom:calc(100% + 4px);background:var(--ink);color:var(--bg);font-size:.78rem;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s;z-index:2}
+.rbar:hover .tip,.rbar:focus .tip{opacity:1}
+.rlabels{display:flex;gap:2px;margin-top:4px}
+.rlabels span{flex:1 1 0;min-width:0;text-align:center;font-size:.72rem;color:var(--muted);overflow:hidden;white-space:nowrap}
+.rtable-wrap{overflow-x:auto}
+.rtable{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+.rtable th,.rtable td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+.rtable th{color:var(--muted);font-size:.8rem;font-weight:700;background:var(--surface-2)}
+.rtable th:first-child,.rtable td:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--surface);z-index:1;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.rtable th:first-child{background:var(--surface-2)}
+.rtable tr.click{cursor:pointer}
+.rtable tr.click:hover td{background:var(--surface-2)}
+.rtable tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--line)}
+.rtable .owed{color:var(--warn)}
+.rtable .zero{color:var(--muted)}
+.rep-note{color:var(--muted);font-size:.85rem;margin:0}
+@media (max-width:720px){ .rep-filters .field.narrow{flex:1 1 130px} .rep-filters .field.wide{flex:1 1 100%} .rbars{height:130px} }
 .amount.owed{color:var(--warn)}
 .amount.credit{color:var(--good)}
 
@@ -346,6 +376,17 @@ const T = {
   scopeHint:"בפגישות הבאות מתעדכנים היום, השעה, המשך, הסוג והמחיר. הסטטוס, התשלום וההערה נשארים לכל פגישה בנפרד. גם מחיקה תחול על כל הבאות. פגישות שכבר עברו לא משתנות.",
   seriesUpdating:"מעדכן את הסדרה… {i} מתוך {n}", seriesUpdated:"נשמר, ועודכנו עוד {n} פגישות בסדרה", seriesDeleted:"נמחקו {n} פגישות מהסדרה",
   seriesSomeFailed:"{k} פגישות לא עודכנו ({msg}). אפשר לפתוח כל אחת ולשמור שוב.",
+  reports:"דוחות", repPeriod:"תקופה", repFrom:"מתאריך", repTo:"עד תאריך", repClient:"לקוח/ה", repAllClients:"כל הלקוחות",
+  repThisMonth:"החודש", repLastMonth:"חודש שעבר", repThisYear:"השנה", repLastYear:"שנה שעברה", repLast12:"12 חודשים אחרונים", repAll:"הכול", repCustom:"טווח אחר",
+  repGroup:"פירוט לפי", repByMonth:"חודש", repByYear:"שנה", repByClient:"לקוח",
+  repReceived:"התקבל", repReceivedHint:"תשלומים שנרשמו בתקופה", repBilled:"לחיוב", repBilledHint:"פגישות שהתקיימו וביטולים מאוחרים",
+  repOwedPeriod:"לא שולם מהתקופה", repOwedNow:"סה״כ חובות פתוחים היום", repOwedNowHint:"מכל התקופות",
+  repHeld:"פגישות שהתקיימו", repLate:"ביטולים מאוחרים", repCancelled:"ביטולים בזמן", repUpcoming:"מתוכננות", repClientsSeen:"לקוחות פעילים", repAvg:"ממוצע לפגישה",
+  repChart:"הכנסות לפי חודש", repBreakdown:"פירוט", repTotal:"סה״כ", repNoData:"אין נתונים בתקופה הזו.",
+  repExport:"ייצוא לאקסל", repExported:"הקובץ נשמר", repExportFail:"לא הצלחתי ליצור את הקובץ",
+  repNote:"פגישה שעבר מועדה ולא עודכנה נספרת כפגישה שהתקיימה. הכנסות נספרות לפי תאריך התשלום.",
+  repSummary:"סיכום", repSessionsSheet:"פגישות", repPaymentsSheet:"תשלומים", repMeasure:"נתון", repValue:"ערך", repGenerated:"הופק",
+  repFee:"מחיר", repPaidCol:"שולם", repYes:"כן", repNo:"לא",
   calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
  },
  en:{
@@ -433,6 +474,17 @@ const T = {
   scopeHint:"Following sessions get the new day, time, length, type and fee. Status, payment and note stay per session. Delete also applies to all following sessions. Past sessions are not changed.",
   seriesUpdating:"Updating the series… {i} of {n}", seriesUpdated:"Saved, and updated {n} more sessions in the series", seriesDeleted:"Deleted {n} sessions from the series",
   seriesSomeFailed:"{k} sessions were not updated ({msg}). You can open each one and save it again.",
+  reports:"Reports", repPeriod:"Period", repFrom:"From", repTo:"To", repClient:"Client", repAllClients:"All clients",
+  repThisMonth:"This month", repLastMonth:"Last month", repThisYear:"This year", repLastYear:"Last year", repLast12:"Last 12 months", repAll:"All time", repCustom:"Custom range",
+  repGroup:"Break down by", repByMonth:"Month", repByYear:"Year", repByClient:"Client",
+  repReceived:"Received", repReceivedHint:"Payments recorded in the period", repBilled:"Billed", repBilledHint:"Held sessions and late cancellations",
+  repOwedPeriod:"Unpaid from the period", repOwedNow:"Total owed today", repOwedNowHint:"From all periods",
+  repHeld:"Sessions held", repLate:"Late cancellations", repCancelled:"Cancelled in time", repUpcoming:"Scheduled", repClientsSeen:"Active clients", repAvg:"Average per session",
+  repChart:"Income by month", repBreakdown:"Breakdown", repTotal:"Total", repNoData:"No data in this period.",
+  repExport:"Export to Excel", repExported:"File saved", repExportFail:"Couldn't create the file",
+  repNote:"A past session that was not updated counts as held. Income is counted by payment date.",
+  repSummary:"Summary", repSessionsSheet:"Sessions", repPaymentsSheet:"Payments", repMeasure:"Measure", repValue:"Value", repGenerated:"Generated",
+  repFee:"Fee", repPaidCol:"Paid", repYes:"Yes", repNo:"No",
   calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
  }
 };
@@ -1050,6 +1102,7 @@ const S = { mode:"loading", slow:false, clients:new Map(), sessions:new Map(), p
   settings:{defaultFee:350, defaultDuration:50, zoomPersonalLink:"", zoomPersonalPasscode:"", calendarId:"9d2b4cfb68c7d4663d3b72c287c46951dda0fec04cc6b470d13782f07e422ef4@group.calendar.google.com", clinicAddress:"מלצ'ט 35, תל אביב", calendarSync:false, zoomAuto:true} };
 const R = {}; // db refs
 const ui = { view:"overview", clientId:null, sessFilter:"upcoming", q:"", archived:false,
+  rep:{preset:"thisYear", from:"", to:"", clientId:"", group:"month"},
   calMode:(()=>{ if(window.innerWidth<720) return "month"; try{ const m=localStorage.getItem("calMode"); if(m) return m; }catch{} return "week"; })(), calDate:null };
 
 async function boot(){
@@ -1139,6 +1192,7 @@ const I = {
  sessions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h3v3h-3z"/></svg>',
  payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 9.5v6M18 9.5v6"/></svg>',
  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M4.3 4.3l1.9 1.9M17.8 17.8l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.3 19.7l1.9-1.9M17.8 6.2l1.9-1.9"/></svg>',
+ reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.2" height="6" rx=".8"/><rect x="10.4" y="7" width="3.2" height="11" rx=".8"/><rect x="15.8" y="3.5" width="3.2" height="14.5" rx=".8"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
@@ -1146,7 +1200,7 @@ const I = {
 const $main = document.getElementById("main"), $rail = document.getElementById("rail"), $layer = document.getElementById("layer");
 
 function renderRail(){
-  const items=["overview","clients","sessions","payments","settings"];
+  const items=["overview","clients","sessions","payments","reports","settings"];
   const cur = ui.view==="client" ? "clients" : ui.view;
   $rail.innerHTML = `<div class="brand">${esc(t("appName"))}<small>${esc(t("appSub"))}</small></div>` +
     items.map(v=>`<button class="nav-btn" data-act="nav" data-v="${v}" ${cur===v?'aria-current="page"':""}>${I[v]}<span>${esc(t(v))}</span></button>`).join("") +
@@ -1427,6 +1481,125 @@ function viewSettings(){
   <section class="panel"><div class="panel-head"><h2>${esc(t("privacy"))}</h2></div><div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("privacyText"))}</p></div></section>`;
 }
 
+/* ---------- Reports: income, sessions and debt for a period, by month, year or client ---------- */
+const REP_PRESETS=["thisMonth","lastMonth","thisYear","lastYear","last12","all","custom"];
+function repRange(){
+  const r=ui.rep, today=todayISO(), y=+today.slice(0,4), m=+today.slice(5,7);
+  const monthEnd=(yy,mm)=>isoDay(new Date(yy,mm,0));
+  if(r.preset==="thisMonth") return {from:`${y}-${pad(m)}-01`, to:monthEnd(y,m)};
+  if(r.preset==="lastMonth"){ const d=new Date(y,m-2,1); return {from:isoDay(d), to:monthEnd(d.getFullYear(),d.getMonth()+1)}; }
+  if(r.preset==="thisYear") return {from:`${y}-01-01`, to:`${y}-12-31`};
+  if(r.preset==="lastYear") return {from:`${y-1}-01-01`, to:`${y-1}-12-31`};
+  if(r.preset==="last12"){ const d=new Date(y,m-12,1); return {from:isoDay(d), to:monthEnd(y,m)}; }
+  if(r.preset==="all"){
+    let lo=today, hi=today;
+    for(const s of S.sessions.values()){ if(s.kind==="private"||!s.date) continue; if(s.date<lo) lo=s.date; if(s.date>hi) hi=s.date; }
+    for(const p of S.payments.values()){ if(!p.date) continue; if(p.date<lo) lo=p.date; if(p.date>hi) hi=p.date; }
+    return {from:lo.slice(0,7)+"-01", to:hi};
+  }
+  let from=r.from||`${y}-01-01`, to=r.to||today; if(from>to) [from,to]=[to,from];
+  return {from,to};
+}
+function repData(){
+  const {from,to}=repRange(), cid=ui.rep.clientId, g=ui.rep.group;
+  const inR=d=>!!d && d>=from && d<=to;
+  const sessions=[...S.sessions.values()].filter(s=>s.kind!=="private" && inR(s.date) && (!cid||s.clientId===cid)).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const payments=[...S.payments.values()].filter(p=>inR(p.date) && (!cid||p.clientId===cid)).sort((a,b)=>a.date<b.date?-1:1);
+  const blank=()=>({held:0,late:0,cancelled:0,upcoming:0,charged:0,billed:0,owed:0,received:0,clients:new Set()});
+  const tot=blank(), rows=new Map();
+  const keyOf=d=>g==="year"?d.slice(0,4):d.slice(0,7);
+  if(g!=="client"){ /* every month / year in the range, even empty ones, so the chart and table have no gaps */
+    let k=keyOf(from); const last=keyOf(to);
+    while(k<=last){ rows.set(k,blank()); if(g==="year") k=String(+k+1); else { const d=new Date(+k.slice(0,4),+k.slice(5,7),1); k=`${d.getFullYear()}-${pad(d.getMonth()+1)}`; } }
+  }
+  const row=(s_or_p)=>{ const k=g==="client"?(s_or_p.clientId||""):keyOf(s_or_p.date); if(!rows.has(k)) rows.set(k,blank()); return rows.get(k); };
+  for(const s of sessions){
+    for(const b of [tot,row(s)]){
+      if(s.status==="cancelled") b.cancelled++;
+      else if(isCharged(s)){ const fee=num(s.fee); b.charged++; b.billed+=fee; if(s.paid!==true) b.owed+=fee; if(s.status==="late_cancel") b.late++; else b.held++; b.clients.add(s.clientId); }
+      else b.upcoming++;
+    }
+  }
+  for(const p of payments) for(const b of [tot,row(p)]) b.received+=num(p.amount);
+  let list=[...rows.entries()].map(([k,b])=>({key:k,...b}));
+  if(g==="client") list.sort((a,b)=>(b.billed-a.billed)||(b.received-a.received)||clientName(a.key).localeCompare(clientName(b.key),locale()));
+  const L=ledgers(); let owedNow=0;
+  for(const [id,l] of L) if((!cid||id===cid) && l.balance>0.5) owedNow+=l.balance;
+  return {from,to,sessions,payments,tot,list,owedNow};
+}
+const repLabel=k=>{ const g=ui.rep.group; if(g==="client") return k?clientName(k):"—"; if(g==="year") return k; return fmtMonth(k); };
+function repChart(list){
+  if(ui.rep.group!=="month" || list.length<2) return "";
+  const max=Math.max(...list.map(r=>r.received),1), short=list.length>8;
+  const bars=list.map(r=>{ const h=r.received>0?Math.max(2,Math.round(r.received/max*100)):0; const lab=fmtMonth(r.key);
+    return `<div class="rbar" tabindex="0" aria-label="${esc(lab)}: ${esc(money(r.received))}"><span class="tip num">${esc(lab)} · ${esc(money(r.received))}</span><i style="height:${h}%"></i></div>`; }).join("");
+  const labels=list.map(r=>{ const d=new Date(r.key+"-15T12:00"); return `<span>${esc(new Intl.DateTimeFormat(locale(),{month:short?"narrow":"short"}).format(d))}</span>`; }).join("");
+  return `<section class="panel"><div class="panel-head"><h2>${esc(t("repChart"))}</h2><span class="meta num">${esc(t("repTotal"))} ${money(list.reduce((a,r)=>a+r.received,0))}</span></div>
+    <div class="rchart"><div class="rbars">${bars}</div><div class="rlabels">${labels}</div></div></section>`;
+}
+function viewReports(){
+  const D=repData(), r=ui.rep, T0=D.tot, g=r.group;
+  const presetOpts=REP_PRESETS.map(p=>opt(p,t("rep"+p[0].toUpperCase()+p.slice(1)),r.preset===p)).join("");
+  const clientsSorted=[...S.clients.values()].sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale()));
+  const kpi=(label,value,cls="",hint="")=>`<div class="kpi ${cls}"><span class="label">${esc(label)}</span><span class="value num">${value}</span>${hint?`<span class="hint">${esc(hint)}</span>`:""}</div>`;
+  const cell=(v,isMoney,cls="")=>`<td class="num ${cls} ${v?"":"zero"}">${isMoney?money(v):v}</td>`;
+  const tr=(x,label)=>{ label=label??repLabel(x.key); return `<tr ${g==="client"&&x.key&&S.clients.has(x.key)?`class="click" data-act="openClient" data-id="${esc(x.key)}"`:""}><td title="${esc(label)}">${esc(label)}</td>${cell(x.held)}${cell(x.late)}${cell(x.cancelled)}${cell(x.billed,1)}${cell(x.received,1)}${cell(x.owed,1,x.owed?"owed":"")}</tr>`; };
+  const empty=!D.sessions.length && !D.payments.length;
+  return `${top(t("reports"), `${fmtDate(D.from,{day:"numeric",month:"short",year:"numeric"})} – ${fmtDate(D.to,{day:"numeric",month:"short",year:"numeric"})}`, (typeof xlsxBlob==="function" && typeof saveFile==="function" ? `<button class="btn" data-act="repExport" ${empty?"disabled":""}>${esc(t("repExport"))}</button>` : ""))}${banner()}
+  <section class="panel"><div class="rep-filters">
+    <div class="line">
+      <div class="field narrow wide"><label for="rep-preset">${esc(t("repPeriod"))}</label><select id="rep-preset">${presetOpts}</select></div>
+      <div class="field narrow"><label for="rep-from">${esc(t("repFrom"))}</label><input type="date" id="rep-from" value="${esc(D.from)}"></div>
+      <div class="field narrow"><label for="rep-to">${esc(t("repTo"))}</label><input type="date" id="rep-to" value="${esc(D.to)}"></div>
+      <div class="field wide"><label for="rep-client">${esc(t("repClient"))}</label><select id="rep-client"><option value="">${esc(t("repAllClients"))}</option>${clientsSorted.map(c=>opt(c.id,c.name+(c.active===false?` (${t("archived")})`:""),c.id===r.clientId)).join("")}</select></div>
+    </div>
+    <div class="line" style="align-items:center"><span style="font-weight:600;font-size:.9rem">${esc(t("repGroup"))}</span><div class="seg" role="group">${["month","year","client"].map(x=>`<button data-act="repGroup" data-g="${x}" aria-pressed="${g===x}">${esc(t("repBy"+x[0].toUpperCase()+x.slice(1)))}</button>`).join("")}</div></div>
+  </div></section>
+  <div class="kpis">
+    ${kpi(t("repReceived"),money(T0.received),"good",t("repReceivedHint"))}
+    ${kpi(t("repBilled"),money(T0.billed),"",t("repBilledHint"))}
+    ${kpi(t("repOwedPeriod"),money(T0.owed),"owed")}
+    ${kpi(t("repOwedNow"),money(D.owedNow),"owed",t("repOwedNowHint"))}
+    ${kpi(t("repHeld"),T0.held)}
+    ${kpi(t("repLate"),T0.late)}
+    ${kpi(t("repCancelled"),T0.cancelled)}
+    ${kpi(r.clientId?t("repAvg"):t("repClientsSeen"), r.clientId?money(T0.charged?T0.billed/T0.charged:0):T0.clients.size)}
+  </div>
+  ${repChart(D.list)}
+  <section class="panel"><div class="panel-head"><h2>${esc(t("repBreakdown"))}</h2>${T0.upcoming?`<span class="meta num">${esc(t("repUpcoming"))}: ${T0.upcoming}</span>`:""}</div>
+    ${empty?`<div class="empty"><p>${esc(t("repNoData"))}</p></div>`:`<div class="rtable-wrap"><table class="rtable">
+      <thead><tr><th>${esc(t("repBy"+g[0].toUpperCase()+g.slice(1)))}</th><th>${esc(t("repHeld"))}</th><th>${esc(t("repLate"))}</th><th>${esc(t("repCancelled"))}</th><th>${esc(t("repBilled"))}</th><th>${esc(t("repReceived"))}</th><th>${esc(t("repOwedPeriod"))}</th></tr></thead>
+      <tbody>${D.list.filter(x=>g==="client"||x.held||x.late||x.cancelled||x.upcoming||x.received).map(x=>tr(x)).join("")}</tbody>
+      <tfoot>${tr({...T0,key:""},t("repTotal"))}</tfoot></table></div>`}
+  </section>
+  <p class="rep-note">${esc(t("repNote"))}</p>`;
+}
+async function exportReport(){
+  const D=repData(), g=ui.rep.group, rtl=lang==="he";
+  const day=iso=>iso?{date:iso}:"";
+  const clientLabel=ui.rep.clientId?clientName(ui.rep.clientId):t("repAllClients");
+  const summary=[[t("repMeasure"),t("repValue")],
+    [t("repFrom"),day(D.from)],[t("repTo"),day(D.to)],[t("repClient"),clientLabel],
+    [t("repReceived"),D.tot.received],[t("repBilled"),D.tot.billed],[t("repOwedPeriod"),D.tot.owed],[t("repOwedNow"),D.owedNow],
+    [t("repHeld"),D.tot.held],[t("repLate"),D.tot.late],[t("repCancelled"),D.tot.cancelled],[t("repUpcoming"),D.tot.upcoming],
+    [t("repClientsSeen"),D.tot.clients.size],[t("repAvg"),D.tot.charged?Math.round(D.tot.billed/D.tot.charged):0],
+    [t("repGenerated"),day(todayISO())]];
+  const head=[t("repBy"+g[0].toUpperCase()+g.slice(1)),t("repHeld"),t("repLate"),t("repCancelled"),t("repBilled"),t("repReceived"),t("repOwedPeriod")];
+  const line=x=>[x.label,x.held,x.late,x.cancelled,x.billed,x.received,x.owed];
+  const breakdown=[head,...D.list.map(x=>line({...x,label:repLabel(x.key)})),line({...D.tot,label:t("repTotal")})];
+  const sess=[[t("date"),t("time"),t("client"),t("type"),t("status"),t("repFee"),t("repPaidCol")],
+    ...D.sessions.map(s=>[day(s.date),s.time||"",sessName(s),t(s.mode||"in_person"),t(s.status||"scheduled"),num(s.fee),s.status==="cancelled"?"":(s.paid===true?t("repYes"):t("repNo"))])];
+  const pays=[[t("date"),t("client"),t("amount"),t("method"),t("receipt"),t("note")],
+    ...D.payments.map(p=>[day(p.date),clientName(p.clientId),num(p.amount),t(p.method||"other"),p.receipt||"",p.note||""])];
+  const blob=xlsxBlob([
+    {name:t("repSummary"),rows:summary,rtl,widths:[28,18]},
+    {name:t("repBreakdown"),rows:breakdown,rtl,widths:[24,12,12,12,14,14,14]},
+    {name:t("repSessionsSheet"),rows:sess,rtl,widths:[12,8,24,10,22,10,8]},
+    {name:t("repPaymentsSheet"),rows:pays,rtl,widths:[12,24,12,16,12,30]}]);
+  const fname=(lang==="he"?"דוח-קליניקה":"clinic-report")+`-${D.from}-${D.to}`+(ui.rep.clientId?`-${clientName(ui.rep.clientId).replace(/[\\/:*?"<>|]+/g,"").trim()}`:"")+".xlsx";
+  if(await saveFile(blob,fname)) toast(t("repExported"));
+}
+
 function render(){
   renderRail();
   if(S.mode==="loading" && !S.clients.size){
@@ -1434,7 +1607,7 @@ function render(){
     return;
   }
   const L=ledgers();
-  const v={overview:viewOverview,clients:viewClients,client:viewClient,sessions:viewSessions,payments:viewPayments,settings:viewSettings}[ui.view]||viewOverview;
+  const v={overview:viewOverview,clients:viewClients,client:viewClient,sessions:viewSessions,payments:viewPayments,reports:viewReports,settings:viewSettings}[ui.view]||viewOverview;
   const focused=document.activeElement?.id, selStart=document.activeElement?.selectionStart;
   $main.innerHTML=`<div class="wrap">${v(L)}</div>`;
   if(focused){ const el=document.getElementById(focused); if(el && $main.contains(el)){ el.focus(); try{ if(selStart!=null) el.setSelectionRange(selStart,selStart);}catch{} } }
@@ -2246,6 +2419,8 @@ document.addEventListener("click", async e=>{
   else if(a==="togglePaid"){ const s=S.sessions.get(el.dataset.id); if(!s || el.dataset.busy) return; el.dataset.busy="1";
     const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); delete el.dataset.busy; }
   else if(a==="pullCal"){ el.disabled=true; await pullFromCalendar(true); el.disabled=false; }
+  else if(a==="repGroup"){ ui.rep.group=el.dataset.g; render(); }
+  else if(a==="repExport"){ el.disabled=true; try{ await exportReport(); }catch(err){ console.warn(err); toast(t("repExportFail")); } finally{ el.disabled=false; } }
   else if(a==="sessFilter"){ ui.sessFilter=el.dataset.f; render(); }
   else if(a==="loadExamples"){ el.disabled=true; await loadExamples(); }
   else if(a==="removeExamples"){ el.disabled=true; await removeExamples(); }
@@ -2260,6 +2435,9 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   if(e.target.id==="show-archived"){ ui.archived=e.target.checked; render(); }
+  if(e.target.id==="rep-from"||e.target.id==="rep-to"){ const r=repRange(); ui.rep.from=r.from; ui.rep.to=r.to; ui.rep[e.target.id==="rep-from"?"from":"to"]=e.target.value||""; ui.rep.preset="custom"; render(); }
+  if(e.target.id==="rep-preset"){ const r=repRange(); ui.rep.preset=e.target.value; if(ui.rep.preset==="custom"){ ui.rep.from=r.from; ui.rep.to=r.to; } render(); }
+  if(e.target.id==="rep-client"){ ui.rep.clientId=e.target.value; render(); }
 });
 document.addEventListener("submit", e=>{
   if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
