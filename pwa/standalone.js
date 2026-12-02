@@ -9,6 +9,11 @@
  *  - mcp:  "Google Calendar" tools are answered with direct Google Calendar API calls.
  *          "Zoom for Claude" tools go to the Zoom function (integrations/zoom-function) if configured.
  *  - user: a single user ("me"). Only Merav uses the app.
+ *  - Quick unlock: when the helper worker has it switched on, Merav signs in to Google once and
+ *    makes a passkey (Face ID, Touch ID, Windows Hello, fingerprint or a security key). After
+ *    that, an expired Google sign-in is renewed with the passkey alone. The Google refresh token
+ *    stays sealed inside the worker's "vault"; this device only keeps the sealed copy and the
+ *    passkey's public key. Details: integrations/zoom-function/worker.js.
  * Nothing here sends client data anywhere except the signed-in user's own Google account.
  */
 (function () {
@@ -21,7 +26,9 @@
     'https://www.googleapis.com/auth/drive.appdata',
     'https://www.googleapis.com/auth/calendar.events',
   ].join(' ');
-  const LS = { book: 'clinic.book.v1', token: 'clinic.token', email: 'clinic.email', fileId: 'clinic.driveFileId', synced: 'clinic.lastSync' };
+  const LS = { book: 'clinic.book.v1', token: 'clinic.token', email: 'clinic.email', fileId: 'clinic.driveFileId', synced: 'clinic.lastSync',
+    vault: 'clinic.passkey.vault', pkey: 'clinic.passkey.key', declined: 'clinic.passkey.declined', wantPk: 'clinic.passkey.want', authOn: 'clinic.auth.server' };
+  const WORKER = (CFG.authUrl || CFG.zoomFunctionUrl || '').replace(/\/$/, '');
   const DATA_FILE = 'clinic-data.json';
   const he = () => (document.documentElement.lang || 'he') !== 'en' && (localStorage.getItem('lang') || 'he') !== 'en';
   const tr = (h, e) => (he() ? h : e);
@@ -32,6 +39,124 @@
   let token = (() => { try { const t = JSON.parse(lsGet(LS.token) || 'null'); return t && t.exp > Date.now() + 60000 ? t : null; } catch { return null; } })();
   let gisPromise = null, tokenClient = null;
   const hasToken = () => !!(token && token.exp > Date.now() + 60000);
+
+  function setToken(accessToken, expiresIn) {
+    token = { access_token: accessToken, exp: Date.now() + (Number(expiresIn) || 3600) * 1000 };
+    lsSet(LS.token, JSON.stringify(token));
+  }
+  const NEEDED = SCOPES.split(' ').filter((s) => s.startsWith('https'));
+
+  /* ---- server sign-in + passkey unlock (through the helper worker) */
+  const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  let serverAuthP = null;
+  /** Is the worker's sign-in switched on? Remembered so the answer is known offline too. */
+  function serverAuth() {
+    if (!WORKER) return Promise.resolve(false);
+    return (serverAuthP ||= fetch(WORKER + '/auth/status', { cache: 'no-store' }).then((r) => r.json())
+      .then((j) => { lsSet(LS.authOn, j.enabled ? '1' : null); return !!j.enabled; })
+      .catch(() => lsGet(LS.authOn) === '1'));
+  }
+  const serverAuthKnown = () => lsGet(LS.authOn) === '1';
+  async function post(path, body) {
+    const r = await fetch(WORKER + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'error ' + r.status); e.status = r.status; e.code = j.error; throw e; }
+    return j;
+  }
+  const passkeyCapable = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+  const pkey = () => { try { return JSON.parse(lsGet(LS.pkey) || 'null'); } catch { return null; } };
+  const unlockOn = () => !!(lsGet(LS.vault) && pkey() && passkeyCapable());
+  let ticket = null; // in memory only: lets a passkey be bound to this sign-in for 15 minutes
+
+  /** Back from Google through the worker: trade the sealed hand-off for a token. */
+  async function finishServerSignIn() {
+    const m = location.hash.match(/^#(auth|auth_error)=([^&]*)/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (m[1] === 'auth_error') {
+      const code = decodeURIComponent(m[2]);
+      authError = code === 'wrong_account'
+        ? tr('החשבון הזה לא מורשה. צריך להתחבר עם החשבון של מירב.', "This account isn't allowed. Sign in with Merav's account.")
+        : code === 'access_denied' ? tr('ההתחברות בוטלה.', 'Sign-in was cancelled.') : tr('ההתחברות לגוגל לא הצליחה. כדאי לנסות שוב.', "Google sign-in didn't work. Please try again.");
+      return;
+    }
+    try {
+      const r = await post('/auth/redeem', { handoff: m[2] });
+      const granted = String(r.scope || '').split(' ');
+      if (r.scope && !NEEDED.every((s) => granted.includes(s))) {
+        authError = tr('צריך לאשר גישה גם ליומן וגם לדרייב.', 'Please allow both Calendar and Drive access.');
+        return;
+      }
+      setToken(r.access_token, r.expires_in);
+      if (r.email) lsSet(LS.email, r.email);
+      ticket = r.ticket ? { v: r.ticket, at: Date.now() } : null;
+      const key = pkey();
+      if (ticket && key) { // already has a passkey (Google had ended the old grant): re-bind quietly
+        try { await enroll(key); } catch (e) { console.warn('re-enroll', e); }
+      }
+    } catch (e) { authError = tr('ההתחברות לגוגל לא הצליחה. כדאי לנסות שוב.', "Google sign-in didn't work. Please try again."); }
+  }
+  let authError = '';
+  const authReady = finishServerSignIn(); // runs at once, so the app never sees the #auth part of the address
+
+  async function enroll(key) {
+    if (!ticket || Date.now() - ticket.at > 14 * 60 * 1000) throw Object.assign(new Error('ticket'), { code: 'ticket' });
+    const r = await post('/auth/enroll', { ticket: ticket.v, publicKey: key.pk, alg: key.alg, credentialId: key.cid });
+    lsSet(LS.pkey, JSON.stringify(key)); lsSet(LS.vault, r.vault); lsSet(LS.declined, null); lsSet(LS.wantPk, null);
+    ticket = null;
+  }
+  /** Must be called from a click: the device asks for face, finger or PIN. */
+  async function createPasskey() {
+    const email = lsGet(LS.email) || 'merav';
+    const cred = await navigator.credentials.create({ publicKey: {
+      rp: { name: tr('הקליניקה של מירב', "Merav's clinic"), id: location.hostname },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: email, displayName: email },
+      challenge: crypto.getRandomValues(new Uint8Array(32)), // binding is authorised by the Google sign-in ticket
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
+      attestation: 'none', timeout: 120000,
+    } });
+    const pk = cred.response.getPublicKey?.(), alg = cred.response.getPublicKeyAlgorithm?.();
+    if (!pk || !(alg === -7 || alg === -257)) throw new Error(tr('הדפדפן הזה לא תומך בכניסה עם מפתח גישה.', "This browser can't use a passkey here."));
+    await enroll({ cid: b64u(cred.rawId), pk: b64u(pk), alg });
+  }
+
+  let chal = null, chalP = null;
+  /** Fetched ahead of the tap, because some browsers only show Face ID straight from a tap. */
+  function prefetchChallenge() {
+    if (!unlockOn() || !navigator.onLine) return Promise.resolve();
+    if (chal && Date.now() - chal.at < 2 * 60 * 1000) return Promise.resolve();
+    return (chalP ||= post('/auth/challenge').then((r) => { chal = { v: r.challenge, at: Date.now() }; }).catch(() => {}).finally(() => { chalP = null; }));
+  }
+  /** Must be called from a click. Returns 'ok' (Google renewed) or 'local' (offline: device check only). */
+  async function unlock() {
+    const key = pkey(), vault = lsGet(LS.vault);
+    let c = chal && Date.now() - chal.at < 4 * 60 * 1000 ? chal.v : null;
+    chal = null;
+    if (!c && navigator.onLine) { await prefetchChallenge(); c = chal?.v || null; chal = null; }
+    const a = await navigator.credentials.get({ publicKey: {
+      challenge: c ? unb64u(c) : crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname,
+      allowCredentials: [{ type: 'public-key', id: unb64u(key.cid) }], userVerification: 'required', timeout: 60000,
+    } });
+    if (!c) return 'local';
+    try {
+      const r = await post('/auth/unlock', { vault, credentialId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature) });
+      setToken(r.access_token, r.expires_in);
+      if (r.vault) lsSet(LS.vault, r.vault);
+      refreshSettings();
+      return 'ok';
+    } catch (e) {
+      if (e.code === 'reauth') { lsSet(LS.vault, null); throw Object.assign(new Error(tr('גוגל מבקשת להתחבר שוב פעם אחת. אחרי זה הכניסה המהירה תמשיך לעבוד.', 'Google needs you to sign in once more. Quick unlock keeps working after that.')), { code: 'reauth' }); }
+      throw e;
+    }
+  }
+  async function turnOffUnlock() {
+    const vault = lsGet(LS.vault), key = pkey();
+    lsSet(LS.vault, null); lsSet(LS.pkey, null); lsSet(LS.wantPk, null);
+    if (vault) try { await post('/auth/forget', { vault }); } catch {}
+    if (key) try { await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: key.cid }); } catch {}
+  }
 
   function loadGis() {
     return (gisPromise ||= new Promise((res, rej) => {
@@ -45,17 +170,20 @@
 
   /** Must be called from a click: Google opens a sign-in window. */
   async function signIn() {
+    if (await serverAuth()) {
+      location.assign(WORKER + '/auth/start?hint=' + encodeURIComponent(lsGet(LS.email) || ''));
+      return new Promise(() => {}); // the page is leaving for Google and comes back signed in
+    }
     if (!CFG.googleClientId) throw new Error(tr('חסר מזהה התחברות של גוגל (Client ID) בהגדרות האתר.', 'Missing Google Client ID in config.js.'));
     await loadGis();
     return new Promise((resolve, reject) => {
       tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({ client_id: CFG.googleClientId, scope: SCOPES, callback: () => {} });
       tokenClient.callback = async (r) => {
         if (r.error) return reject(new Error(r.error_description || r.error));
-        if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...SCOPES.split(' ').filter((s) => s.startsWith('https')))) {
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...NEEDED)) {
           return reject(new Error(tr('צריך לאשר גישה גם ליומן וגם לדרייב.', 'Please allow both Calendar and Drive access.')));
         }
-        token = { access_token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
-        lsSet(LS.token, JSON.stringify(token));
+        setToken(r.access_token, r.expires_in);
         try {
           const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token.access_token } }).then((x) => x.json());
           if (u.email) lsSet(LS.email, u.email);
@@ -68,12 +196,24 @@
     });
   }
   function signOut() {
-    if (token && window.google?.accounts?.oauth2) try { google.accounts.oauth2.revoke(token.access_token, () => {}); } catch {}
-    token = null; lsSet(LS.token, null); updateBar();
+    if (token) fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(token.access_token) }).catch(() => {});
+    turnOffUnlock();
+    token = null; lsSet(LS.token, null); updateBar(); refreshSettings();
+  }
+  /** Log out: save to Drive first, then sign out of Google, end quick unlock and clear this device. */
+  async function logOut() {
+    if (!confirm(tr('להתנתק? הנתונים נשמרים בגוגל דרייב ויימחקו מהמכשיר הזה. כדי לחזור, מתחברים שוב לגוגל.', 'Log out? Your data stays in Google Drive and is removed from this device. To come back, sign in to Google again.'))) return;
+    if (hasToken() && navigator.onLine) { lastError = ''; await sync(); }
+    const unsaved = !hasToken() || !navigator.onLine || !!lastError;
+    if (unsaved && Object.keys(book.recs).length && !confirm(tr('לא הצלחתי לשמור עכשיו בדרייב. שינויים שעוד לא נשמרו יימחקו. להתנתק בכל זאת?', "Couldn't save to Drive just now. Changes that aren't saved yet will be lost. Log out anyway?"))) return;
+    signOut();
+    for (const k of [LS.book, LS.fileId, LS.synced, LS.email, LS.declined]) lsSet(k, null);
+    location.reload();
   }
 
   async function gfetch(url, opts = {}) {
-    if (!hasToken()) { const e = new Error('not signed in'); e.code = 'needs_reauth'; throw e; }
+    await authReady;
+    if (!hasToken()) { updateBar(); const e = new Error('not signed in'); e.code = 'needs_reauth'; throw e; }
     const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token.access_token, ...(opts.headers || {}) } });
     if (r.status === 401) { token = null; lsSet(LS.token, null); updateBar(); const e = new Error('Google sign-in expired'); e.code = 'needs_reauth'; throw e; }
     if (!r.ok) {
@@ -254,6 +394,7 @@
       const set = server === 'Google Calendar' ? calendarTools : server === 'Zoom for Claude' ? zoomTools : null;
       const fn = set && set[tool];
       if (!fn) { const e = new Error(`${server}/${tool} is not available here`); e.code = 'server_not_connected'; throw e; }
+      await authReady;
       if (!hasToken() && server === 'Google Calendar') { const e = new Error('not signed in'); e.code = 'needs_reauth'; throw e; }
       return { payload: await fn(args) };
     },
@@ -268,7 +409,7 @@
       return null;
     },
   };
-  window.clinicStandalone = { signIn, signOut, sync, hasToken, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts };
+  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
   function patchTexts(T) {
     Object.assign(T.he, {
       h_connect_calendar: 'צריך להתחבר לגוגל (הכפתור בראש המסך) כדי לסנכרן עם היומן.',
@@ -295,12 +436,20 @@
       bar.addEventListener('click', async (e) => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.a === 'in') { try { await signIn(); gate(false); await sync(); } catch (err) { lastError = err.message; updateBar(); } }
-        if (b.dataset.a === 'out') { if (confirm(tr('להתנתק מגוגל במכשיר הזה? הנתונים נשארים בדרייב.', 'Sign out of Google on this device? Your data stays in Drive.'))) signOut(); }
+        if (b.dataset.a === 'unlock') {
+          try { b.disabled = true; if ((await unlock()) === 'ok') { lastError = ''; await sync(); } }
+          catch (err) { if (err.code === 'reauth') { authError = err.message; gate(true); } else if (err.name !== 'NotAllowedError') lastError = err.message; }
+          finally { updateBar(); }
+        }
+        if (b.dataset.a === 'out') logOut();
       });
     }
     const last = lsGet(LS.synced);
     let html;
-    if (!hasToken()) {
+    if (!hasToken() && unlockOn()) {
+      html = `<span>${tr('החיבור לגוגל פג: השינויים נשמרים במכשיר.', 'Google sign-in expired: changes are kept on this device.')}</span><button data-a="unlock">${tr('פתיחה עם זיהוי פנים', 'Unlock with Face ID')}</button>`;
+      bar.className = 'warn'; prefetchChallenge();
+    } else if (!hasToken()) {
       html = `<span>${tr('לא מחובר לגוגל: השינויים נשמרים במכשיר ויסונכרנו אחרי התחברות.', 'Not signed in to Google: changes stay on this device until you sign in.')}</span><button data-a="in">${tr('התחברות', 'Sign in')}</button>`;
       bar.className = 'warn';
     } else if (!navigator.onLine) {
@@ -316,6 +465,112 @@
     bar.innerHTML = html;
   }
 
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const faceIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>';
+
+  /* Lock screen: shown instead of "sign in again" once quick unlock is on. */
+  let lockEl = null, lockTimer = null;
+  function lock(show) {
+    if (!show) { lockEl?.remove(); lockEl = null; clearInterval(lockTimer); return; }
+    if (lockEl) return;
+    lockEl = document.createElement('div'); lockEl.id = 'clinic-gate'; lockEl.className = 'lock';
+    lockEl.innerHTML = `<div class="card"><img src="icons/icon-192.png" alt="" width="72" height="72">
+      <h1>${tr('הקליניקה של מירב', "Merav's clinic")}</h1>
+      <p>${tr('לפתוח עם זיהוי פנים, טביעת אצבע או מפתח גישה.', 'Unlock with Face ID, fingerprint or your passkey.')}</p>
+      <button data-a="unlock" class="with-icon">${faceIcon}<span>${tr('פתיחה', 'Unlock')}</span></button>
+      <p class="err" hidden></p>
+      <button data-a="google" class="ghost">${tr('התחברות עם גוגל במקום', 'Sign in with Google instead')}</button></div>`;
+    document.body.appendChild(lockEl);
+    prefetchChallenge();
+    lockTimer = setInterval(prefetchChallenge, 60000);
+    lockEl.addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const err = lockEl.querySelector('.err');
+      err.hidden = true;
+      if (b.dataset.a === 'google') { b.disabled = true; try { await signIn(); lock(false); await sync(); } catch (x) { err.hidden = false; err.textContent = x.message; b.disabled = false; } return; }
+      try {
+        b.disabled = true;
+        const how = await unlock();
+        lock(false); updateBar();
+        if (how === 'ok') sync();
+      } catch (x) {
+        if (x.name === 'NotAllowedError') return; // cancelled at the face/finger prompt
+        err.hidden = false; err.textContent = x.message || String(x);
+        if (x.code === 'reauth') lockEl.querySelector('[data-a=unlock]').hidden = true;
+      } finally { b.disabled = false; }
+    });
+    setTimeout(() => lockEl?.querySelector('[data-a=unlock]')?.focus(), 50);
+  }
+
+  /* Offer, right after a Google sign-in: "next time, just use your face". */
+  function offerPasskey() {
+    if (!ticket || !passkeyCapable() || unlockOn() || document.getElementById('clinic-offer')) return;
+    if (lsGet(LS.declined) && !lsGet(LS.wantPk)) return;
+    const el = document.createElement('div'); el.id = 'clinic-offer';
+    el.innerHTML = `<div class="card">${faceIcon.replace('width="22" height="22"', 'width="56" height="56"')}
+      <h1>${tr('כניסה מהירה', 'Quick unlock')}</h1>
+      <p>${tr('בפעם הבאה שגוגל תבקש להתחבר מחדש, אפשר יהיה לפתוח עם זיהוי פנים, טביעת אצבע או מפתח גישה, בלי להקליד סיסמה.', 'Next time Google asks you to sign in again, you can unlock with Face ID, fingerprint or a passkey instead of your password.')}</p>
+      <button data-a="yes">${tr('הפעלה', 'Turn on')}</button>
+      <p class="err" hidden></p>
+      <button data-a="no" class="ghost">${tr('לא עכשיו', 'Not now')}</button></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'no') { lsSet(LS.declined, '1'); lsSet(LS.wantPk, null); el.remove(); return; }
+      const err = el.querySelector('.err');
+      try { b.disabled = true; await createPasskey(); el.remove(); refreshSettings(); }
+      catch (x) {
+        if (x.name === 'NotAllowedError') return;
+        err.hidden = false;
+        err.textContent = x.code === 'ticket' ? tr('עבר יותר מדי זמן. אפשר להפעיל מההגדרות.', 'This took too long. You can turn it on in Settings.') : (x.message || String(x));
+      } finally { b.disabled = false; }
+    });
+  }
+
+  /* Settings panel (the app asks for it when it draws Settings). */
+  function settingsHtml() {
+    const email = lsGet(LS.email);
+    const signedIn = hasToken() || unlockOn();
+    const account = `<section class="panel"><div class="panel-head"><h2>${tr('חשבון', 'Account')}</h2></div><div class="settings">
+      <p style="margin:0;color:var(--muted)">${signedIn ? tr('מחוברת לגוגל', 'Signed in to Google') + (email ? ` · <span dir="ltr">${esc(email)}</span>` : '') : tr('לא מחוברת לגוגל.', 'Not signed in to Google.')}</p>
+      <div class="actions">${signedIn ? `<button class="btn danger" type="button" data-sa="logout">${tr('התנתקות', 'Log out')}</button>` : `<button class="btn primary" type="button" data-sa="login">${tr('התחברות עם גוגל', 'Sign in with Google')}</button>`}</div></div></section>`;
+    return `<div id="sa-unlock" style="display:flex;flex-direction:column;gap:22px">${account}${unlockPanel()}</div>`;
+  }
+  function unlockPanel() {
+    if (!serverAuthKnown() || !passkeyCapable()) return '';
+    const on = unlockOn();
+    const body = on
+      ? `<p style="margin:0;color:var(--muted)">${tr('פועלת במכשיר הזה. כשגוגל מבקשת להתחבר מחדש, פותחים עם זיהוי פנים, טביעת אצבע או מפתח גישה.', 'On for this device. When Google asks you to sign in again, unlock with Face ID, fingerprint or a passkey.')}</p>
+         <div class="actions"><button class="btn" type="button" data-sa="off">${tr('כיבוי', 'Turn off')}</button></div>`
+      : `<p style="margin:0;color:var(--muted)">${tr('במקום להתחבר לגוגל מחדש בכל פעם, פותחים עם זיהוי פנים, טביעת אצבע או מפתח גישה. ההפעלה מבקשת התחברות אחת לגוגל.', 'Instead of signing in to Google again each time, unlock with Face ID, fingerprint or a passkey. Turning it on asks for one Google sign-in.')}</p>
+         <div class="actions"><button class="btn primary" type="button" data-sa="on">${tr('הפעלה', 'Turn on')}</button></div>`;
+    return `<section class="panel"><div class="panel-head"><h2>${tr('כניסה מהירה', 'Quick unlock')}</h2></div><div class="settings">${body}</div></section>`;
+  }
+  function refreshSettings() {
+    const el = document.getElementById('sa-unlock');
+    if (!el) return;
+    el.outerHTML = settingsHtml();
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-sa]'); if (!b) return;
+    if (b.dataset.sa === 'logout') return logOut();
+    if (b.dataset.sa === 'login') { b.disabled = true; try { await signIn(); await sync(); } catch (x) { alert(x.message); } finally { b.disabled = false; refreshSettings(); } return; }
+    if (b.dataset.sa === 'off') {
+      if (!confirm(tr('לכבות את הכניסה המהירה במכשיר הזה?', 'Turn off quick unlock on this device?'))) return;
+      b.disabled = true; await turnOffUnlock(); refreshSettings(); updateBar(); return;
+    }
+    if (b.dataset.sa === 'on') {
+      lsSet(LS.wantPk, '1');
+      if (ticket && Date.now() - ticket.at < 14 * 60 * 1000) {
+        try { b.disabled = true; await createPasskey(); refreshSettings(); }
+        catch (x) { if (x.name !== 'NotAllowedError') alert(x.message || String(x)); }
+        finally { b.disabled = false; }
+        return;
+      }
+      b.disabled = true; signIn().catch((x) => { alert(x.message); b.disabled = false; });
+    }
+  });
+
   let gateEl = null;
   function gate(show) {
     if (!show) { gateEl?.remove(); gateEl = null; return; }
@@ -324,7 +579,7 @@
       <h1>${tr('הקליניקה של מירב', "Merav's clinic")}</h1>
       <p>${tr('הנתונים נשמרים בתיקייה מוסתרת בגוגל דרייב שלך, ומסונכרנים בין הטלפון למחשב. רק את רואה אותם.', 'Your data is kept in a hidden folder in your own Google Drive and synced between phone and computer. Only you can see it.')}</p>
       <button data-a="in">${tr('התחברות עם גוגל', 'Sign in with Google')}</button>
-      <p class="err" hidden></p>
+      <p class="err" ${authError ? '' : 'hidden'}>${esc(authError)}</p>
       <button data-a="skip" class="ghost">${tr('המשך בלי להתחבר', 'Continue without signing in')}</button></div>`;
     document.body.appendChild(gateEl);
     gateEl.addEventListener('click', async (e) => {
@@ -354,13 +609,32 @@
   #clinic-gate p{color:var(--muted,#5a6966);line-height:1.5;margin:0 0 18px}
   #clinic-gate button{display:block;width:100%;font:600 1rem var(--f-body,system-ui);border-radius:10px;padding:12px;cursor:pointer;border:0;background:var(--accent,#2c6b5f);color:var(--accent-ink,#fff)}
   #clinic-gate button.ghost{background:transparent;color:var(--muted,#5a6966);margin-top:8px;font-size:.9rem}
-  #clinic-gate .err{color:var(--danger,#a32f2f);margin:12px 0 0}`;
+  #clinic-gate .err{color:var(--danger,#a32f2f);margin:12px 0 0}
+  #clinic-gate button.with-icon{display:flex;gap:10px;align-items:center;justify-content:center}
+  #clinic-gate button[hidden]{display:none}
+  #clinic-offer{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg,#f3f6f5) 88%,transparent)}
+  #clinic-offer .card{max-width:380px;width:100%;text-align:center;background:var(--surface,#fff);border:1px solid var(--line,#d6dfdc);border-radius:16px;padding:28px 22px;box-shadow:var(--shadow);color:var(--accent,#2c6b5f)}
+  #clinic-offer h1{font:700 1.3rem var(--f-display,system-ui);color:var(--ink,#1b2523);margin:10px 0 8px}
+  #clinic-offer p{color:var(--muted,#5a6966);line-height:1.5;margin:0 0 18px}
+  #clinic-offer button{display:block;width:100%;font:600 1rem var(--f-body,system-ui);border-radius:10px;padding:12px;cursor:pointer;border:0;background:var(--accent,#2c6b5f);color:var(--accent-ink,#fff)}
+  #clinic-offer button.ghost{background:transparent;color:var(--muted,#5a6966);margin-top:8px;font-size:.9rem}
+  #clinic-offer .err{color:var(--danger,#a32f2f);margin:12px 0 0}`;
 
-  function start() {
+  async function start() {
     document.head.appendChild(css);
+    await authReady;
+    serverAuth().then(() => { refreshSettings(); updateBar(); });
     updateBar();
-    if (!lsGet(LS.synced) && !hasToken() && Object.keys(book.recs).length === 0) gate(true);
+    if (!hasToken() && unlockOn()) lock(true);
+    else if (authError || (!lsGet(LS.synced) && !hasToken() && Object.keys(book.recs).length === 0)) gate(true);
     if (hasToken()) scheduleSync(500);
+    if (hasToken() && (ticket || lsGet(LS.wantPk))) offerPasskey();
   }
+  // Coming back to the app after a while with an expired Google sign-in: ask for the face/finger.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 60000 && !hasToken() && unlockOn()) lock(true);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
