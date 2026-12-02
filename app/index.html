@@ -96,6 +96,8 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .empty p{margin:0;max-width:44ch}
 .group-label{padding:8px 16px;background:var(--surface-2);color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between}
 
+.rep-mark{color:var(--muted);font-weight:500;margin-inline-start:4px}
+.series-box{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
 .chip.good{background:var(--good-soft);color:var(--good)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
@@ -321,6 +323,18 @@ const T = {
   h_connect_calendar:"גוגל קלנדר לא מחובר לחשבון Claude. צריך להוסיף אותו בהגדרות של Claude תחת Connectors.", h_reconnect_calendar:"צריך להתחבר מחדש לגוגל קלנדר בהגדרות של Claude.",
   h_calendar_not_allowed:"לאפליקציה אין הרשאה ליומן. צריך לאשר את הגישה בתפריט ההרשאות של הדף.", h_calendar_needs_approval:"צריך לאשר לאפליקציה גישה ליומן בחלון שנפתח.",
   h_choose_calendar_account:"צריך לבחור באיזה חשבון גוגל להשתמש.", h_calendar_error:"גוגל קלנדר החזיר שגיאה.", h_zoom:"חסר קישור זום קבוע בהגדרות.", h_not_connected:"מהדף הזה אין גישה ליומן.",
+  repeat:"חזרה", rep_0:"פגישה אחת", rep_1:"כל שבוע", rep_2:"כל שבועיים", repCount:"מספר פגישות",
+  repSum1:"{n} פגישות, בכל {wd}{time}, עד {last}.", repSum2:"{n} פגישות, {wd} אחת לשבועיים{time}, עד {last}.", repAt:" ב־{time}",
+  repEach:"כל פגישה נשמרת בנפרד, עם סטטוס ותשלום משלה.", repEachZoom:"כל פגישה נשמרת בנפרד, עם סטטוס ותשלום משלה ועם קישור זום משלה.", repCal:"ביומן תיווצר סדרה אחת.",
+  repNeedTime:"לפגישות קבועות צריך שעה.", repCountBad:"מספר הפגישות צריך להיות בין 2 ל־52.",
+  seriesConflict:"ביומן כבר יש משהו בחלק מהמועדים: {list}. לחיצה נוספת על שמירה תשמור את כל הסדרה בכל זאת.",
+  seriesProgress:"שומר את הסדרה… {i} מתוך {n}", seriesSaved:"נשמרו {n} פגישות קבועות", seriesSavedCal:"נשמרו {n} פגישות קבועות ונוספה סדרה ליומן",
+  seriesZoomSome:"{k} פגישות נשמרו בלי קישור זום ייחודי ({msg}).", seriesCalSome:"ב־{k} פגישות הקישור לזום לא עודכן ביומן.",
+  seriesOf:"פגישה קבועה, {rule}: {i} מתוך {n}", recurring:"פגישה קבועה",
+  scope:"לשמור את השינויים עבור", scopeOne:"הפגישה הזו בלבד", scopeFollowing:"הפגישה הזו וכל הבאות בסדרה ({n})",
+  scopeHint:"בפגישות הבאות מתעדכנים היום, השעה, המשך, הסוג והמחיר. הסטטוס, התשלום וההערה נשארים לכל פגישה בנפרד. גם מחיקה תחול על כל הבאות. פגישות שכבר עברו לא משתנות.",
+  seriesUpdating:"מעדכן את הסדרה… {i} מתוך {n}", seriesUpdated:"נשמר, ועודכנו עוד {n} פגישות בסדרה", seriesDeleted:"נמחקו {n} פגישות מהסדרה",
+  seriesSomeFailed:"{k} פגישות לא עודכנו ({msg}). אפשר לפתוח כל אחת ולשמור שוב.",
   calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
  },
  en:{
@@ -385,6 +399,18 @@ const T = {
   h_connect_calendar:"Google Calendar isn't connected to your Claude account. Add it in Claude settings under Connectors.", h_reconnect_calendar:"Reconnect Google Calendar in Claude settings.",
   h_calendar_not_allowed:"This page isn't allowed to use your calendar. Allow it in the page's permissions menu.", h_calendar_needs_approval:"Approve calendar access in the window that opened.",
   h_choose_calendar_account:"Choose which Google account to use.", h_calendar_error:"Google Calendar returned an error.", h_zoom:"Add your personal Zoom link in Settings.", h_not_connected:"This page can't reach your calendar here.",
+  repeat:"Repeat", rep_0:"One session", rep_1:"Every week", rep_2:"Every 2 weeks", repCount:"Number of sessions",
+  repSum1:"{n} sessions, every {wd}{time}, until {last}.", repSum2:"{n} sessions, every other {wd}{time}, until {last}.", repAt:" at {time}",
+  repEach:"Each session is saved on its own, with its own status and payment.", repEachZoom:"Each session is saved on its own, with its own status, payment and Zoom link.", repCal:"Your calendar gets one recurring event.",
+  repNeedTime:"Recurring sessions need a time.", repCountBad:"The number of sessions must be between 2 and 52.",
+  seriesConflict:"Your calendar already has something on some of these dates: {list}. Press Save again to save the whole series anyway.",
+  seriesProgress:"Saving the series… {i} of {n}", seriesSaved:"Saved {n} recurring sessions", seriesSavedCal:"Saved {n} recurring sessions and added the series to your calendar",
+  seriesZoomSome:"{k} sessions were saved without their own Zoom link ({msg}).", seriesCalSome:"For {k} sessions the Zoom link was not updated in the calendar.",
+  seriesOf:"Recurring, {rule}: {i} of {n}", recurring:"Recurring session",
+  scope:"Save the changes for", scopeOne:"This session only", scopeFollowing:"This and all following sessions ({n})",
+  scopeHint:"Following sessions get the new day, time, length, type and fee. Status, payment and note stay per session. Delete also applies to all following sessions. Past sessions are not changed.",
+  seriesUpdating:"Updating the series… {i} of {n}", seriesUpdated:"Saved, and updated {n} more sessions in the series", seriesDeleted:"Deleted {n} sessions from the series",
+  seriesSomeFailed:"{k} sessions were not updated ({msg}). You can open each one and save it again.",
   calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
  }
 };
@@ -423,6 +449,8 @@ const Sched = (() => {
  *   // r = { sessionId, calendarEventId, calendarLink, zoomMeetingId, zoomJoinUrl, invitedClient }
  *   await s.updateSession(r, { start, durationMin, mode });
  *   await s.cancelSession(r);
+ *   const m = await s.scheduleSeries(input, { intervalWeeks: 1, count: 12 }); // one recurring event
+ *   // m = same shape as r, for the series' master event; occurrences are instanceId(m.calendarEventId, start)
  *   await s.checkConflicts(start, durationMin);             // -> [{start,end}] busy slots
  *
  * Three backends, same interface:
@@ -513,6 +541,21 @@ function validate(input) {
   if (input.client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.client.email)) {
     throw new SchedulerError('invalid_input', 'client.email is not a valid address');
   }
+}
+
+/** RRULE for a weekly series ("every Tuesday", "every other Tuesday"), ending after `count` sessions. */
+function seriesRule({ intervalWeeks = 1, count } = {}) {
+  const n = Math.floor(Number(count));
+  const every = Math.floor(Number(intervalWeeks)) || 1;
+  if (!(n >= 1 && n <= 104)) throw new SchedulerError('invalid_input', 'count must be between 1 and 104');
+  if (every < 1 || every > 8) throw new SchedulerError('invalid_input', 'intervalWeeks must be between 1 and 8');
+  return `RRULE:FREQ=WEEKLY${every > 1 ? `;INTERVAL=${every}` : ''};COUNT=${n}`;
+}
+
+/** Google's id for one occurrence of a recurring timed event: <masterId>_<original start in UTC, YYYYMMDDTHHMMSSZ>.
+ *  Calendar get/update/delete accept it, and changing or deleting it touches that occurrence only. */
+function instanceId(masterId, start) {
+  return `${masterId}_${new Date(start).toISOString().replace(/\.\d{3}/, '').replace(/[-:]/g, '')}`;
 }
 
 function endOf(start, durationMin) {
@@ -639,6 +682,13 @@ function createLiveBackend(cfg) {
     return result(s, ev, z);
   }
 
+  async function scheduleSeries(input, rule) {
+    validate(input);
+    const s = normalize(input, cfg);
+    const ev = await gcal('POST', calPath(), { ...buildEvent(cfg, s, null), recurrence: [seriesRule(rule)] }, { sendUpdates: sendUpdates(s) });
+    return result(s, ev, null);
+  }
+
   async function updateSession(prev, changes) {
     const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
     validate(s);
@@ -680,7 +730,7 @@ function createLiveBackend(cfg) {
     token = null;
   }
 
-  return { mode: 'live', connectGoogle, disconnect, isConnected: () => !!token, scheduleSession, updateSession, cancelSession, checkConflicts, listUpcoming };
+  return { mode: 'live', connectGoogle, disconnect, isConnected: () => !!token, scheduleSession, scheduleSeries, updateSession, cancelSession, checkConflicts, listUpcoming };
 }
 
 function result(s, ev, z) {
@@ -780,6 +830,17 @@ function createConnectorBackend(cfg) {
     return result(s, ev, z);
   }
 
+  /** One recurring event for the whole series. A remote series starts with the personal link (if any);
+   *  the app then gives each occurrence its own Zoom meeting with updateSession on its instanceId. */
+  async function scheduleSeries(input, rule) {
+    validate(input);
+    const s = normalize(input, cfg);
+    const z = s.mode === 'remote' ? personalZoom() : null;
+    const args = { ...buildConnectorArgs(cfg, s, z), recurrenceData: [seriesRule(rule)] };
+    const ev = readEventReply(await call('create_event', args));
+    return result(s, ev, z);
+  }
+
   async function updateSession(prev, changes) {
     const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
     validate(s); check(s);
@@ -818,7 +879,7 @@ function createConnectorBackend(cfg) {
     async connectGoogle() { await call('list_events', { pageSize: 1 }); return true; }, // first call asks the viewer to allow the connector
     disconnect: () => {},
     isConnected: () => true,
-    scheduleSession, updateSession, cancelSession, checkConflicts,
+    scheduleSession, scheduleSeries, updateSession, cancelSession, checkConflicts,
     async listUpcoming() { return []; }, // the app's own db is the source of truth in v1
   };
 }
@@ -851,6 +912,15 @@ function createDemoBackend(cfg) {
       const s = normalize(input, cfg);
       return save(s, `demo${++n}`, s.mode === 'remote' ? fakeZoom() : null);
     },
+    async scheduleSeries(input, rule) {
+      validate(input); seriesRule(rule); await wait();
+      const s = normalize(input, cfg); const id = `demo${++n}`; const every = (Number(rule?.intervalWeeks) || 1) * 7 * 864e5;
+      for (let i = 0; i < Number(rule?.count); i++) {
+        const si = { ...s, start: new Date(new Date(s.start).getTime() + i * every).toISOString() };
+        events.set(instanceId(id, si.start), { id: instanceId(id, si.start), recurringEventId: id, htmlLink: `#demo-event-${id}`, ...buildEvent(cfg, si, null) });
+      }
+      return result(s, { id, htmlLink: `#demo-event-${id}` }, null);
+    },
     async updateSession(prev, changes) {
       const s = normalize({ ...prev.session, ...changes, client: { ...prev.session.client, ...(changes.client || {}) } }, cfg);
       validate(s); await wait();
@@ -870,7 +940,7 @@ function createDemoBackend(cfg) {
   };
 }
 
-return { createScheduler, SchedulerError };
+return { createScheduler, SchedulerError, seriesRule, instanceId };
 })();
 
 /* ---------- Helpers ---------- */
@@ -1042,7 +1112,7 @@ function sessionRow(s, L, opts={}){
   else if(s.calendarEventId) end += `<span class="chip accent">${esc(t("inCalendar"))}</span>`;
   return `<li class="row click" data-act="editSession" data-id="${esc(s.id)}">
     <div class="when"><b class="num">${d.getDate()}</b><span>${esc(new Intl.DateTimeFormat(locale(),{month:"short"}).format(d))}</span></div>
-    <div class="main"><span class="title">${opts.hideName?esc(dayLabel(s.date)):esc(sessName(s))}</span>
+    <div class="main"><span class="title">${opts.hideName?esc(dayLabel(s.date)):esc(sessName(s))}${s.seriesId?`<span class="rep-mark" title="${esc(t("recurring"))}" aria-label="${esc(t("recurring"))}">↻</span>`:""}</span>
       <span class="detail num">${(opts.hideName||opts.hideDate)?"":esc(dayLabel(s.date))+" · "}${esc(parts.join(" · "))}</span></div>
     <div class="end">${end}</div></li>`;
 }
@@ -1325,30 +1395,34 @@ function clientSheet(id){
 function sessionSheet(id, preset={}){
   const cl = preset.clientId ? S.clients.get(preset.clientId) : null;
   const s = id ? S.sessions.get(id) : {clientId:preset.clientId||"", date:preset.date||todayISO(), time:preset.time||"", durationMin:S.settings.defaultDuration, mode:cl?.mode||"in_person", fee:cl?.fee ?? S.settings.defaultFee, status:"scheduled", notes:"", zoomJoinUrl:(cl?.mode==="remote"&&!zoomAutoOn()?S.settings.zoomPersonalLink:"")||"", calendarEventId:null, calendarLink:null};
+  const series = id && s.seriesId ? seriesInfo(s) : null;
+  let scope="one";
   const body=`<div class="field"><label for="s-client">${esc(t("client"))}</label><select id="s-client" name="clientId">${clientOptions(s.clientId)}</select></div>
    <div class="grid3"><div class="field"><label for="s-date">${esc(t("date"))}</label><input id="s-date" name="date" type="date" value="${esc(s.date)}"></div>
    <div class="field"><label for="s-time">${esc(t("time"))}</label><input id="s-time" name="time" type="time" value="${esc(s.time)}"></div>
    <div class="field"><label for="s-dur">${esc(t("duration"))}</label><input id="s-dur" name="durationMin" inputmode="numeric" value="${esc(s.durationMin)}"></div></div>
+   ${id?"":`<div class="grid2"><div class="field"><label for="s-rep">${esc(t("repeat"))}</label><select id="s-rep" name="repeat">${opt("0",t("rep_0"),true)}${opt("1",t("rep_1"))}${opt("2",t("rep_2"))}</select></div>
+   <div class="field" id="rep-count-f" hidden><label for="s-repn">${esc(t("repCount"))}</label><input id="s-repn" name="repeatCount" inputmode="numeric" value="12"></div></div>
+   <span class="hint" id="rep-sum" hidden></span>`}
+   ${series?`<div class="series-box"><span>${esc(series.label)}</span>${series.others.length?`<div class="field"><label for="s-scope">${esc(t("scope"))}</label><select id="s-scope" name="scope">${opt("one",t("scopeOne"),true)}${opt("following",t("scopeFollowing").replace("{n}",series.others.length+1))}</select><span class="hint" id="scope-hint" hidden>${esc(t("scopeHint"))}</span></div>`:""}</div>`:""}
    <div class="grid2"><div class="field"><label for="s-mode">${esc(t("type"))}</label><select id="s-mode" name="mode">${opt("in_person",t("in_person"),s.mode!=="remote")}${opt("remote",t("remote"),s.mode==="remote")}</select></div>
    <div class="field"><label for="s-fee">${esc(t("fee"))}</label><input id="s-fee" name="fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
    <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button>${safeUrl(s.zoomJoinUrl)?`<a class="btn small" href="${esc(safeUrl(s.zoomJoinUrl))}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`:""}</div>`:""}</div>
-   <div class="field"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
-   <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem;margin-top:-10px">${esc(t("paidHint"))}</span>
+   <div class="field" id="status-f"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
+   <div id="paid-f" style="display:flex;flex-direction:column;gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem">${esc(t("paidHint"))}</span></div>
    <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
    ${S.settings.calendarSync?"":`<div class="future">${esc(t("calendarSoon"))}</div>`}`;
   pendingDelete = id ? async()=>{
-    if(S.settings.calendarSync && s.schedule && s.calendarEventId){
-      toast(t("syncing"));
-      try{ await removeCalEvent(s); }
-      catch(e){ console.warn(e); toast(t("calDeleteFailed").replace("{msg}",calMsg(e))); return; }
-    }
-    if(s.paid===true){ const r=await markPaid(s,false); if(!r) return; }
-    let zdel=true; if(s.zoomMeetingId) zdel=await deleteZoom(s.zoomMeetingId);
-    await del("sessions",id); toast(zdel?t("deleted"):t("zoomDelFailed")); } : null;
+    if(scope==="following" && series?.others.length){ await deleteFollowing(s, series.others); return; }
+    if(S.settings.calendarSync && s.schedule && s.calendarEventId) toast(t("syncing"));
+    const r=await deleteSessionFull(s);
+    if(r.error) toast(r.error); else toast(r.zdel?t("deleted"):t("zoomDelFailed")); } : null;
   const flow={ackConflict:false, skipCal:false, skipZoom:false};
   sheet(id?t("edit"):t("newSession"), body, foot(!!id), async f=>{
     if(!f.clientId) return t("pickClient");
+    const every = id ? 0 : num(f.repeat);
     const rec={...s, id:id||uid("s"), clientId:f.clientId, date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||S.settings.defaultDuration, mode:f.mode, fee:num(f.fee), status:f.status, notes:f.notes.trim(), zoomJoinUrl:f.mode==="remote"?(f.zoomJoinUrl||"").trim():"", updatedAt:new Date().toISOString()};
+    if(every) return await saveSeries({...rec, status:"scheduled", paid:false, paymentId:null}, every, Math.floor(num(f.repeatCount)), flow);
     if(rec.status==="scheduled" && isPast(rec.date, rec.time) && rec.date<todayISO()) rec.status="done";
     const zo=await syncZoom(id?s:null, rec, flow);
     if(zo.error) return zo.error;
@@ -1358,9 +1432,27 @@ function sessionSheet(id, preset={}){
     const wantPaid = f.paid==="on" && rec.status!=="cancelled";
     if(wantPaid!==(s.paid===true)){ final = await markPaid({...final, paid:s.paid===true, paymentId:s.paymentId||null}, wantPaid); if(!final) return t("saveFail"); }
     else if(wantPaid && s.paymentId && num(s.fee)!==num(rec.fee)){ const pp=S.payments.get(s.paymentId); if(pp && (pp.sessionIds||[]).length===1) await put("payments",{...pp, amount:num(rec.fee)}); }
-    if(await put("sessions",final)) toast(out.note||t("saved")); else return t("saveFail");
+    if(!await put("sessions",final)) return t("saveFail");
+    if(scope==="following" && series?.others.length){ const r=await applyToFollowing(s, final, series.others);
+      toast(r.fail ? t("seriesSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg) : r.ok ? t("seriesUpdated").replace("{n}",r.ok) : (out.note||t("saved"))); }
+    else toast(out.note||t("saved"));
   }, form=>{
-    form.addEventListener("input",ev=>{ if(["date","time","durationMin"].includes(ev.target.name)) flow.ackConflict=false; });
+    form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount"].includes(ev.target.name)) flow.ackConflict=false; });
+    if(series && form.elements.scope) form.elements.scope.addEventListener("change",()=>{ scope=form.elements.scope.value; document.getElementById("scope-hint").hidden=scope!=="following"; });
+    if(!id){ /* Repeat: show the number of sessions and a one-line summary; a series starts as scheduled and unpaid. */
+      const sum=document.getElementById("rep-sum");
+      const upd=()=>{ const every=num(form.elements.repeat.value); const on=every>0;
+        document.getElementById("rep-count-f").hidden=!on; sum.hidden=!on;
+        document.getElementById("status-f").hidden=on; document.getElementById("paid-f").hidden=on;
+        if(!on) return;
+        const n=Math.floor(num(form.elements.repeatCount.value)), d=form.elements.date.value||todayISO(), tm=form.elements.time.value;
+        const wd=new Intl.DateTimeFormat(locale(),{weekday:"long"}).format(new Date(d+"T12:00"));
+        const last=n>=1?fmtDate(addDays(d,(n-1)*7*every),{day:"numeric",month:"long",year:"numeric"}):"";
+        const remote=form.elements.mode.value==="remote" && zoomAutoOn() && !(form.elements.zoomJoinUrl.value||"").trim();
+        sum.textContent=[t("repSum"+every).replace("{n}",n).replace("{wd}",wd).replace("{time}",tm?t("repAt").replace("{time}",tm):"").replace("{last}",last),
+          t(remote?"repEachZoom":"repEach"), S.settings.calendarSync?t("repCal"):""].filter(Boolean).join(" "); };
+      for(const k of ["repeat","repeatCount","date","time","mode","zoomJoinUrl"]) { form.elements[k].addEventListener("input",upd); form.elements[k].addEventListener("change",upd); }
+    }
     const autoStatus=()=>{ const st=form.elements.status, past=isPast(form.elements.date.value, form.elements.time.value);
       if(past && st.value==="scheduled") st.value="done"; else if(!past && st.value==="done") st.value="scheduled"; };
     form.elements.date.addEventListener("change",autoStatus); form.elements.time.addEventListener("change",autoStatus);
@@ -1626,9 +1718,150 @@ async function syncSession(prev, rec, flow){
   }
 }
 
+/* ---------- Recurring sessions ("every Tuesday at 10:00").
+   Each session stays its own row, with its own status, payment and Zoom meeting. In Google Calendar the series is one
+   recurring event; each row points at its own occurrence (instance id), so moving or deleting one session touches that week only. ---------- */
+function seriesInfo(s){
+  const rows=[...S.sessions.values()].filter(x=>x.seriesId===s.seriesId).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const others=rows.filter(x=>x.id!==s.id && sessKey(x)>sessKey(s) && x.status==="scheduled" && !isPast(x.date,x.time));
+  const label=t("seriesOf").replace("{rule}",t("rep_"+(s.seriesEvery||1))).replace("{i}",rows.findIndex(x=>x.id===s.id)+1).replace("{n}",rows.length);
+  return {rows, others, label};
+}
+const progress=(key,i,n)=>toast(t(key).replace("{i}",i).replace("{n}",n));
+async function calList(from, to){
+  const items=[]; let pageToken, pages=0;
+  do{
+    const args={startTime:from+"T00:00:00", endTime:to+"T00:00:00", timeZone:"Asia/Jerusalem", pageSize:250};
+    if(pageToken) args.pageToken=pageToken;
+    let pl=await withTimeout(calCall("list_events",args),30000);
+    if(typeof pl==="string"){ try{ pl=JSON.parse(pl); }catch{} }
+    items.push(...(pl?.events||pl?.items||(Array.isArray(pl)?pl:[])).filter(Boolean));
+    pageToken=pl?.nextPageToken; pages++;
+  } while(pageToken && pages<8);
+  return items;
+}
+async function seriesConflicts(rows){
+  const items=(await calList(rows[0].date, addDays(rows[rows.length-1].date,1))).filter(e=>e.status!=="cancelled" && evStart(e)?.includes("T"));
+  const hits=[];
+  for(const r of rows){ const a=new Date(r.seriesStart).getTime(), b=a+num(r.durationMin)*60000;
+    const e=items.find(e=>new Date(evStart(e)).getTime()<b && new Date(evEnd(e)||evStart(e)).getTime()>a);
+    if(e) hits.push(`${fmtDate(r.date)}${e.summary?" ("+e.summary+")":""}`); }
+  return hits;
+}
+/* The occurrences Google made for a new series, keyed by their original start (UTC ISO). */
+async function seriesInstances(masterId, rows){
+  const m=new Map();
+  for(const e of await calList(rows[0].date, addDays(rows[rows.length-1].date,1))){
+    if(e.recurringEventId!==masterId) continue;
+    const st=e.originalStartTime?.dateTime||evStart(e); if(st) m.set(new Date(st).toISOString(), e);
+  }
+  return m;
+}
+/* Returns an error text, or nothing when saved. */
+async function saveSeries(base, every, count, flow){
+  if(!base.time) return t("repNeedTime");
+  if(!(count>=2 && count<=52)) return t("repCountBad");
+  const seriesId=uid("r"), now=new Date().toISOString();
+  const rows=Array.from({length:count},(_,i)=>{ const date=addDays(base.date,i*7*every);
+    return {...base, id:uid("s")+i, date, status:isPast(date,base.time)?"done":"scheduled", seriesId, seriesEvery:every, seriesCount:count, seriesStart:jerusalemISO(date,base.time),
+      zoomMeetingId:null, zoomPassword:"", calendarEventId:null, calendarLink:null, schedule:null, createdAt:now, updatedAt:now}; });
+  const sync=S.settings.calendarSync && !flow.skipCal;
+  if(sync && !flow.ackConflict){
+    let hits=[]; try{ hits=await seriesConflicts(rows); }catch(e){ console.warn("series conflicts", e); }
+    if(hits.length){ flow.ackConflict=true; return t("seriesConflict").replace("{list}", hits.slice(0,4).join(", ")+(hits.length>4?` +${hits.length-4}`:"")); }
+  }
+  seriesBusy=true;
+  try{
+    const remote=base.mode==="remote", ownLink=(base.zoomJoinUrl||"").trim();
+    let zFail=0, zMsg="", calFail=0;
+    /* 1. Zoom: a meeting per remote session. After the first failure the rest use the personal link (no 30 s wait per session). */
+    if(remote){
+      for(const [i,r] of rows.entries()){
+        if(!ownLink && zoomAutoOn() && !flow.skipZoom && !zMsg && r.status==="scheduled"){
+          progress("seriesProgress",i+1,rows.length);
+          try{ const z=zoomParse(await zoomCall("meeting_create",{userId:"me", topic:zoomTopic(r), type:2, start_time:zoomStart(r), timezone:"Asia/Jerusalem", duration:num(r.durationMin)||50, settings:{waiting_room:true, join_before_host:false}}));
+            if(!z.join) throw new Error("no join link in Zoom's reply");
+            Object.assign(r,{zoomMeetingId:z.id, zoomJoinUrl:z.join, zoomPassword:z.pwd}); }
+          catch(e){ console.warn("series zoom", e); zMsg=zoomErr(e); }
+        }
+        if(!r.zoomMeetingId){ r.zoomJoinUrl=ownLink||S.settings.zoomPersonalLink||""; if(zMsg && r.status==="scheduled") zFail++; }
+      }
+    } else rows.forEach(r=>{ r.zoomJoinUrl=""; });
+    /* 2. Calendar: one recurring event, then each occurrence gets its own Zoom link. */
+    if(sync){
+      let m;
+      try{ m=await scheduler(remote?rows[0].zoomJoinUrl:"", remote?(rows[0].zoomMeetingId?(rows[0].zoomPassword||""):null):null).scheduleSeries(schedInput(rows[0]), {intervalWeeks:every, count}); }
+      catch(e){ console.warn("series calendar", e); flow.skipCal=true;
+        for(const r of rows) if(r.zoomMeetingId) await deleteZoom(r.zoomMeetingId);
+        return t("calFailed").replace("{msg}",calMsg(e)); }
+      appCreatedEvents.add(m.calendarEventId);
+      let inst=new Map(); try{ inst=await seriesInstances(m.calendarEventId, rows); }catch(e){ console.warn("series instances", e); }
+      for(const r of rows){
+        const e=inst.get(r.seriesStart), evId=e?.id||Sched.instanceId(m.calendarEventId, r.seriesStart);
+        appCreatedEvents.add(evId);
+        Object.assign(r,{seriesEventId:m.calendarEventId, calendarEventId:evId, calendarLink:e?.htmlLink||m.calendarLink||null,
+          schedule:{...m, sessionId:evId, calendarEventId:evId, calendarLink:e?.htmlLink||m.calendarLink||null, zoomJoinUrl:r.zoomJoinUrl||null, zoomMeetingId:r.zoomMeetingId||null, zoomPassword:r.zoomPassword||null, session:{...m.session, start:r.seriesStart}}});
+      }
+      if(remote) for(const [i,r] of rows.entries()){
+        if(i===0 || r.zoomJoinUrl===rows[0].zoomJoinUrl) continue;
+        progress("seriesProgress",i+1,rows.length);
+        try{ const u=await scheduler(r.zoomJoinUrl, r.zoomMeetingId?(r.zoomPassword||""):null).updateSession(r.schedule, schedInput(r));
+          r.schedule={...u, calendarEventId:u.calendarEventId||r.calendarEventId}; r.calendarLink=u.calendarLink||r.calendarLink; }
+        catch(e){ console.warn("series zoom link in calendar", e); calFail++; }
+      }
+    }
+    /* 3. The app's own rows. */
+    let saved=0; for(const r of rows) if(await put("sessions",r)) saved++;
+    if(!saved) return t("saveFail");
+    toast([t(sync?"seriesSavedCal":"seriesSaved").replace("{n}",saved), zFail?t("seriesZoomSome").replace("{k}",zFail).replace("{msg}",zMsg):"", calFail?t("seriesCalSome").replace("{k}",calFail):""].filter(Boolean).join(" "));
+  } finally{ seriesBusy=false; }
+}
+/* Apply the day, time, length, type and fee of an edited session to the later sessions of its series. */
+async function applyToFollowing(prevCur, cur, others){
+  const delta=Math.round((new Date(cur.date+"T12:00")-new Date(prevCur.date+"T12:00"))/864e5);
+  if(!delta && prevCur.time===cur.time && num(prevCur.durationMin)===num(cur.durationMin) && prevCur.mode===cur.mode && num(prevCur.fee)===num(cur.fee)) return {ok:0, fail:0};
+  let ok=0, fail=0, msg=""; seriesBusy=true;
+  try{
+    for(const [i,o] of others.entries()){
+      const r=S.sessions.get(o.id); if(!r) continue;
+      progress("seriesUpdating",i+1,others.length);
+      let rec={...r, date:addDays(r.date,delta), time:cur.time, durationMin:cur.durationMin, mode:cur.mode, fee:cur.fee, updatedAt:new Date().toISOString()};
+      if(cur.mode!=="remote") rec.zoomJoinUrl="";
+      else if(r.mode!=="remote") rec.zoomJoinUrl=(!cur.zoomMeetingId && cur.zoomJoinUrl) ? cur.zoomJoinUrl : (zoomAutoOn() ? "" : S.settings.zoomPersonalLink||"");
+      const fl={ackConflict:true, skipCal:false, skipZoom:false};
+      const zo=await syncZoom(r, rec, fl);
+      if(zo.error){ fail++; msg=msg||(fl.skipZoom?"Zoom":""); continue; }
+      const out=await syncSession(r, zo.rec, fl);
+      if(out.error){ fail++; msg=msg||t("h_calendar_error"); if(zo.rec.zoomMeetingId && zo.rec.zoomMeetingId!==r.zoomMeetingId) await deleteZoom(zo.rec.zoomMeetingId); continue; }
+      const fin=out.rec;
+      if(fin.paid===true && fin.paymentId && num(r.fee)!==num(fin.fee)){ const pp=S.payments.get(fin.paymentId); if(pp && (pp.sessionIds||[]).length===1) await put("payments",{...pp, amount:num(fin.fee)}); }
+      if(await put("sessions",fin)) ok++; else { fail++; msg=msg||t("saveFail"); }
+    }
+  } finally{ seriesBusy=false; }
+  return {ok, fail, msg};
+}
+/* Delete one session everywhere: its calendar occurrence, its payment mark, its Zoom meeting, then the row. */
+async function deleteSessionFull(s){
+  if(S.settings.calendarSync && s.schedule && s.calendarEventId){
+    try{ await removeCalEvent(s); }
+    catch(e){ console.warn(e); return {error:t("calDeleteFailed").replace("{msg}",calMsg(e))}; }
+  }
+  if(s.paid===true){ const r=await markPaid(s,false); if(!r) return {error:t("saveFail")}; s=r; }
+  let zdel=true; if(s.zoomMeetingId) zdel=await deleteZoom(s.zoomMeetingId);
+  if(!await del("sessions",s.id)) return {error:t("saveFail")};
+  return {zdel};
+}
+async function deleteFollowing(s, others){
+  const list=[s, ...others.map(o=>S.sessions.get(o.id)).filter(Boolean)];
+  let ok=0, fail=0, msg=""; seriesBusy=true;
+  try{ for(const [i,r] of list.entries()){ progress("seriesUpdating",i+1,list.length); const res=await deleteSessionFull(r); if(res.error){ fail++; msg=msg||res.error; } else ok++; } }
+  finally{ seriesBusy=false; }
+  toast(fail ? t("seriesSomeFailed").replace("{k}",fail).replace("{msg}",msg) : t("seriesDeleted").replace("{n}",ok));
+}
+
 /* ---------- Calendar -> app: read the calendar and apply moves and deletions to linked sessions.
    Reads only from Google; writes only to the app's own data. Runs on open, when the app comes back to the screen (at most every 2 min), and from the button. ---------- */
-let pulling=false, lastPull=0; const appCreatedEvents=new Set(); /* events this app just created; never import them as new */
+let pulling=false, lastPull=0, seriesBusy=false; const appCreatedEvents=new Set(); /* events this app just created; never import them as new */
 function jerusalemParts(iso){
   const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));
   return {date:`${p.year}-${p.month}-${p.day}`, time:`${p.hour}:${p.minute}`};
@@ -1639,7 +1872,7 @@ const PULL_INFO_KEY="pullInfo";
 function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout", uiHint:"calendar_timeout"}),ms))]); }
 async function pullFromCalendar(manual){
   if(!S.settings.calendarSync || S.mode!=="db") { if(manual) toast(t("syncOff")); return; }
-  if(pulling){ if(manual) toast(t("syncing")); return; }
+  if(pulling || seriesBusy){ if(manual) toast(t("syncing")); return; }
   const today=todayISO(), from=addDays(today,-60), to=addDays(today,180);
   const linked=[...S.sessions.values()].filter(s=>s.calendarEventId && s.date>=from && s.date<=to);
   pulling=true; if(manual) toast(t("syncing"));
@@ -1664,8 +1897,12 @@ async function pullFromCalendar(manual){
     // Safety: only act on an answer that is clearly a calendar listing.
     if(!sawCalendar) throw {uiHint:"calendar_error", message:t("pullEmpty")};
     const now=new Date().toISOString();
-    for(const s of linked){
-      const e=events.get(s.calendarEventId);
+    for(let s of linked){
+      let e=events.get(s.calendarEventId);
+      if(!e && s.seriesEventId && s.seriesStart){ /* a series occurrence under another id than expected: find it by its original start and relink */
+        const alt=[...events.values()].find(x=>x && x.recurringEventId===s.seriesEventId && x.originalStartTime?.dateTime && new Date(x.originalStartTime.dateTime).toISOString()===s.seriesStart);
+        if(alt){ s={...s, calendarEventId:alt.id, schedule:s.schedule?{...s.schedule, calendarEventId:alt.id, sessionId:alt.id}:s.schedule}; await put("sessions",s); e=alt; }
+      }
       if(!e || e.status==="cancelled"){
         // Deleted in Google: delete here too. A session marked paid is kept as cancelled so the payment record stays right.
         if(s.paid===true) await put("sessions",{...s, status:"cancelled", calendarEventId:null, calendarLink:null, schedule:null, notes:[s.notes,t("cancelledInCal")].filter(Boolean).join("\n"), updatedAt:now});
@@ -1684,8 +1921,9 @@ async function pullFromCalendar(manual){
     }
     // Events created directly in Google (not linked to any session) become sessions in the app.
     const known=new Set([...S.sessions.values()].map(s=>s.calendarEventId).filter(Boolean));
+    const ownSeries=new Set([...S.sessions.values()].map(s=>s.seriesEventId).filter(Boolean)); /* never import occurrences of a series this app made */
     for(const e of events.values()){
-      if(known.has(e.id) || appCreatedEvents.has(e.id) || e.status==="cancelled") continue;
+      if(known.has(e.id) || appCreatedEvents.has(e.id) || e.status==="cancelled" || ownSeries.has(e.recurringEventId) || ownSeries.has(e.id)) continue;
       const st=evStart(e), en=evEnd(e); if(!st || !st.includes("T")) continue;   // skip all-day events
       const {date,time}=jerusalemParts(st); const dur=en?Math.round((new Date(en)-new Date(st))/60000):S.settings.defaultDuration;
       const title=String(e.summary||"");

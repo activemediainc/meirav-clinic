@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createScheduler, buildConnectorArgs, localIso } from './scheduler.js';
+import { createScheduler, buildConnectorArgs, localIso, seriesRule, instanceId } from './scheduler.js';
 
 // demo
 const d = createScheduler({ mode: 'demo' });
@@ -39,4 +39,20 @@ await assert.rejects(bad.scheduleSession({ client: { name: 'a' }, start: '2026-1
 const lc=[]; const cc = createScheduler({ mode:'connector', calendarId:'cal@group', zoomPersonalLink:'z', mcp:{ async callTool(sv,tool,input){ lc.push(input); return { payload:{ events:[{id:'own',start:{dateTime:'a'},end:{dateTime:'b'}},{id:'other',start:{dateTime:'a'},end:{dateTime:'b'}}] } }; } } });
 const cf = await cc.checkConflicts('2026-12-01T08:00:00Z', 50, 'own');
 assert.equal(lc[0].calendarId, 'cal@group'); assert.deepEqual(cf.map(x=>x.id), ['other']);
+// recurring series
+assert.equal(seriesRule({ count: 12 }), 'RRULE:FREQ=WEEKLY;COUNT=12');
+assert.equal(seriesRule({ intervalWeeks: 2, count: 6 }), 'RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=6');
+assert.throws(() => seriesRule({ count: 0 }), /count/);
+assert.throws(() => seriesRule({ count: 500 }), /count/);
+assert.equal(instanceId('abc123', '2026-12-08T08:00:00.000Z'), 'abc123_20261208T080000Z');
+const rc = []; const rs = createScheduler({ mode: 'connector', zoomPersonalLink: 'https://zoom.us/j/9', mcp: { async callTool(sv, tool, input) { rc.push({ tool, input }); return { payload: { id: 'm1', htmlLink: 'L' } }; } } });
+const m = await rs.scheduleSeries({ client: { name: 'דנה כהן' }, start: '2026-12-08T08:00:00Z', mode: 'remote', durationMin: 50 }, { intervalWeeks: 1, count: 10 });
+assert.equal(rc[0].tool, 'create_event'); assert.deepEqual(rc[0].input.recurrenceData, ['RRULE:FREQ=WEEKLY;COUNT=10']);
+assert.equal(rc[0].input.startTime, '2026-12-08T10:00:00'); assert.equal(m.calendarEventId, 'm1');
+// an occurrence is updated by its instance id, which makes it an exception of that week only
+await rs.updateSession({ ...m, calendarEventId: instanceId('m1', '2026-12-15T08:00:00Z') }, { start: '2026-12-15T09:00:00Z' });
+assert.equal(rc[1].tool, 'update_event'); assert.equal(rc[1].input.eventId, 'm1_20261215T080000Z'); assert.equal(rc[1].input.startTime, '2026-12-15T11:00:00');
+const ds = createScheduler({ mode: 'demo' });
+const dm = await ds.scheduleSeries({ client: { name: 'a' }, start: '2026-12-08T08:00:00Z', mode: 'in_person' }, { intervalWeeks: 2, count: 3 });
+assert.deepEqual((await ds.listUpcoming(400)).filter((e) => e.recurringEventId === dm.calendarEventId).map((e) => e.start.dateTime), ['2026-12-08T08:00:00.000Z', '2026-12-22T08:00:00.000Z', '2027-01-05T08:00:00.000Z']);
 console.log('all tests passed');
