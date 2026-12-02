@@ -304,6 +304,17 @@ const T = {
   language:"שפה", exampleData:"נתוני דוגמה", exampleHint:"נתוני הדוגמה מסומנים ״(דוגמה)״. אפשר למחוק אותם בכל רגע בלי לגעת בשאר הנתונים.",
   removeExamples:"מחיקת נתוני הדוגמה", examplesLoaded:"נתוני הדוגמה נטענו", examplesRemoved:"נתוני הדוגמה נמחקו",
   privacy:"פרטיות", privacyText:"הנתונים נשמרים בחשבון Claude של מי שמשתמשת באפליקציה, ונראים רק לה. גם מי שיצר את האפליקציה לא רואה אותם.",
+  backup:"גיבוי וייצוא", backupHint:"קובץ הגיבוי שומר את כל הנתונים: לקוחות, פגישות, תשלומים והגדרות. כדאי להוריד גיבוי מדי פעם ולשמור אותו במקום בטוח (למשל בדרייב או במחשב). קובץ האקסל נוח לקריאה ולהעברה לרואה חשבון, אבל אי אפשר לשחזר ממנו.",
+  backupDownload:"הורדת גיבוי", backupCopy:"העתקת הגיבוי", exportXlsx:"ייצוא לאקסל", restore:"שחזור מגיבוי",
+  backupSaved:"הגיבוי נשמר", backupCopied:"הגיבוי הועתק. באפליקציה החדשה: הגדרות > שחזור מגיבוי, ולהדביק.", xlsxSaved:"קובץ האקסל נשמר", fileFail:"לא הצלחתי לשמור את הקובץ.",
+  migrateHint:"עוברים לאפליקציה המותקנת? מורידים כאן גיבוי (או מעתיקים אותו), ובאפליקציה החדשה בוחרים בהגדרות ״שחזור מגיבוי״.",
+  restorePick:"קובץ גיבוי", restorePaste:"או להדביק כאן את תוכן הגיבוי", restoreFound:"בגיבוי מ־{date}: {c} לקוחות, {s} פגישות, {p} תשלומים.",
+  restoreBad:"זה לא נראה כמו קובץ גיבוי של האפליקציה.", restoreEmpty:"צריך לבחור קובץ גיבוי או להדביק את התוכן שלו.",
+  restoreMerge:"מיזוג (מומלץ)", restoreMergeHint:"רשומות מהגיבוי נוספות, ורשומה שכבר קיימת מתעדכנת לפי הגיבוי. שום דבר לא נמחק.",
+  restoreReplace:"החלפה מלאה", restoreReplaceHint:"הנתונים יהיו בדיוק כמו בגיבוי. מה שנוסף אחרי הגיבוי יימחק.",
+  restoreGo:"שחזור", restoring:"משחזר… {n}/{total}", restoreDone:"השחזור הסתיים: {n} רשומות.", restoreNotSaved:"אפשר לשחזר רק כשהנתונים נשמרים (מחוברים לחשבון).",
+  x_clients:"לקוחות", x_sessions:"פגישות", x_payments:"תשלומים", x_active:"פעיל/ה", x_yes:"כן", x_no:"לא",
+  x_charges:"סה״כ חיובים", x_paidTotal:"סה״כ שולם", x_debt:"יתרת חוב", x_paid:"שולם", x_linked:"עבור פגישות",
   example:"(דוגמה)", today:"היום", tomorrow:"מחר",
   statementHead:"סיכום פגישות שטרם שולמו", statementTotal:"סה״כ לתשלום",
   sessionsCount:"פגישות", minutes:"דק׳", recordPaymentFor:"רישום תשלום",
@@ -380,6 +391,17 @@ const T = {
   language:"Language", exampleData:"Example data", exampleHint:"Example records are marked “(example)”. You can delete them any time without touching your own data.",
   removeExamples:"Delete example data", examplesLoaded:"Example data loaded", examplesRemoved:"Example data deleted",
   privacy:"Privacy", privacyText:"Data is saved in the Claude account of the person using the app and is visible only to them. Not even the person who made the app can see it.",
+  backup:"Backup and export", backupHint:"A backup file keeps all your data: clients, sessions, payments and settings. Download one now and then and keep it somewhere safe (Drive or your computer). The Excel file is easy to read and to send to an accountant, but it can't be restored from.",
+  backupDownload:"Download backup", backupCopy:"Copy backup", exportXlsx:"Export to Excel", restore:"Restore from backup",
+  backupSaved:"Backup saved", backupCopied:"Backup copied. In the new app: Settings > Restore from backup, then paste.", xlsxSaved:"Excel file saved", fileFail:"Couldn't save the file.",
+  migrateHint:"Moving to the installed app? Download (or copy) a backup here, then choose “Restore from backup” in the new app's Settings.",
+  restorePick:"Backup file", restorePaste:"Or paste the backup's contents here", restoreFound:"Backup from {date}: {c} clients, {s} sessions, {p} payments.",
+  restoreBad:"This doesn't look like a backup file from this app.", restoreEmpty:"Pick a backup file or paste its contents.",
+  restoreMerge:"Merge (recommended)", restoreMergeHint:"Records from the backup are added, and a record that already exists is updated from the backup. Nothing is deleted.",
+  restoreReplace:"Replace everything", restoreReplaceHint:"Your data will match the backup exactly. Anything added after the backup is deleted.",
+  restoreGo:"Restore", restoring:"Restoring… {n}/{total}", restoreDone:"Restore finished: {n} records.", restoreNotSaved:"Restore works only when data is being saved (signed in).",
+  x_clients:"Clients", x_sessions:"Sessions", x_payments:"Payments", x_active:"Active", x_yes:"Yes", x_no:"No",
+  x_charges:"Total charged", x_paidTotal:"Total paid", x_debt:"Balance owed", x_paid:"Paid", x_linked:"For sessions",
   example:"(example)", today:"Today", tomorrow:"Tomorrow",
   statementHead:"Unpaid sessions", statementTotal:"Total due",
   sessionsCount:"sessions", minutes:"min", recordPaymentFor:"Record payment",
@@ -958,6 +980,71 @@ const safeUrl = u => /^https:\/\//i.test(u||"") ? u : "";
 const num = v => { const n=parseFloat(String(v).replace(/[^\d.\-]/g,"")); return isFinite(n)?n:0; };
 const sessKey = s => (s.date||"")+" "+(s.time||"");
 
+/* ---------- Files: xlsx + save ---------- */
+/* xlsxBlob([{name, rows:[[cell..]..], rtl?, widths?}]) -> Blob. Row 0 is the header (bold, frozen).
+   A cell is a string, a number, null/"" (empty) or {date:"YYYY-MM-DD"} (a real Excel date, dd/mm/yyyy). */
+const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipBlob(files, mime){ /* files: [[path, string]]; stored (no compression) */
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const u16=v=>[v&255,(v>>>8)&255], u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const [path,text] of files){
+    const name=enc.encode(path), data=enc.encode(text), crc=crc32(data);
+    const common=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+    const local=new Uint8Array([...u32(0x04034b50),...common]);
+    parts.push(local,name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=local.length+name.length+data.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:mime||"application/zip"});
+}
+function xlsxBlob(sheets){
+  const x=v=>String(v??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const col=i=>{ let s=""; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
+  const serial=iso=>{ const [y,m,d]=iso.split("-").map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000); };
+  const names=new Set(); const sheetName=n=>{ let b=x(String(n).replace(/[\\\/?*\[\]:]/g," ").slice(0,31))||"Sheet", s=b, k=2; while(names.has(s)) s=b.slice(0,28)+" "+(k++); names.add(s); return s; };
+  const files=[], wbSheets=[], rels=[], ct=[];
+  sheets.forEach((sh,si)=>{
+    const rows=sh.rows||[], ncol=Math.max(1,...rows.map(r=>r.length));
+    const widths=sh.widths || Array.from({length:ncol},(_,c)=>Math.min(50,Math.max(8,...rows.map(r=>{ const v=r[c]; return v&&v.date?11:String(v??"").length+2; }))));
+    const body=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{
+      const ref=col(ci)+(ri+1), st=ri===0?' s="1"':"";
+      if(v==null||v==="") return ri===0?`<c r="${ref}"${st}/>`:"";
+      if(typeof v==="number" && isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+      if(v && typeof v==="object" && /^\d{4}-\d\d-\d\d$/.test(v.date||"")) return `<c r="${ref}" s="2"><v>${serial(v.date)}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join("")+`</row>`).join("");
+    const last=col(ncol-1)+Math.max(1,rows.length);
+    files.push([`xl/worksheets/sheet${si+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"${sh.rtl?' rightToLeft="1"':""}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData>${rows.length>1?`<autoFilter ref="A1:${last}"/>`:""}</worksheet>`]);
+    wbSheets.push(`<sheet name="${sheetName(sh.name)}" sheetId="${si+1}" r:id="rId${si+1}"/>`);
+    rels.push(`<Relationship Id="rId${si+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${si+1}.xml"/>`);
+    ct.push(`<Override PartName="/xl/worksheets/sheet${si+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+  });
+  const n=sheets.length;
+  files.unshift(
+    ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct.join("")}</Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${wbSheets.join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join("")}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F0EE"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
+  return zipBlob(files,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+/* Offer a file to save. Inside claude.ai through the downloads capability, elsewhere as a normal download. */
+async function saveFile(blob, filename){
+  if(window.claude && !window.claude.standalone){
+    let dl=null; try{ dl=await window.claude.use("downloads"); }catch{}
+    if(dl){ try{ await dl.save({filename, data:blob}); return true; }catch(e){ console.warn("download", e); if(e?.code==="declined") return false; } }
+  }
+  try{
+    const url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=filename; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000); return true;
+  }catch(e){ console.warn("download", e); return false; }
+}
+
+
 /* ---------- Data ---------- */
 const S = { mode:"loading", slow:false, clients:new Map(), sessions:new Map(), payments:new Map(),
   settings:{defaultFee:350, defaultDuration:50, zoomPersonalLink:"", zoomPersonalPasscode:"", calendarId:"9d2b4cfb68c7d4663d3b72c287c46951dda0fec04cc6b470d13782f07e422ef4@group.calendar.google.com", clinicAddress:"מלצ'ט 35, תל אביב", calendarSync:false, zoomAuto:true} };
@@ -1332,6 +1419,10 @@ function viewSettings(){
   <section class="panel"><div class="panel-head"><h2>${esc(t("exampleData"))}</h2></div>
     <div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("exampleHint"))}</p><div class="actions">
       ${hasEx?`<button class="btn danger" data-act="removeExamples">${esc(t("removeExamples"))}</button>`:`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div></div></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("backup"))}</h2></div>
+    <div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("backupHint"))}</p>
+      ${window.claude && !window.claude.standalone && S.mode==="db" ? `<p style="margin:0"><b>${esc(t("migrateHint"))}</b></p>` : ""}
+      <div class="actions"><button class="btn primary" type="button" data-act="backupDownload">${esc(t("backupDownload"))}</button>${window.claude && !window.claude.standalone ? `<button class="btn" type="button" data-act="backupCopy">${esc(t("backupCopy"))}</button>` : ""}<button class="btn" type="button" data-act="exportXlsx">${esc(t("exportXlsx"))}</button><button class="btn" type="button" data-act="restoreOpen">${esc(t("restore"))}</button></div></div></section>
   ${window.clinicStandalone?.settingsHtml?.()||""}
   <section class="panel"><div class="panel-head"><h2>${esc(t("privacy"))}</h2></div><div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("privacyText"))}</p></div></section>`;
 }
@@ -1347,6 +1438,103 @@ function render(){
   const focused=document.activeElement?.id, selStart=document.activeElement?.selectionStart;
   $main.innerHTML=`<div class="wrap">${v(L)}</div>`;
   if(focused){ const el=document.getElementById(focused); if(el && $main.contains(el)){ el.focus(); try{ if(selStart!=null) el.setSelectionRange(selStart,selStart);}catch{} } }
+}
+
+/* ---------- Backup, restore and Excel export ---------- */
+const KINDS=["clients","sessions","payments"];
+const stampName = () => { const d=new Date(), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+function backupData(){
+  const out={app:"meirav-clinic", kind:"backup", version:1, exportedAt:new Date().toISOString(), settings:{...S.settings}};
+  for(const k of KINDS) out[k]=[...S[k].values()].map(r=>({...r}));
+  return out;
+}
+const backupText = () => JSON.stringify(backupData(), null, 1);
+/* Accepts this app's backup file, and the installed app's Drive data file ({recs}). Returns null if neither. */
+function parseBackup(text){
+  let j; try{ j=JSON.parse(String(text||"").trim().replace(/^﻿/,"")); }catch{ return null; }
+  if(!j || typeof j!=="object") return null;
+  const out={exportedAt:j.exportedAt||j.savedAt||"", settings:null, clients:[], sessions:[], payments:[]};
+  if(j.recs && typeof j.recs==="object"){
+    for(const [key,r] of Object.entries(j.recs)){ if(!r || r.del || !r.d) continue;
+      if(key==="settings"){ out.settings=r.d; continue; }
+      const [k,...rest]=key.split("/"); if(KINDS.includes(k) && rest.length) out[k].push({...r.d, id:rest.join("/")}); }
+  } else {
+    if(!KINDS.some(k=>Array.isArray(j[k]))) return null;
+    for(const k of KINDS) out[k]=(Array.isArray(j[k])?j[k]:[]).filter(r=>r && typeof r==="object" && typeof r.id==="string" && r.id && !r.id.includes("/"));
+    if(j.settings && typeof j.settings==="object") out.settings=j.settings;
+  }
+  if(!KINDS.some(k=>out[k].length) && !out.settings) return null;
+  return out;
+}
+/* Writes many records at once. ops: [{kind, id, d} | {kind, id, del:true} | {kind:"settings", d}] */
+async function bulkWrite(ops, onProgress){
+  if(S.mode!=="db"){
+    for(const o of ops){ if(o.kind==="settings") S.settings={...S.settings,...o.d}; else if(o.del) S[o.kind].delete(o.id); else S[o.kind].set(o.id,{...o.d,id:o.id}); }
+    render(); return ops.length;
+  }
+  if(window.clinicStandalone?.bulkWrite){ window.clinicStandalone.bulkWrite(ops); return ops.length; }
+  let done=0, failed=0, i=0;
+  const one=async o=>{ try{
+      if(o.kind==="settings") await R.settings.set({...S.settings,...o.d});
+      else if(o.del) await R[o.kind].doc(o.id).delete();
+      else { const {id, ...body}=o.d; await R[o.kind].doc(o.id).set(body); }
+    }catch(e){ console.warn("restore", e); failed++; } done++; onProgress && onProgress(done, ops.length); };
+  await Promise.all(Array.from({length:6}, async()=>{ while(i<ops.length) await one(ops[i++]); }));
+  if(failed) throw new Error(failed+" failed");
+  return done;
+}
+function restoreOps(b, replace){
+  const ops=[];
+  if(b.settings){ const {lastSync, ...st}=b.settings; ops.push({kind:"settings", d:st}); }
+  for(const k of KINDS){
+    const keep=new Set();
+    for(const r of b[k]){ keep.add(r.id); ops.push({kind:k, id:r.id, d:{...r}}); }
+    if(replace) for(const id of S[k].keys()) if(!keep.has(id)) ops.push({kind:k, id, del:true});
+  }
+  return ops;
+}
+function restoreSheet(){
+  let parsed=null;
+  const body=`<div class="field"><label for="rs-file">${esc(t("restorePick"))}</label><input id="rs-file" type="file" accept=".json,application/json,text/plain"></div>
+    <div class="field"><label for="rs-text">${esc(t("restorePaste"))}</label><textarea id="rs-text" name="text" dir="ltr" rows="4" style="font-family:monospace;font-size:.8rem"></textarea></div>
+    <p id="rs-found" style="margin:0;font-weight:600" hidden></p>
+    <label style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="how" value="merge" checked style="margin-top:5px"><span><b>${esc(t("restoreMerge"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("restoreMergeHint"))}</span></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="how" value="replace" style="margin-top:5px"><span><b>${esc(t("restoreReplace"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("restoreReplaceHint"))}</span></span></label>`;
+  const ft=`<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button><button type="submit" class="btn primary">${esc(t("restoreGo"))}</button>`;
+  const show=()=>{ const el=document.getElementById("rs-found"); if(!el) return;
+    el.hidden=!parsed; if(parsed) el.textContent=t("restoreFound").replace("{date}", parsed.exportedAt?fmtDate(parsed.exportedAt.slice(0,10),{day:"numeric",month:"numeric",year:"numeric"}):"—")
+      .replace("{c}",parsed.clients.length).replace("{s}",parsed.sessions.length).replace("{p}",parsed.payments.length); };
+  sheet(t("restore"), body, ft, async(f)=>{
+    if(!parsed && (f.text||"").trim()) parsed=parseBackup(f.text);
+    if(!parsed) return (f.text||"").trim() ? t("restoreBad") : t("restoreEmpty");
+    if(S.mode!=="db" && window.claude) return t("restoreNotSaved");
+    const ops=restoreOps(parsed, f.how==="replace");
+    try{ toast(t("restoring").replace("{n}",0).replace("{total}",ops.length));
+      await bulkWrite(ops, (n,total)=>{ if(n%25===0||n===total) toast(t("restoring").replace("{n}",n).replace("{total}",total)); });
+    }catch(e){ return t("saveFail"); }
+    setTimeout(()=>toast(t("restoreDone").replace("{n}",ops.filter(o=>!o.del&&o.kind!=="settings").length)),50);
+    return null;
+  }, form=>{
+    form.querySelector("#rs-file").addEventListener("change", async e=>{ const file=e.target.files[0]; if(!file) return;
+      const txt=await file.text(); parsed=parseBackup(txt); document.getElementById("form-err").textContent=parsed?"":t("restoreBad"); show(); });
+    form.querySelector("#rs-text").addEventListener("input", e=>{ parsed=parseBackup(e.target.value); document.getElementById("form-err").textContent=""; show(); });
+  });
+}
+function exportSheets(){
+  const L=ledgers(), yn=v=>v?t("x_yes"):t("x_no"), rtl=lang==="he";
+  const clients=[...S.clients.values()].sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale()));
+  const cRows=[[t("name"),t("phone"),t("email"),t("fee"),t("defaultMode"),t("x_active"),t("x_charges"),t("x_paidTotal"),t("x_debt"),t("notes")]];
+  for(const c of clients){ const l=L.get(c.id)||{charges:0,paid:0,balance:0};
+    cRows.push([c.name||"", c.phone||"", c.email||"", num(c.fee), t(c.mode||"in_person"), yn(c.active!==false), l.charges, l.paid, l.balance, c.notes||""]); }
+  const sess=[...S.sessions.values()].filter(s=>s.kind!=="private").sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const sRows=[[t("date"),t("time"),t("client"),t("duration"),t("type"),t("status"),t("fee"),t("x_paid"),t("notes")]];
+  for(const s of sess) sRows.push([s.date?{date:s.date}:"", s.time||"", sessName(s), num(s.durationMin)||"", t(s.mode||"in_person"), t(s.status||"scheduled"), num(s.fee),
+    isCharged(s)||s.paid===true ? yn(s.paid===true) : "", s.notes||""]);
+  const pays=[...S.payments.values()].sort((a,b)=>(a.date||"")<(b.date||"")?-1:1);
+  const pRows=[[t("date"),t("client"),t("amount"),t("method"),t("receipt"),t("note"),t("x_linked")]];
+  for(const p of pays) pRows.push([p.date?{date:p.date}:"", clientName(p.clientId), num(p.amount), p.method?t(p.method):"", p.receipt||"", p.note||"",
+    (p.sessionIds||[]).map(id=>S.sessions.get(id)).filter(Boolean).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1).map(s=>fmtDate(s.date,{day:"numeric",month:"numeric",year:"2-digit"})).join(", ")]);
+  return [{name:t("x_clients"),rows:cRows,rtl},{name:t("x_sessions"),rows:sRows,rtl},{name:t("x_payments"),rows:pRows,rtl}];
 }
 
 /* ---------- Sheets (forms) ---------- */
@@ -2048,6 +2236,12 @@ document.addEventListener("click", async e=>{
   else if(a==="newPayment") paymentSheet(null,{clientId:el.dataset.client, amount:el.dataset.amount});
   else if(a==="editPayment") paymentSheet(el.dataset.id);
   else if(a==="markDone"){ const s=S.sessions.get(el.dataset.id); if(s && await put("sessions",{...s,status:"done",updatedAt:new Date().toISOString()})) toast(t("saved")); }
+  else if(a==="backupDownload"){ el.disabled=true; try{ toast(t(await saveFile(new Blob([backupText()],{type:"application/json"}), `clinic-backup-${stampName()}.json`)?"backupSaved":"fileFail")); }finally{ el.disabled=false; } }
+  else if(a==="backupCopy"){ const txt=backupText();
+    try{ await navigator.clipboard.writeText(txt); toast(t("backupCopied")); }
+    catch{ sheet(t("backupCopy"), `<textarea dir="ltr" style="min-height:160px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-family:monospace;font-size:.8rem" id="copy-text" readonly>${esc(txt)}</textarea>`, `<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button>`, async()=>null, ()=>{ const ta=document.getElementById("copy-text"); ta.focus(); ta.select(); }); toast(t("copyFail")); } }
+  else if(a==="exportXlsx"){ el.disabled=true; try{ toast(t(await saveFile(xlsxBlob(exportSheets()), `clinic-${stampName()}.xlsx`)?"xlsxSaved":"fileFail")); }finally{ el.disabled=false; } }
+  else if(a==="restoreOpen") restoreSheet();
   else if(a==="testConn"){ el.disabled=true; try{ await scheduler().connectGoogle(); toast(t("connOk")); }catch(err){ toast(calMsg(err)); } finally{ el.disabled=false; } }
   else if(a==="togglePaid"){ const s=S.sessions.get(el.dataset.id); if(!s || el.dataset.busy) return; el.dataset.busy="1";
     const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); delete el.dataset.busy; }
