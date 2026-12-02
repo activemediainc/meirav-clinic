@@ -1262,6 +1262,7 @@ function viewSettings(){
   <section class="panel"><div class="panel-head"><h2>${esc(t("exampleData"))}</h2></div>
     <div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("exampleHint"))}</p><div class="actions">
       ${hasEx?`<button class="btn danger" data-act="removeExamples">${esc(t("removeExamples"))}</button>`:`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div></div></section>
+  ${window.clinicStandalone?.settingsHtml?.()||""}
   <section class="panel"><div class="panel-head"><h2>${esc(t("privacy"))}</h2></div><div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("privacyText"))}</p></div></section>`;
 }
 
