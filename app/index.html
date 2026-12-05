@@ -239,6 +239,9 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .sheet-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .sheet-foot{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap;position:sticky;bottom:0;background:var(--surface)}
 .sheet-foot .grow{flex:1}
+.askbox{position:fixed;inset:0;background:rgba(10,20,18,.5);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px}
+.askbox .sheet{width:min(420px,100%);border-radius:14px}
+.askbox p{margin:0;line-height:1.5}
 .x{border:0;background:none;cursor:pointer;font-size:1.4rem;line-height:1;color:var(--muted);padding:4px 8px}
 .future{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:.88rem}
 
@@ -326,6 +329,7 @@ const T = {
   cash:"מזומן", bit:"ביט", paybox:"פייבוקס", transfer:"העברה בנקאית", check:"צ׳ק", card:"כרטיס אשראי", other:"אחר",
   noPayments:"עדיין לא נרשמו תשלומים.", monthTotal:"סה״כ",
   save:"שמירה", cancel:"ביטול", del:"מחיקה", delArm:"לחיצה נוספת תמחק לצמיתות",
+  unpayTitle:"לסמן כלא שולם?", unpayMsg:"הפגישה מסומנת כשולמה. סימון שלה כלא שולמה יסיר אותה מהתשלום שלה ויחזיר את הסכום ליתרת החוב.", unpayMsgCancel:"הפגישה מסומנת כשולמה. ביטול שלה יסמן אותה כלא שולמה ויסיר אותה מהתשלום שלה.", unpayMsgMany:"{n} פגישות שסומנו כשולמות יוסרו מהתשלום הזה ויסומנו כלא שולמו.", unpayGo:"כן, לא שולם", unpayKept:"לא נשמר. שום פגישה לא סומנה כלא שולמה.",
   archive:"העברה לארכיון", unarchive:"החזרה מהארכיון",
   deleteClientWarn:"מחיקת לקוח מוחקת גם את כל הפגישות והתשלומים שלו.",
   saved:"נשמר", deleted:"נמחק", saveFail:"השמירה נכשלה. בדקי את החיבור לאינטרנט ונסי שוב.",
@@ -424,6 +428,7 @@ const T = {
   cash:"Cash", bit:"Bit", paybox:"PayBox", transfer:"Bank transfer", check:"Cheque", card:"Credit card", other:"Other",
   noPayments:"No payments recorded yet.", monthTotal:"Total",
   save:"Save", cancel:"Cancel", del:"Delete", delArm:"Tap again to delete for good",
+  unpayTitle:"Mark as unpaid?", unpayMsg:"This session is marked paid. Marking it unpaid removes it from its payment and adds its fee back to the balance owed.", unpayMsgCancel:"This session is marked paid. Cancelling it marks it unpaid and removes it from its payment.", unpayMsgMany:"{n} sessions marked paid will be removed from this payment and marked unpaid.", unpayGo:"Yes, unpaid", unpayKept:"Not saved. Nothing was marked unpaid.",
   archive:"Archive", unarchive:"Restore from archive",
   deleteClientWarn:"Deleting a client also deletes all their sessions and payments.",
   saved:"Saved", deleted:"Deleted", saveFail:"Couldn't save. Check your connection and try again.",
@@ -1728,6 +1733,24 @@ function sheet(title, body, foot, onSubmit, onReady){
   sheetClose=()=>{ $layer.innerHTML=""; };
 }
 function closeSheet(){ sheetClose && sheetClose(); sheetClose=null; }
+/* A yes/no question shown above everything, sheets included. Resolves true only on the confirm button. */
+let askOpen=null;
+function ask(title, msg, okLabel){
+  return new Promise(res=>{
+    const prev=document.activeElement, box=document.createElement("div");
+    box.className="askbox";
+    box.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-m">
+      <div class="sheet-head"><h2 id="ask-t">${esc(title)}</h2></div>
+      <div class="sheet-body"><p id="ask-m">${esc(msg)}</p></div>
+      <div class="sheet-foot"><span class="grow"></span><button type="button" class="btn" data-ask="0">${esc(t("cancel"))}</button><button type="button" class="btn danger armed" data-ask="1">${esc(okLabel)}</button></div></div>`;
+    const done=v=>{ if(askOpen!==done) return; askOpen=null; box.remove(); try{ prev&&prev.focus(); }catch{} res(v); };
+    box.addEventListener("click", e=>{ e.stopPropagation(); const b=e.target.closest("[data-ask]"); if(b) done(b.dataset.ask==="1"); else if(e.target===box) done(false); });
+    askOpen && askOpen(false); askOpen=done;
+    document.body.appendChild(box);
+    setTimeout(()=>box.querySelector('[data-ask="0"]').focus(),30);
+  });
+}
+const askUnpay = (msgKey="unpayMsg", n=1) => ask(t("unpayTitle"), t(msgKey).replace("{n}",n), t("unpayGo"));
 const foot = (hasDelete) => `${hasDelete?`<button type="button" class="btn danger" data-act="armDelete">${esc(t("del"))}</button>`:""}<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button><button type="submit" class="btn primary">${esc(t("save"))}</button>`;
 const opt = (v,label,sel) => `<option value="${esc(v)}" ${sel?"selected":""}>${esc(label)}</option>`;
 const clientOptions = sel => `<option value="">—</option>`+[...S.clients.values()].filter(c=>c.active!==false || c.id===sel).sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale())).map(c=>opt(c.id,c.name,c.id===sel)).join("");
@@ -1785,6 +1808,7 @@ function sessionSheet(id, preset={}){
     const rec={...s, id:id||uid("s"), clientId:f.clientId, date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||S.settings.defaultDuration, mode:f.mode, fee:num(f.fee), status:f.status, notes:f.notes.trim(), zoomJoinUrl:f.mode==="remote"?(f.zoomJoinUrl||"").trim():"", updatedAt:new Date().toISOString()};
     if(every) return await saveSeries({...rec, status:"scheduled", paid:false, paymentId:null}, every, Math.floor(num(f.repeatCount)), flow);
     if(rec.status==="scheduled" && isPast(rec.date, rec.time) && rec.date<todayISO()) rec.status="done";
+    if(s.paid===true && !(f.paid==="on" && rec.status!=="cancelled") && !await askUnpay(f.paid==="on"?"unpayMsgCancel":"unpayMsg")) return t("unpayKept");
     const zo=await syncZoom(id?s:null, rec, flow);
     if(zo.error) return zo.error;
     const out=await syncSession(id?s:null, zo.rec, flow);
@@ -1929,6 +1953,8 @@ function paymentSheet(id, preset={}){
     if(num(f.amount)<=0) return t("amountRequired");
     const form=document.getElementById("sheet-form");
     const chosen=[...form.querySelectorAll('input[name="sess"]:checked')].map(x=>x.value);
+    const dropped=(p.sessionIds||[]).filter(sid=>!chosen.includes(sid) && S.sessions.get(sid)?.paymentId===id && S.sessions.get(sid)?.paid===true);
+    if(id && dropped.length && !await ask(t("unpayTitle"), dropped.length===1?t("unpayMsg"):t("unpayMsgMany").replace("{n}",dropped.length), t("unpayGo"))) return t("unpayKept");
     const now=new Date().toISOString();
     const rec={...p, id:id||uid("p"), clientId:f.clientId, amount:num(f.amount), date:f.date||todayISO(), method:f.method, receipt:f.receipt.trim(), note:f.note.trim(), sessionIds:chosen, updatedAt:now};
     if(!await put("payments",rec)) return t("saveFail");
@@ -2417,7 +2443,9 @@ document.addEventListener("click", async e=>{
   else if(a==="restoreOpen") restoreSheet();
   else if(a==="testConn"){ el.disabled=true; try{ await scheduler().connectGoogle(); toast(t("connOk")); }catch(err){ toast(calMsg(err)); } finally{ el.disabled=false; } }
   else if(a==="togglePaid"){ const s=S.sessions.get(el.dataset.id); if(!s || el.dataset.busy) return; el.dataset.busy="1";
-    const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); delete el.dataset.busy; }
+    try{ if(s.paid===true && !await askUnpay()) return;
+      const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); }
+    finally{ delete el.dataset.busy; } }
   else if(a==="pullCal"){ el.disabled=true; await pullFromCalendar(true); el.disabled=false; }
   else if(a==="repGroup"){ ui.rep.group=el.dataset.g; render(); }
   else if(a==="repExport"){ el.disabled=true; try{ await exportReport(); }catch(err){ console.warn(err); toast(t("repExportFail")); } finally{ el.disabled=false; } }
@@ -2448,7 +2476,7 @@ document.addEventListener("submit", e=>{
     const z=(f.zoomPersonalLink||"").trim();
     saveSettings({zoomPersonalLink:safeUrl(z), zoomPersonalPasscode:(f.zoomPersonalPasscode||"").trim(), calendarId:(f.calendarId||"").trim(), clinicAddress:(f.clinicAddress||"").trim(), calendarSync:f.calendarSync==="on", zoomAuto:f.zoomAuto==="on"}).then(()=>toast(t("saved"))); }
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sheetClose) closeSheet(); });
+document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if(askOpen){ e.preventDefault(); askOpen(false); } else if(sheetClose) closeSheet(); });
 function setLang(l){ lang=l; try{ localStorage.setItem("lang",l); }catch{} applyLang(); render(); }
 
 boot();
