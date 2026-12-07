@@ -241,7 +241,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .sheet-foot .grow{flex:1}
 .askbox{position:fixed;inset:0;background:rgba(10,20,18,.5);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px}
 .askbox .sheet{width:min(420px,100%);border-radius:14px}
-.askbox p{margin:0;line-height:1.5}
+.askbox p{margin:0;line-height:1.5;white-space:pre-line}
 .x{border:0;background:none;cursor:pointer;font-size:1.4rem;line-height:1;color:var(--muted);padding:4px 8px}
 .future{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:.88rem}
 
@@ -330,6 +330,7 @@ const T = {
   noPayments:"עדיין לא נרשמו תשלומים.", monthTotal:"סה״כ",
   save:"שמירה", cancel:"ביטול", del:"מחיקה", delArm:"לחיצה נוספת תמחק לצמיתות",
   unpayTitle:"לסמן כלא שולם?", unpayMsg:"הפגישה מסומנת כשולמה. סימון שלה כלא שולמה יסיר אותה מהתשלום שלה ויחזיר את הסכום ליתרת החוב.", unpayMsgCancel:"הפגישה מסומנת כשולמה. ביטול שלה יסמן אותה כלא שולמה ויסיר אותה מהתשלום שלה.", unpayMsgMany:"{n} פגישות שסומנו כשולמות יוסרו מהתשלום הזה ויסומנו כלא שולמו.", unpayGo:"כן, לא שולם", unpayKept:"לא נשמר. שום פגישה לא סומנה כלא שולמה.",
+  overlapTitle:"יש חפיפה עם פגישה אחרת", overlapMsg:"בזמן הזה כבר יש:", overlapMsgSeries:"בחלק מהמועדים של הסדרה כבר יש:", overlapMore:"ועוד {n}", overlapAsk:"לשמור בכל זאת?", overlapGo:"שמירה בכל זאת", overlapKept:"לא נשמר. אפשר לבחור זמן אחר או לשמור שוב ולאשר.",
   archive:"העברה לארכיון", unarchive:"החזרה מהארכיון",
   deleteClientWarn:"מחיקת לקוח מוחקת גם את כל הפגישות והתשלומים שלו.",
   saved:"נשמר", deleted:"נמחק", saveFail:"השמירה נכשלה. בדקי את החיבור לאינטרנט ונסי שוב.",
@@ -429,6 +430,7 @@ const T = {
   noPayments:"No payments recorded yet.", monthTotal:"Total",
   save:"Save", cancel:"Cancel", del:"Delete", delArm:"Tap again to delete for good",
   unpayTitle:"Mark as unpaid?", unpayMsg:"This session is marked paid. Marking it unpaid removes it from its payment and adds its fee back to the balance owed.", unpayMsgCancel:"This session is marked paid. Cancelling it marks it unpaid and removes it from its payment.", unpayMsgMany:"{n} sessions marked paid will be removed from this payment and marked unpaid.", unpayGo:"Yes, unpaid", unpayKept:"Not saved. Nothing was marked unpaid.",
+  overlapTitle:"This overlaps another session", overlapMsg:"At this time you already have:", overlapMsgSeries:"On some dates of this series you already have:", overlapMore:"and {n} more", overlapAsk:"Save anyway?", overlapGo:"Save anyway", overlapKept:"Not saved. Pick another time, or save again and confirm.",
   archive:"Archive", unarchive:"Restore from archive",
   deleteClientWarn:"Deleting a client also deletes all their sessions and payments.",
   saved:"Saved", deleted:"Deleted", saveFail:"Couldn't save. Check your connection and try again.",
@@ -1751,6 +1753,31 @@ function ask(title, msg, okLabel){
     setTimeout(()=>box.querySelector('[data-ask="0"]').focus(),30);
   });
 }
+/* Overlap warning: checks the app's own sessions and private events (imported calendar events included), never cancelled ones or ones without a time. */
+const slotMin = (date,time) => Date.parse(date+"T"+time+":00Z")/60000;
+function overlapsWith(rows, ignoreIds=[]){
+  const hits=[], seen=new Set();
+  for(const r of rows){
+    if(!r.time || r.status==="cancelled") continue;
+    const a=slotMin(r.date,r.time), aEnd=a+(num(r.durationMin)||1);
+    for(const o of S.sessions.values()){
+      if(o.id===r.id || ignoreIds.includes(o.id) || seen.has(o.id) || !o.time || o.status==="cancelled") continue;
+      const b=slotMin(o.date,o.time), bEnd=b+(num(o.durationMin)||1);
+      if(a<bEnd && b<aEnd){ seen.add(o.id); hits.push(o); }
+    }
+  }
+  return hits.sort((x,y)=>sessKey(x)<sessKey(y)?-1:1);
+}
+const slotChanged = (prev, rec) => !prev || prev.date!==rec.date || prev.time!==rec.time || num(prev.durationMin)!==num(rec.durationMin) || (prev.status==="cancelled" && rec.status!=="cancelled");
+async function askOverlap(rows, prev, series){
+  if(!series && !slotChanged(prev, rows[0])) return true;
+  const hits=overlapsWith(rows);
+  if(!hits.length) return true;
+  const line=o=>{ const e=new Date((slotMin(o.date,o.time)+(num(o.durationMin)||0))*60000).toISOString().slice(11,16);
+    return `• ${sessName(o)}, ${fmtDate(o.date)} \u2066${o.time}–${e}\u2069`; };
+  const list=hits.slice(0,5).map(line).join("\n")+(hits.length>5?"\n"+t("overlapMore").replace("{n}",hits.length-5):"");
+  return await ask(t("overlapTitle"), `${t(series?"overlapMsgSeries":"overlapMsg")}\n${list}\n\n${t("overlapAsk")}`, t("overlapGo"));
+}
 const askUnpay = (msgKey="unpayMsg", n=1) => ask(t("unpayTitle"), t(msgKey).replace("{n}",n), t("unpayGo"));
 const foot = (hasDelete) => `${hasDelete?`<button type="button" class="btn danger" data-act="armDelete">${esc(t("del"))}</button>`:""}<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button><button type="submit" class="btn primary">${esc(t("save"))}</button>`;
 const opt = (v,label,sel) => `<option value="${esc(v)}" ${sel?"selected":""}>${esc(label)}</option>`;
@@ -1802,13 +1829,14 @@ function sessionSheet(id, preset={}){
     if(S.settings.calendarSync && s.schedule && s.calendarEventId) toast(t("syncing"));
     const r=await deleteSessionFull(s);
     if(r.error) toast(r.error); else toast(r.zdel?t("deleted"):t("zoomDelFailed")); } : null;
-  const flow={ackConflict:false, skipCal:false, skipZoom:false};
+  const flow={ackConflict:false, ackOverlap:false, skipCal:false, skipZoom:false};
   sheet(id?t("edit"):t("newSession"), body, foot(!!id), async f=>{
     if(!f.clientId) return t("pickClient");
     const every = id ? 0 : num(f.repeat);
     const rec={...s, id:id||uid("s"), clientId:f.clientId, date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||S.settings.defaultDuration, mode:f.mode, fee:num(f.fee), status:f.status, notes:f.notes.trim(), zoomJoinUrl:f.mode==="remote"?(f.zoomJoinUrl||"").trim():"", updatedAt:new Date().toISOString()};
     if(every) return await saveSeries({...rec, status:"scheduled", paid:false, paymentId:null}, every, Math.floor(num(f.repeatCount)), flow);
     if(rec.status==="scheduled" && isPast(rec.date, rec.time) && rec.date<todayISO()) rec.status="done";
+    if(!flow.ackOverlap){ if(!await askOverlap([rec], id?s:null)) return t("overlapKept"); flow.ackOverlap=true; flow.ackConflict=true; }
     if(s.paid===true && !(f.paid==="on" && rec.status!=="cancelled") && !await askUnpay(f.paid==="on"?"unpayMsgCancel":"unpayMsg")) return t("unpayKept");
     const zo=await syncZoom(id?s:null, rec, flow);
     if(zo.error) return zo.error;
@@ -1823,7 +1851,7 @@ function sessionSheet(id, preset={}){
       toast(r.fail ? t("seriesSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg) : r.ok ? t("seriesUpdated").replace("{n}",r.ok) : (out.note||t("saved"))); }
     else toast(out.note||t("saved"));
   }, form=>{
-    form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount"].includes(ev.target.name)) flow.ackConflict=false; });
+    form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount","status"].includes(ev.target.name)) flow.ackConflict=flow.ackOverlap=false; });
     if(series && form.elements.scope) form.elements.scope.addEventListener("change",()=>{ scope=form.elements.scope.value; document.getElementById("scope-hint").hidden=scope!=="following"; });
     if(!id){ /* Repeat: show the number of sessions and a one-line summary; a series starts as scheduled and unpaid. */
       const sum=document.getElementById("rep-sum");
@@ -1921,17 +1949,18 @@ function privateSheet(id, preset={}){
    <div class="field"><label for="e-loc">${esc(t("eventLocation"))}</label><input id="e-loc" name="location" value="${esc(p.location||"")}"></div>
    <div class="field"><label for="e-notes">${esc(t("note"))}</label><textarea id="e-notes" name="notes" style="min-height:56px">${esc(p.notes||"")}</textarea></div>
    <span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("privateHint"))}</span>`;
-  const flow={skipCal:false};
+  const flow={skipCal:false, ackOverlap:false};
   pendingDelete = id ? async()=>{
     if(S.settings.calendarSync && p.calendarEventId){ try{ await removeCalEvent(p); }catch(e){ toast(t("calDeleteFailed").replace("{msg}",calMsg(e))); return; } }
     await del("sessions",id); toast(t("deleted")); } : null;
   sheet(id?t("edit"):t("newPrivate"), body, foot(!!id), async f=>{
     if(!f.title.trim()) return t("titleRequired");
     const rec={...p, id:id||uid("e"), kind:"private", clientId:"", fee:0, title:f.title.trim(), date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||60, location:f.location.trim(), notes:f.notes.trim(), updatedAt:new Date().toISOString()};
+    if(!flow.ackOverlap){ if(!await askOverlap([rec], id?p:null)) return t("overlapKept"); flow.ackOverlap=true; }
     const out=await syncPrivate(id?p:null, rec, flow);
     if(out.error) return out.error;
     if(await put("sessions",out.rec)) toast(out.note||t("saved")); else return t("saveFail");
-  });
+  }, form=>form.addEventListener("input",ev=>{ if(["date","time","durationMin"].includes(ev.target.name)) flow.ackOverlap=false; }));
 }
 
 function paymentSheet(id, preset={}){
@@ -2153,6 +2182,7 @@ async function saveSeries(base, every, count, flow){
   const rows=Array.from({length:count},(_,i)=>{ const date=addDays(base.date,i*7*every);
     return {...base, id:uid("s")+i, date, status:isPast(date,base.time)?"done":"scheduled", seriesId, seriesEvery:every, seriesCount:count, seriesStart:jerusalemISO(date,base.time),
       zoomMeetingId:null, zoomPassword:"", calendarEventId:null, calendarLink:null, schedule:null, createdAt:now, updatedAt:now}; });
+  if(!flow.ackOverlap){ if(!await askOverlap(rows, null, true)) return t("overlapKept"); flow.ackOverlap=true; if(overlapsWith(rows).length) flow.ackConflict=true; }
   const sync=S.settings.calendarSync && !flow.skipCal;
   if(sync && !flow.ackConflict){
     let hits=[]; try{ hits=await seriesConflicts(rows); }catch(e){ console.warn("series conflicts", e); }
