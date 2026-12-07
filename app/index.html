@@ -1277,7 +1277,8 @@ function viewOverview(L){
   const upcomingFuture = upcoming.filter(s=>!stale.includes(s));
   const greet = fmtDate(today,{weekday:"long",day:"numeric",month:"long"});
   const pullBtnO = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
-  return `${top(t("overview"), greet, pullBtnO+addBtn("newSession",t("newSession")))}${banner()}
+  const privBtnO=`<button class="btn" data-act="newPrivate">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
+  return `${top(t("overview"), greet, pullBtnO+privBtnO+addBtn("newSession",t("newSession")))}${banner()}
   <div class="kpis">
     <div class="kpi owed"><span class="label">${esc(t("owedTotal"))}</span><span class="value num">${money(owed)}</span></div>
     <div class="kpi"><span class="label">${esc(t("incomeMonth"))}</span><span class="value num">${money(income)}</span></div>
