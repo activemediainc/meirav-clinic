@@ -49,6 +49,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-btn[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
 .rail .spacer{flex:1}
 .lang-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+.rail-tools{display:flex;gap:6px}
+.rail-tools .lang-btn:first-child{flex:1}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center}
+.theme-btn svg{width:18px;height:18px}
+.lang-btn.theme-btn{padding:8px 10px}
 
 main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -75,6 +80,13 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .kpi .label{color:var(--muted);font-size:.85rem;font-weight:600}
 .kpi .value{font-family:var(--f-display);font-size:1.5rem;font-weight:600}
 .kpi.owed .value{color:var(--warn)}
+.ms .kpis{padding:14px 16px 10px}
+.ms .kpi{background:var(--bg)}
+.ms-bar{height:6px;margin:0 16px;border-radius:999px;background:var(--warn-soft);overflow:hidden}
+.ms-bar i{display:block;height:100%;background:var(--good);border-radius:999px}
+.ms-foot{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;color:var(--muted);font-size:.9rem}
+.ms-foot span{flex:1}
+.navbtns .btn[disabled]{opacity:.4;cursor:default}
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .panel-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -208,6 +220,17 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .search{flex:1;min-width:180px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px}
+.search-box{flex:1 1 220px;min-width:0;position:relative;display:flex}
+.search-box svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
+.search-box .search{min-width:0;width:100%;padding-inline-start:36px}
+.seg-n{opacity:.7;font-weight:500;font-size:.85em}
+.archived-note{background:var(--surface-2);color:var(--muted);border-radius:8px;padding:8px 12px;font-size:.9rem}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.filters .field{flex:0 1 160px}
+.filters .field input,.filters .field select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
+.found{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.9rem}
+.found b{color:var(--ink)}
+@media (max-width:720px){ .filters .field{flex:1 1 calc(50% - 5px)} .filters .field.wide{flex-basis:100%} }
 
 .profile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
 .facts{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--muted)}
@@ -258,7 +281,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
   .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;gap:0;z-index:40;
     padding-block:6px calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));
     border-inline-end:0;border-top:1px solid var(--line)}
-  .brand,.rail .spacer,.rail .lang-btn{display:none}
+  .brand,.rail .spacer,.rail .rail-tools{display:none}
   .nav-btn{flex-direction:column;gap:2px;font-size:.72rem;padding:6px 4px;flex:1;align-items:center;text-align:center}
   main{padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .mobile-lang{display:inline-flex}
@@ -392,6 +415,20 @@ const T = {
   repNote:"פגישה שעבר מועדה ולא עודכנה נספרת כפגישה שהתקיימה. הכנסות נספרות לפי תאריך התשלום.",
   repSummary:"סיכום", repSessionsSheet:"פגישות", repPaymentsSheet:"תשלומים", repMeasure:"נתון", repValue:"ערך", repGenerated:"הופק",
   repFee:"מחיר", repPaidCol:"שולם", repYes:"כן", repNo:"לא",
+  searchSessions:"חיפוש לפי שם, אירוע או הערה", searchPayments:"חיפוש לפי שם, קבלה או הערה", dateFrom:"מתאריך", dateTo:"עד תאריך",
+  payFilter:"מצב תשלום", payAny:"כל מצב תשלום", payUnpaid:"לא שולמו", payPaid:"שולמו", clearFilters:"ניקוי סינון",
+  foundSessions:"{n} פגישות", foundBilled:"לחיוב {amt}", foundOwed:"לא שולם {amt}", foundPayments:"{n} תשלומים · סה״כ {amt}", noFound:"לא נמצאו תוצאות לסינון הזה.",
+  segActive:"פעילים", segOwing:"עם חוב", segArchive:"ארכיון",
+  noArchived:"אין לקוחות בארכיון. לקוח/ה שסיימו טיפול אפשר להעביר לארכיון מהכרטיס שלהם.",
+  archiveTitle:"העברה לארכיון", archiveMsg:"{name} לא יופיעו ברשימת הלקוחות הפעילים ובבחירת לקוח לפגישה חדשה. כל הפגישות, התשלומים והחובות נשמרים, ואפשר להחזיר מהארכיון בכל רגע.",
+  archiveFuture:"שימי לב: יש עוד {n} פגישות מתוכננות. הן נשארות כמו שהן, ואפשר לבטל אותן בנפרד.", archiveGo:"העברה לארכיון",
+  archivedToast:"הועבר לארכיון", restoredToast:"הוחזר מהארכיון", archivedNote:"בארכיון מאז {date}. ההיסטוריה והחובות נשמרים.",
+  feeSince:"מאז {date}", feeHistory:"מחירים קודמים", feeHint:"מחיר חדש חל על פגישות חדשות. פגישות שכבר התקיימו נשארות במחיר שלהן.",
+  feeAskTitle:"מחיר חדש: {fee}", feeAskMsg:"יש {n} פגישות מתוכננות בהמשך במחיר הקודם ({old}). לעדכן גם אותן למחיר החדש? פגישות שכבר התקיימו לא משתנות.",
+  feeAskYes:"לעדכן גם אותן", feeAskNo:"להשאיר", feeUpdatedN:"נשמר. עודכן המחיר של {n} פגישות מתוכננות",
+  monthSummary:"סיכום חודשי", msHeld:"פגישות שהתקיימו", msLate:"ועוד {n} ביטולים מאוחרים", msReceived:"התקבל בחודש", msOwed:"עוד לא שולם מהחודש",
+  msBilled:"לחיוב {amt} · {p}% שולם", msLeft:"עוד {n} פגישות מתוכננות החודש", msAllDebt:"מכל החודשים", msReport:"לדוח המלא", msNone:"אין עדיין פגישות או תשלומים בחודש הזה.",
+  appearance:"תצוגה", themeAuto:"לפי המכשיר", themeLight:"בהיר", themeDark:"כהה", themeHint:"מצב כהה נוח לעיניים בערב. ״לפי המכשיר״ עובר לבד לפי הגדרת הטלפון או המחשב.", themeToggle:"החלפה בין מצב כהה לבהיר",
   calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
  },
  en:{
@@ -492,6 +529,20 @@ const T = {
   repNote:"A past session that was not updated counts as held. Income is counted by payment date.",
   repSummary:"Summary", repSessionsSheet:"Sessions", repPaymentsSheet:"Payments", repMeasure:"Measure", repValue:"Value", repGenerated:"Generated",
   repFee:"Fee", repPaidCol:"Paid", repYes:"Yes", repNo:"No",
+  searchSessions:"Search by name, event or note", searchPayments:"Search by name, receipt or note", dateFrom:"From", dateTo:"To",
+  payFilter:"Payment", payAny:"Any payment status", payUnpaid:"Unpaid", payPaid:"Paid", clearFilters:"Clear filters",
+  foundSessions:"{n} sessions", foundBilled:"billed {amt}", foundOwed:"unpaid {amt}", foundPayments:"{n} payments · total {amt}", noFound:"Nothing matches these filters.",
+  segActive:"Active", segOwing:"Owing", segArchive:"Archive",
+  noArchived:"No archived clients. When a client finishes therapy, you can archive them from their page.",
+  archiveTitle:"Archive client", archiveMsg:"{name} will be hidden from the active client list and from the client picker for new sessions. All sessions, payments and balances are kept, and you can restore them any time.",
+  archiveFuture:"Note: {n} sessions are still scheduled. They stay as they are; you can cancel them separately.", archiveGo:"Archive",
+  archivedToast:"Archived", restoredToast:"Restored from archive", archivedNote:"Archived since {date}. History and balances are kept.",
+  feeSince:"since {date}", feeHistory:"Earlier rates", feeHint:"A new rate applies to new sessions. Sessions that already took place keep their own price.",
+  feeAskTitle:"New rate: {fee}", feeAskMsg:"{n} upcoming sessions are booked at the old rate ({old}). Update them to the new rate too? Past sessions don't change.",
+  feeAskYes:"Update them too", feeAskNo:"Leave them", feeUpdatedN:"Saved. Updated the price of {n} upcoming sessions",
+  monthSummary:"Monthly summary", msHeld:"Sessions held", msLate:"plus {n} late cancellations", msReceived:"Received this month", msOwed:"Still owed for this month",
+  msBilled:"Billed {amt} · {p}% paid", msLeft:"{n} more sessions scheduled this month", msAllDebt:"From all months", msReport:"Full report", msNone:"No sessions or payments in this month yet.",
+  appearance:"Appearance", themeAuto:"Match device", themeLight:"Light", themeDark:"Dark", themeHint:"Dark mode is easier on the eyes in the evening. “Match device” follows your phone or computer setting.", themeToggle:"Switch dark / light mode",
   calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
  }
 };
@@ -513,6 +564,18 @@ function applyLang(){
   document.documentElement.dir = lang==="he" ? "rtl" : "ltr";
   document.title = t("appName");
 }
+/* Dark mode: "auto" follows the device; "light"/"dark" are kept per device in localStorage. The colours are the CSS variables at the top. */
+let theme = (()=>{ try{ const v=localStorage.getItem("theme"); return v==="light"||v==="dark"?v:"auto"; }catch{ return "auto"; } })();
+const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = () => theme==="dark" || (theme==="auto" && !!darkMQ?.matches);
+function applyTheme(){
+  const r=document.documentElement; if(theme==="auto") r.removeAttribute("data-theme"); else r.dataset.theme=theme;
+  let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement("meta"); m.name="theme-color"; document.head.appendChild(m); }
+  m.content = isDark() ? "#192120" : "#2c6b5f";
+}
+function setTheme(v){ theme=v; try{ localStorage.setItem("theme",v); }catch{} applyTheme(); render(); }
+applyTheme();
+darkMQ?.addEventListener?.("change",()=>{ applyTheme(); if(theme==="auto") render(); });
 
 /* ---------- Calendar + Zoom scheduler (from integrations/scheduler.js, exports removed) ---------- */
 const Sched = (() => {
@@ -1108,7 +1171,8 @@ async function saveFile(blob, filename){
 const S = { mode:"loading", slow:false, clients:new Map(), sessions:new Map(), payments:new Map(),
   settings:{defaultFee:350, defaultDuration:50, zoomPersonalLink:"", zoomPersonalPasscode:"", calendarId:"9d2b4cfb68c7d4663d3b72c287c46951dda0fec04cc6b470d13782f07e422ef4@group.calendar.google.com", clinicAddress:"מלצ'ט 35, תל אביב", calendarSync:false, zoomAuto:true} };
 const R = {}; // db refs
-const ui = { view:"overview", clientId:null, sessFilter:"upcoming", q:"", archived:false,
+const ui = { view:"overview", clientId:null, sessFilter:"upcoming", q:"", cseg:"active",
+  sq:"", sFrom:"", sTo:"", sPay:"any", pq:"", pFrom:"", pTo:"", msMonth:null,
   rep:{preset:"thisYear", from:"", to:"", clientId:"", group:"month"},
   calMode:(()=>{ if(window.innerWidth<720) return "month"; try{ const m=localStorage.getItem("calMode"); if(m) return m; }catch{} return "week"; })(), calDate:null };
 
@@ -1200,6 +1264,9 @@ const I = {
  payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 9.5v6M18 9.5v6"/></svg>',
  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M4.3 4.3l1.9 1.9M17.8 17.8l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.3 19.7l1.9-1.9M17.8 6.2l1.9-1.9"/></svg>',
  reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.2" height="6" rx=".8"/><rect x="10.4" y="7" width="3.2" height="11" rx=".8"/><rect x="15.8" y="3.5" width="3.2" height="14.5" rx=".8"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
@@ -1211,7 +1278,10 @@ function renderRail(){
   const cur = ui.view==="client" ? "clients" : ui.view;
   $rail.innerHTML = `<div class="brand">${esc(t("appName"))}<small>${esc(t("appSub"))}</small></div>` +
     items.map(v=>`<button class="nav-btn" data-act="nav" data-v="${v}" ${cur===v?'aria-current="page"':""}>${I[v]}<span>${esc(t(v))}</span></button>`).join("") +
-    `<div class="spacer"></div><button class="lang-btn" data-act="lang" id="lang-rail">${esc(t("switchLang"))}</button>`;
+    `<div class="spacer"></div><div class="rail-tools"><button class="lang-btn" data-act="lang" id="lang-rail">${esc(t("switchLang"))}</button>${themeBtn("lang-btn theme-btn")}</div>`;
+}
+function themeBtn(cls){
+  return `<button class="${cls}" data-act="themeFlip" title="${esc(t("themeToggle"))}" aria-label="${esc(t("themeToggle"))}">${isDark()?I.sun:I.moon}</button>`;
 }
 
 function banner(){
@@ -1220,7 +1290,7 @@ function banner(){
   return "";
 }
 function top(title, sub, buttons){
-  return `<div class="topline"><h1>${esc(title)}</h1>${buttons||""}<button class="btn small mobile-lang" data-act="lang">${esc(t("switchLang"))}</button>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>`;
+  return `<div class="topline"><h1>${esc(title)}</h1>${buttons||""}<button class="btn small mobile-lang" data-act="lang">${esc(t("switchLang"))}</button>${themeBtn("btn small mobile-lang theme-btn")}${sub?`<div class="sub">${esc(sub)}</div>`:""}</div>`;
 }
 const addBtn = (act,label) => `<button class="btn primary" data-act="${act}">${I.plus}<span>${esc(label)}</span></button>`;
 
@@ -1270,9 +1340,7 @@ function viewOverview(L){
   let owed=0; const debtors=[];
   for(const c of S.clients.values()){ const b=L.get(c.id)?.balance||0; if(b>0.5){ owed+=b; debtors.push([c,b]); } }
   debtors.sort((a,b)=>b[1]-a[1]);
-  const income=[...S.payments.values()].filter(p=>(p.date||"").startsWith(ym)).reduce((a,p)=>a+num(p.amount),0);
   const all=[...S.sessions.values()];
-  const held=all.filter(s=>s.kind!=="private" && s.date?.startsWith(ym) && s.status==="done").length;
   const upcoming=all.filter(s=>s.status==="scheduled" && s.date>=today && s.date<=week).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
   const nowT=new Date().toTimeString().slice(0,5);
   const stale=all.filter(s=>s.kind!=="private" && s.status==="scheduled" && (s.date<today || (s.date===today && (s.time||"")<nowT))).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
@@ -1281,12 +1349,7 @@ function viewOverview(L){
   const pullBtnO = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
   const privBtnO=`<button class="btn" data-act="newPrivate">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
   return `${top(t("overview"), greet, pullBtnO+privBtnO+addBtn("newSession",t("newSession")))}${banner()}
-  <div class="kpis">
-    <div class="kpi owed"><span class="label">${esc(t("owedTotal"))}</span><span class="value num">${money(owed)}</span></div>
-    <div class="kpi"><span class="label">${esc(t("incomeMonth"))}</span><span class="value num">${money(income)}</span></div>
-    <div class="kpi"><span class="label">${esc(t("heldMonth"))}</span><span class="value num">${held}</span></div>
-    <div class="kpi"><span class="label">${esc(t("upcomingWeek"))}</span><span class="value num">${upcomingFuture.length}</span></div>
-  </div>
+  ${monthSummaryHTML(L, owed)}
   ${stale.length?`<section class="panel"><div class="panel-head"><h2>${esc(t("needsUpdate"))}</h2><span class="meta">${esc(t("needsUpdateHint"))}</span></div><ul class="rows">${stale.slice(0,12).map(s=>sessionRow(s,L)).join("")}</ul></section>`:""}
   <div class="two">
     <section class="panel"><div class="panel-head"><h2>${esc(t("todayAndNext"))}</h2></div>
@@ -1297,29 +1360,84 @@ function viewOverview(L){
   </div>`;
 }
 
+/* Home screen monthly summary. Same rules as Reports: a past session not yet updated counts as held; income is by payment date. */
+function monthStats(ym, L){
+  const sess=[...S.sessions.values()].filter(s=>s.kind!=="private" && (s.date||"").startsWith(ym));
+  const o={held:0, late:0, billed:0, owed:0, left:0, received:0};
+  for(const s of sess){
+    if(isCharged(s)){ const fee=num(s.fee); o.billed+=fee; if(s.paid!==true) o.owed+=fee; if(s.status==="late_cancel") o.late++; else o.held++; }
+    else if(s.status==="scheduled") o.left++;
+  }
+  o.received=[...S.payments.values()].filter(p=>(p.date||"").startsWith(ym)).reduce((a,p)=>a+num(p.amount),0);
+  o.pct=o.billed?Math.round((o.billed-o.owed)/o.billed*100):0;
+  return o;
+}
+function monthSummaryHTML(L, owedAll){
+  const cur=todayISO().slice(0,7), ym=ui.msMonth||cur, M=monthStats(ym,L);
+  const prev=lang==="he"?"→":"←", next=lang==="he"?"←":"→";
+  const kpi=(label,value,cls="",hint="")=>`<div class="kpi ${cls}"><span class="label">${esc(label)}</span><span class="value num">${value}</span>${hint?`<span class="hint num">${esc(hint)}</span>`:""}</div>`;
+  const empty=!M.held && !M.late && !M.received && !M.left;
+  return `<section class="panel ms"><div class="panel-head calbar"><h2>${esc(t("monthSummary"))} · ${esc(fmtMonth(ym))}</h2>
+    <div class="navbtns"><button class="btn small" data-act="msNav" data-dir="-1" aria-label="prev">${prev}</button>${ym!==cur?`<button class="btn small" data-act="msNav" data-dir="0">${esc(t("today"))}</button>`:""}<button class="btn small" data-act="msNav" data-dir="1" aria-label="next">${next}</button></div></div>
+    <div class="kpis">
+      ${kpi(t("msHeld"), M.held, "", M.late?t("msLate").replace("{n}",M.late):"")}
+      ${kpi(t("msReceived"), money(M.received), "good")}
+      ${kpi(t("msOwed"), money(M.owed), M.owed>0.5?"owed":"", M.billed?t("msBilled").replace("{amt}",money(M.billed)).replace("{p}",M.pct):"")}
+      ${kpi(t("owedTotal"), money(owedAll), owedAll>0.5?"owed":"", t("msAllDebt"))}
+    </div>
+    ${M.billed?`<div class="ms-bar" role="img" aria-label="${esc(M.pct+"%")}"><i style="width:${M.pct}%"></i></div>`:""}
+    <div class="ms-foot"><span>${esc(empty?t("msNone"):M.left?t("msLeft").replace("{n}",M.left):"")}</span><button class="btn small ghost" data-act="msReport">${esc(t("msReport"))}</button></div></section>`;
+}
 function clientListHTML(L){
-  const q=ui.q.trim().toLowerCase();
-  let list=[...S.clients.values()].filter(c=>ui.archived || c.active!==false);
-  if(q) list=list.filter(c=>(c.name||"").toLowerCase().includes(q) || (c.phone||"").replace(/\D/g,"").includes(q.replace(/\D/g,"")||"\u0000"));
+  const q=ui.q.trim();
+  let list=[...S.clients.values()].filter(c=>clientInSeg(c, ui.cseg, L));
+  if(q) list=list.filter(c=>textHit(q, c.name, c.email) || phoneHit(q, c.phone));
   list.sort((a,b)=>(a.name||"").localeCompare(b.name||"",locale()));
   if(!S.clients.size) return `<div class="empty"><p>${esc(t("noClients"))}</p><div class="actions">${addBtn("newClient",t("newClient"))}<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button></div></div>`;
-  if(!list.length) return `<div class="empty"><p>${esc(t("noMatch"))}</p></div>`;
+  if(!list.length) return `<div class="empty"><p>${esc(q?t("noMatch"):ui.cseg==="archive"?t("noArchived"):ui.cseg==="owing"?t("noBalances"):t("noMatch"))}</p></div>`;
   return `<ul class="rows">${list.map(c=>{ const l=L.get(c.id); const nx=l?.next, ls=l?.last;
     const det=[c.phone, nx?`${t("nextSession")}: ${dayLabel(nx.date)} ${nx.time||""}`: ls?`${t("lastSession")}: ${fmtDate(ls.date)}`:""].filter(Boolean).join(" · ");
     return `<li class="row click simple" data-act="openClient" data-id="${esc(c.id)}"><div class="main"><span class="title">${esc(c.name)} ${c.active===false?`<span class="chip muted">${esc(t("archived"))}</span>`:""}</span><span class="detail num">${esc(det)}</span></div><div class="end">${balChip(l?.balance||0)}</div></li>`;}).join("")}</ul>`;
 }
+/* Client groups: active, owing money (archived included, they still owe), and the archive. */
+function clientInSeg(c, seg, L){
+  if(seg==="archive") return c.active===false;
+  if(seg==="owing") return (L.get(c.id)?.balance||0)>0.5;
+  return c.active!==false;
+}
+/* Search helpers: case-insensitive text match; phone digits match ignoring dashes and spaces. */
+const textHit = (q, ...fields) => { const n=q.trim().toLowerCase(); return !n || fields.some(f=>String(f||"").toLowerCase().includes(n)); };
+const phoneHit = (q, phone) => { const d=q.replace(/\D/g,""); return d.length>=3 && String(phone||"").replace(/\D/g,"").includes(d); };
 function viewClients(L){
+  const all=[...S.clients.values()];
+  const segs=["active","owing","archive"].map(k=>{ const n=all.filter(c=>clientInSeg(c,k,L)).length;
+    return `<button data-act="clientSeg" data-s="${k}" aria-pressed="${ui.cseg===k}">${esc(t("seg"+k[0].toUpperCase()+k.slice(1)))} <span class="num seg-n">${n}</span></button>`; }).join("");
   return `${top(t("clients"), "", addBtn("newClient",t("newClient")))}${banner()}
-  <div class="toolbar"><input class="search" id="client-search" type="search" placeholder="${esc(t("searchClients"))}" value="${esc(ui.q)}" autocomplete="off">
-    <label style="display:flex;gap:6px;align-items:center;color:var(--muted)"><input type="checkbox" id="show-archived" ${ui.archived?"checked":""}> ${esc(t("showArchived"))}</label></div>
+  <div class="toolbar"><div class="search-box">${I.search}<input class="search" id="client-search" type="search" placeholder="${esc(t("searchClients"))}" value="${esc(ui.q)}" autocomplete="off"></div>
+    <div class="seg" role="group">${segs}</div></div>
   <section class="panel" id="client-list">${clientListHTML(L)}</section>`;
 }
 
+/* Archive: hides a client who finished therapy from the active list and pickers. Nothing is deleted; restore brings them back. */
+async function toggleArchive(c){
+  const now=new Date().toISOString();
+  if(c.active===false){
+    if(await put("clients",{...c, active:true, archivedAt:null, updatedAt:now})){ closeSheet(); toast(t("restoredToast")); }
+    return;
+  }
+  const future=[...S.sessions.values()].filter(s=>s.clientId===c.id && s.kind!=="private" && s.status==="scheduled" && !isCharged(s)).length;
+  const msg=t("archiveMsg").replace("{name}",c.name||"")+(future?"\n\n"+t("archiveFuture").replace("{n}",future):"");
+  if(!await ask(t("archiveTitle"), msg, t("archiveGo"), {tone:"primary"})) return;
+  if(await put("clients",{...c, active:false, archivedAt:now, updatedAt:now})){ closeSheet(); toast(t("archivedToast")); }
+}
 function viewClient(L){
   const c=S.clients.get(ui.clientId);
   if(!c){ ui.view="clients"; return viewClients(L); }
   const l=L.get(c.id); const b=l.balance;
-  const facts=[[t("phone"),c.phone],[t("email"),c.email],[t("fee"),money(c.fee)+" "+t("perSession")],[t("type"),t(c.mode||"in_person")]].filter(f=>f[1]);
+  const hist=c.feeHistory||[], curH=hist[hist.length-1];
+  const feeTxt=money(c.fee)+" "+t("perSession")+(hist.length>1&&curH?.from&&num(curH.fee)===num(c.fee)?" ("+t("feeSince").replace("{date}",fmtDate(curH.from,{day:"numeric",month:"short",year:"numeric"}))+")":"");
+  const earlier=hist.length>1?hist.slice(0,-1).reverse().map(h=>money(h.fee)+(h.from?` (${t("feeSince").replace("{date}",fmtDate(h.from,{day:"numeric",month:"short",year:"numeric"}))})`:"")).join(", "):"";
+  const facts=[[t("phone"),c.phone],[t("email"),c.email],[t("fee"),feeTxt],[t("type"),t(c.mode||"in_person")],[t("feeHistory"),earlier]].filter(f=>f[1]);
   const sess=[...l.sessions].reverse();
   return `<div><button class="btn ghost small" data-act="nav" data-v="clients">${lang==="he"?"→":"←"} ${esc(t("back"))}</button></div>${banner()}
   <div class="profile">
@@ -1331,7 +1449,9 @@ function viewClient(L){
         <button class="btn" data-act="newPayment" data-client="${esc(c.id)}" data-amount="${b>0?Math.round(b):""}">${esc(t("newPayment"))}</button>
         <button class="btn" data-act="editClient" data-id="${esc(c.id)}">${esc(t("edit"))}</button>
         ${b>0.5?`<button class="btn ghost" data-act="copyStatement" data-id="${esc(c.id)}">${esc(t("copyStatement"))}</button>`:""}
+        <button class="btn ghost" data-act="toggleArchive" data-id="${esc(c.id)}">${esc(c.active===false?t("unarchive"):t("archive"))}</button>
       </div>
+      ${c.active===false?`<div class="archived-note">${esc(t("archivedNote").replace("{date}",c.archivedAt?fmtDate(c.archivedAt.slice(0,10),{day:"numeric",month:"long",year:"numeric"}):"—"))}</div>`:""}
     </div>
     <div class="balance-card"><div class="label">${esc(t("balance"))}</div><div class="value num ${b>0.5?"amount owed":b<-0.5?"amount credit":""}">${money(Math.abs(b))}</div><div class="label">${esc(b>0.5?t("owes"):b<-0.5?t("credit"):t("settled"))}</div></div>
   </div>
@@ -1426,24 +1546,47 @@ function viewSessions(L){
   const modes=["day","week","month","list"].map(m=>`<button data-act="calMode" data-m="${m}" aria-pressed="${ui.calMode===m}">${esc(t("cv_"+m))}</button>`).join("");
   const privBtn=`<button class="btn" data-act="newPrivate" data-date="${esc(ui.calDate||"")}">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
   const head=`${top(t("sessions"), "", pullBtn+privBtn+addBtn("newSession",t("newSession")))}${banner()}
-  <div class="toolbar"><div class="seg" role="group">${modes}</div></div>${pullInfoHTML()}`;
+  <div class="toolbar"><div class="seg" role="group">${modes}</div><div class="search-box">${I.search}<input class="search" id="sess-search" type="search" placeholder="${esc(t("searchSessions"))}" value="${esc(ui.sq)}" autocomplete="off"></div></div>${pullInfoHTML()}`;
   if(ui.calMode!=="list"){
     const d=ui.calDate||todayISO(); const prev=lang==="he"?"→":"←", next=lang==="he"?"←":"→";
     const bar=`<div class="panel-head calbar"><h2>${esc(calTitle())}</h2><div class="navbtns"><button class="btn small" data-act="calNav" data-dir="-1" aria-label="prev">${prev}</button><button class="btn small" data-act="calNav" data-dir="0">${esc(t("today"))}</button><button class="btn small" data-act="calNav" data-dir="1" aria-label="next">${next}</button></div></div>`;
     const body = ui.calMode==="month" ? monthGrid(L) : timeGrid(ui.calMode==="day"?[d]:Array.from({length:7},(_,i)=>addDays(weekStart(d),i)), L);
     return `${head}<section class="panel">${bar}${body}</section>`;
   }
-  const today=todayISO(); let list=[...S.sessions.values()];
   const f=ui.sessFilter;
+  const seg=["upcoming","past","all"].map(k=>`<button data-act="sessFilter" data-f="${k}" aria-pressed="${f===k}">${esc(t("filter"+k[0].toUpperCase()+k.slice(1)))}</button>`).join("");
+  return `${head}
+  <div class="filters"><div class="seg" role="group">${seg}</div>
+    <div class="field wide"><label for="sf-pay">${esc(t("payFilter"))}</label><select id="sf-pay">${["any","unpaid","paid"].map(k=>opt(k,t("pay"+k[0].toUpperCase()+k.slice(1)),ui.sPay===k)).join("")}</select></div>
+    <div class="field"><label for="sf-from">${esc(t("dateFrom"))}</label><input id="sf-from" type="date" value="${esc(ui.sFrom)}"></div>
+    <div class="field"><label for="sf-to">${esc(t("dateTo"))}</label><input id="sf-to" type="date" value="${esc(ui.sTo)}"></div></div>
+  <div id="sess-list">${sessListHTML(L)}</div>`;
+}
+/* Sessions list: period (upcoming / past / all), payment status, date range and free-text search, all combined. */
+function sessFiltered(L){
+  const today=todayISO(), f=ui.sessFilter, q=ui.sq.trim();
+  let list=[...S.sessions.values()];
   if(f==="upcoming") list=list.filter(s=>s.date>=today && s.status==="scheduled");
   if(f==="past") list=list.filter(s=>s.date<today || s.status!=="scheduled");
-  if(f==="unpaid") list=list.filter(s=>{const st=L.get(s.clientId)?.perSession.get(s.id); return st==="unpaid";});
+  if(ui.sPay==="unpaid") list=list.filter(s=>L.get(s.clientId)?.perSession.get(s.id)==="unpaid");
+  if(ui.sPay==="paid") list=list.filter(s=>s.kind!=="private" && s.paid===true && s.status!=="cancelled");
+  if(ui.sFrom) list=list.filter(s=>(s.date||"")>=ui.sFrom);
+  if(ui.sTo) list=list.filter(s=>(s.date||"")<=ui.sTo);
+  if(q) list=list.filter(s=>{ const c=S.clients.get(s.clientId); return textHit(q, sessName(s), s.calTitle, s.notes, s.location, s.date, s.date&&fmtDate(s.date,{day:"numeric",month:"long",year:"numeric"})) || phoneHit(q, c?.phone); });
   list.sort((a,b)=> (f==="upcoming") ? (sessKey(a)<sessKey(b)?-1:1) : (sessKey(a)<sessKey(b)?1:-1));
+  return list;
+}
+const sessFiltersOn = () => !!(ui.sq.trim() || ui.sFrom || ui.sTo || ui.sPay!=="any");
+function sessListHTML(L){
+  const list=sessFiltered(L);
   const groups=new Map(); for(const s of list){ const k=(s.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(s); }
-  const seg=["upcoming","past","unpaid","all"].map(k=>`<button data-act="sessFilter" data-f="${k}" aria-pressed="${f===k}">${esc(t("filter"+k[0].toUpperCase()+k.slice(1)))}</button>`).join("");
-  return `${head}
-  <div class="toolbar"><div class="seg" role="group">${seg}</div></div>
-  <section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${arr.length} ${esc(t("sessionsCount"))}</span></div><ul class="rows">${arr.map(s=>sessionRow(s,L)).join("")}</ul>`).join("")
+  let found="";
+  if(sessFiltersOn()){
+    const paidSess=list.filter(s=>s.kind!=="private"), billed=paidSess.filter(isCharged).reduce((a,s)=>a+num(s.fee),0), owed=paidSess.filter(s=>L.get(s.clientId)?.perSession.get(s.id)==="unpaid").reduce((a,s)=>a+num(s.fee),0);
+    found=`<div class="found"><b class="num">${esc(t("foundSessions").replace("{n}",list.length))}</b>${billed?`<span class="num">${esc(t("foundBilled").replace("{amt}",money(billed)))}</span>`:""}${owed?`<span class="num amount owed">${esc(t("foundOwed").replace("{amt}",money(owed)))}</span>`:""}<button class="btn small ghost" data-act="clearSessFilters">${esc(t("clearFilters"))}</button></div>`;
+  }
+  return `${found}<section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${arr.length} ${esc(t("sessionsCount"))}</span></div><ul class="rows">${arr.map(s=>sessionRow(s,L)).join("")}</ul>`).join("")
+    :sessFiltersOn()?`<div class="empty"><p>${esc(t("noFound"))}</p></div>`
     :`<div class="empty"><p>${esc(S.clients.size?t("noSessions"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
 }
 
@@ -1452,10 +1595,24 @@ function paymentRow(p, hideName){
   return `<li class="row click simple" data-act="editPayment" data-id="${esc(p.id)}"><div class="main"><span class="title">${esc(hideName?fmtDate(p.date):clientName(p.clientId))}</span><span class="detail num">${esc(det)}</span></div><div class="end"><span class="amount credit num">${money(p.amount)}</span></div></li>`;
 }
 function viewPayments(){
-  const list=[...S.payments.values()].sort((a,b)=>a.date<b.date?1:-1);
-  const groups=new Map(); for(const p of list){ const k=(p.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); }
   return `${top(t("payments"), "", addBtn("newPayment",t("newPayment")))}${banner()}
-  <section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${esc(t("monthTotal"))} ${money(arr.reduce((a,p)=>a+num(p.amount),0))}</span></div><ul class="rows">${arr.map(p=>paymentRow(p)).join("")}</ul>`).join("")
+  <div class="filters"><div class="search-box">${I.search}<input class="search" id="pay-search" type="search" placeholder="${esc(t("searchPayments"))}" value="${esc(ui.pq)}" autocomplete="off"></div>
+    <div class="field"><label for="pf-from">${esc(t("dateFrom"))}</label><input id="pf-from" type="date" value="${esc(ui.pFrom)}"></div>
+    <div class="field"><label for="pf-to">${esc(t("dateTo"))}</label><input id="pf-to" type="date" value="${esc(ui.pTo)}"></div></div>
+  <div id="pay-list">${payListHTML()}</div>`;
+}
+/* Payments list: search by client name, receipt number, note or method, within an optional date range. */
+function payListHTML(){
+  const q=ui.pq.trim(), on=!!(q||ui.pFrom||ui.pTo);
+  let list=[...S.payments.values()];
+  if(ui.pFrom) list=list.filter(p=>(p.date||"")>=ui.pFrom);
+  if(ui.pTo) list=list.filter(p=>(p.date||"")<=ui.pTo);
+  if(q) list=list.filter(p=>textHit(q, clientName(p.clientId), p.receipt, p.note, t(p.method||"other")));
+  list.sort((a,b)=>a.date<b.date?1:-1);
+  const groups=new Map(); for(const p of list){ const k=(p.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); }
+  const found=on?`<div class="found"><b class="num">${esc(t("foundPayments").replace("{n}",list.length).replace("{amt}",money(list.reduce((a,p)=>a+num(p.amount),0))))}</b><button class="btn small ghost" data-act="clearPayFilters">${esc(t("clearFilters"))}</button></div>`:"";
+  return `${found}<section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${esc(t("monthTotal"))} ${money(arr.reduce((a,p)=>a+num(p.amount),0))}</span></div><ul class="rows">${arr.map(p=>paymentRow(p)).join("")}</ul>`).join("")
+    :on?`<div class="empty"><p>${esc(t("noFound"))}</p></div>`
     :`<div class="empty"><p>${esc(S.clients.size?t("noPayments"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
 }
 
@@ -1464,6 +1621,9 @@ function viewSettings(){
   return `${top(t("settings"))}${banner()}
   <section class="panel"><div class="panel-head"><h2>${esc(t("language"))}</h2></div>
     <div class="settings"><div class="seg" role="group"><button data-act="setLang" data-l="he" aria-pressed="${lang==="he"}">עברית</button><button data-act="setLang" data-l="en" aria-pressed="${lang==="en"}">English</button></div></div></section>
+  <section class="panel"><div class="panel-head"><h2>${esc(t("appearance"))}</h2></div>
+    <div class="settings"><div class="seg" role="group">${["auto","light","dark"].map(v=>`<button data-act="setTheme" data-t="${v}" aria-pressed="${theme===v}">${esc(t("theme"+v[0].toUpperCase()+v.slice(1)))}</button>`).join("")}</div>
+    <span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("themeHint"))}</span></div></section>
   <section class="panel"><div class="panel-head"><h2>${esc(t("defaults"))}</h2></div>
     <form class="settings" id="settings-form"><div class="grid2">
       <div class="field"><label for="set-fee">${esc(t("defaultFee"))}</label><input id="set-fee" name="defaultFee" inputmode="numeric" value="${esc(S.settings.defaultFee)}"></div>
@@ -1738,14 +1898,14 @@ function sheet(title, body, foot, onSubmit, onReady){
 function closeSheet(){ sheetClose && sheetClose(); sheetClose=null; }
 /* A yes/no question shown above everything, sheets included. Resolves true only on the confirm button. */
 let askOpen=null;
-function ask(title, msg, okLabel){
+function ask(title, msg, okLabel, opts={}){
   return new Promise(res=>{
     const prev=document.activeElement, box=document.createElement("div");
     box.className="askbox";
     box.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-m">
       <div class="sheet-head"><h2 id="ask-t">${esc(title)}</h2></div>
       <div class="sheet-body"><p id="ask-m">${esc(msg)}</p></div>
-      <div class="sheet-foot"><span class="grow"></span><button type="button" class="btn" data-ask="0">${esc(t("cancel"))}</button><button type="button" class="btn danger armed" data-ask="1">${esc(okLabel)}</button></div></div>`;
+      <div class="sheet-foot"><span class="grow"></span><button type="button" class="btn" data-ask="0">${esc(opts.cancelLabel||t("cancel"))}</button><button type="button" class="btn ${opts.tone==="primary"?"primary":"danger armed"}" data-ask="1">${esc(okLabel)}</button></div></div>`;
     const done=v=>{ if(askOpen!==done) return; askOpen=null; box.remove(); try{ prev&&prev.focus(); }catch{} res(v); };
     box.addEventListener("click", e=>{ e.stopPropagation(); const b=e.target.closest("[data-ask]"); if(b) done(b.dataset.ask==="1"); else if(e.target===box) done(false); });
     askOpen && askOpen(false); askOpen=done;
@@ -1789,7 +1949,7 @@ function clientSheet(id){
   const body=`<div class="field"><label for="c-name">${esc(t("name"))}</label><input id="c-name" name="name" value="${esc(c.name)}" autocomplete="off"></div>
    <div class="grid2"><div class="field"><label for="c-phone">${esc(t("phone"))}</label><input id="c-phone" name="phone" type="tel" dir="ltr" value="${esc(c.phone)}"></div>
    <div class="field"><label for="c-email">${esc(t("email"))}</label><input id="c-email" name="email" type="email" dir="ltr" value="${esc(c.email)}"></div></div>
-   <div class="grid2"><div class="field"><label for="c-fee">${esc(t("fee"))}</label><input id="c-fee" name="fee" inputmode="numeric" value="${esc(c.fee)}"></div>
+   <div class="grid2"><div class="field"><label for="c-fee">${esc(t("fee"))}</label><input id="c-fee" name="fee" inputmode="numeric" value="${esc(c.fee)}">${id?`<span class="hint">${esc(t("feeHint"))}</span>`:""}</div>
    <div class="field"><label for="c-mode">${esc(t("defaultMode"))}</label><select id="c-mode" name="mode">${opt("in_person",t("in_person"),c.mode!=="remote")}${opt("remote",t("remote"),c.mode==="remote")}</select></div></div>
    <div class="field"><label for="c-notes">${esc(t("notes"))}</label><textarea id="c-notes" name="notes">${esc(c.notes)}</textarea><span class="hint">${esc(t("notesHint"))}</span></div>
    ${id?`<div><button type="button" class="btn small" data-act="toggleArchive" data-id="${esc(id)}">${esc(c.active===false?t("unarchive"):t("archive"))}</button></div><span class="hint" style="color:var(--muted)">${esc(t("deleteClientWarn"))}</span>`:""}`;
@@ -1800,7 +1960,21 @@ function clientSheet(id){
     if(!f.name.trim()) return t("required");
     const rec={...c, id:id||uid("c"), name:f.name.trim(), phone:f.phone.trim(), email:f.email.trim(), fee:num(f.fee), mode:f.mode, notes:f.notes.trim(), active:c.active!==false, updatedAt:new Date().toISOString()};
     if(!id) rec.createdAt=rec.updatedAt;
-    if(await put("clients",rec)){ toast(t("saved")); if(!id){ ui.view="client"; ui.clientId=rec.id; render(); } } else return t("saveFail");
+    /* Rate change: keep a dated history. Past sessions keep the fee they were saved with; upcoming ones at the old rate can follow if Meirav agrees. */
+    const oldFee=num(c.fee), feeChanged=!!id && rec.fee!==oldFee;
+    let follow=[];
+    if(feeChanged){
+      const today=todayISO();
+      const hist=(c.feeHistory&&c.feeHistory.length)?[...c.feeHistory]:[{fee:oldFee, from:(c.createdAt||"").slice(0,10)}];
+      if(hist.length>1 && hist[hist.length-1].from===today) hist.pop();
+      hist.push({fee:rec.fee, from:today}); rec.feeHistory=hist;
+      follow=[...S.sessions.values()].filter(s=>s.clientId===id && s.kind!=="private" && s.status==="scheduled" && !isCharged(s) && s.paid!==true && num(s.fee)===oldFee);
+      if(follow.length && !await ask(t("feeAskTitle").replace("{fee}",money(rec.fee)), t("feeAskMsg").replace("{n}",follow.length).replace("{old}",money(oldFee)), t("feeAskYes"), {tone:"primary", cancelLabel:t("feeAskNo")})) follow=[];
+    }
+    if(!await put("clients",rec)) return t("saveFail");
+    let moved=0; for(const s of follow) if(await put("sessions",{...s, fee:rec.fee, updatedAt:rec.updatedAt})) moved++;
+    toast(moved?t("feeUpdatedN").replace("{n}",moved):t("saved"));
+    if(!id){ ui.view="client"; ui.clientId=rec.id; render(); }
   });
 }
 
@@ -2443,6 +2617,8 @@ document.addEventListener("click", async e=>{
     if(ui.view==="sessions" && window.innerWidth<720){ ui.calMode="month"; ui.calDate=todayISO(); } /* phone: Sessions always opens on the month view */ closeSheet(); render(); window.scrollTo(0,0); }
   else if(a==="lang"){ setLang(lang==="he"?"en":"he"); }
   else if(a==="setLang"){ setLang(el.dataset.l); }
+  else if(a==="setTheme"){ setTheme(el.dataset.t); }
+  else if(a==="themeFlip"){ setTheme(isDark()?"light":"dark"); }
   else if(a==="openClient"){ ui.view="client"; ui.clientId=el.dataset.id; render(); window.scrollTo(0,0); }
   else if(a==="newClient") clientSheet();
   else if(a==="editClient") clientSheet(el.dataset.id);
@@ -2481,9 +2657,14 @@ document.addEventListener("click", async e=>{
   else if(a==="repGroup"){ ui.rep.group=el.dataset.g; render(); }
   else if(a==="repExport"){ el.disabled=true; try{ await exportReport(); }catch(err){ console.warn(err); toast(t("repExportFail")); } finally{ el.disabled=false; } }
   else if(a==="sessFilter"){ ui.sessFilter=el.dataset.f; render(); }
+  else if(a==="clientSeg"){ ui.cseg=el.dataset.s; render(); }
+  else if(a==="clearSessFilters"){ ui.sq=""; ui.sFrom=""; ui.sTo=""; ui.sPay="any"; render(); }
+  else if(a==="clearPayFilters"){ ui.pq=""; ui.pFrom=""; ui.pTo=""; render(); }
+  else if(a==="msNav"){ const cur=ui.msMonth||todayISO().slice(0,7); const d=new Date(cur+"-15T12:00"); d.setMonth(d.getMonth()+ +el.dataset.dir); ui.msMonth=el.dataset.dir==="0"?null:isoDay(d).slice(0,7); if(ui.msMonth===todayISO().slice(0,7)) ui.msMonth=null; render(); }
+  else if(a==="msReport"){ const ym=ui.msMonth||todayISO().slice(0,7); ui.rep={...ui.rep, preset:"custom", from:ym+"-01", to:isoDay(new Date(+ym.slice(0,4), +ym.slice(5,7), 0)), clientId:"", group:"client"}; ui.view="reports"; render(); window.scrollTo(0,0); }
   else if(a==="loadExamples"){ el.disabled=true; await loadExamples(); }
   else if(a==="removeExamples"){ el.disabled=true; await removeExamples(); }
-  else if(a==="toggleArchive"){ const c=S.clients.get(el.dataset.id); if(c){ await put("clients",{...c,active:c.active===false}); closeSheet(); toast(t("saved")); } }
+  else if(a==="toggleArchive"){ const c=S.clients.get(el.dataset.id); if(c) await toggleArchive(c); }
   else if(a==="armDelete"){ if(el.classList.contains("armed")){ const fn=pendingDelete; closeSheet(); fn && await fn(); } else { el.classList.add("armed"); el.textContent=t("delArm"); } }
   else if(a==="copyStatement"){ const txt=statementText(el.dataset.id);
     try{ await navigator.clipboard.writeText(txt); toast(t("copied")); }
@@ -2491,12 +2672,19 @@ document.addEventListener("click", async e=>{
 });
 document.addEventListener("input", e=>{
   if(e.target.id==="client-search"){ ui.q=e.target.value; const box=document.getElementById("client-list"); if(box) box.innerHTML=clientListHTML(ledgers()); }
+  if(e.target.id==="sess-search"){ ui.sq=e.target.value;
+    /* Typing in the calendar views jumps to the list, across all dates. */
+    if(ui.calMode!=="list"){ if(!ui.sq.trim()) return; ui.calMode="list"; ui.sessFilter="all"; render(); return; }
+    const box=document.getElementById("sess-list"); if(box) box.innerHTML=sessListHTML(ledgers()); }
+  if(e.target.id==="pay-search"){ ui.pq=e.target.value; const box=document.getElementById("pay-list"); if(box) box.innerHTML=payListHTML(); }
 });
 document.addEventListener("change", e=>{
-  if(e.target.id==="show-archived"){ ui.archived=e.target.checked; render(); }
   if(e.target.id==="rep-from"||e.target.id==="rep-to"){ const r=repRange(); ui.rep.from=r.from; ui.rep.to=r.to; ui.rep[e.target.id==="rep-from"?"from":"to"]=e.target.value||""; ui.rep.preset="custom"; render(); }
   if(e.target.id==="rep-preset"){ const r=repRange(); ui.rep.preset=e.target.value; if(ui.rep.preset==="custom"){ ui.rep.from=r.from; ui.rep.to=r.to; } render(); }
   if(e.target.id==="rep-client"){ ui.rep.clientId=e.target.value; render(); }
+  if(e.target.id==="sf-pay"){ ui.sPay=e.target.value; if(ui.sPay!=="any" && ui.sessFilter==="upcoming") ui.sessFilter="all"; render(); }
+  if(e.target.id==="sf-from"||e.target.id==="sf-to"){ ui[e.target.id==="sf-from"?"sFrom":"sTo"]=e.target.value||""; if(ui.sessFilter==="upcoming") ui.sessFilter="all"; render(); }
+  if(e.target.id==="pf-from"||e.target.id==="pf-to"){ ui[e.target.id==="pf-from"?"pFrom":"pTo"]=e.target.value||""; render(); }
 });
 document.addEventListener("submit", e=>{
   if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
