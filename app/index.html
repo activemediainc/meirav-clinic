@@ -7,7 +7,7 @@
 :root{
   --bg:#f3f6f5; --surface:#ffffff; --surface-2:#e8efec; --ink:#1b2523; --muted:#5a6966; --line:#d6dfdc;
   --accent:#2c6b5f; --accent-ink:#ffffff; --accent-soft:#d9ebe5;
-  --private:#5b5aa8; --private-soft:#e6e5f6;
+  --private:#5b5aa8; --private-soft:#e6e5f6; --vac:#8a5a00; --vac-soft:#fbefd5;
   --good:#2b7340; --good-soft:#dcefe0; --warn:#9a4f17; --warn-soft:#f7e5d6; --danger:#a32f2f; --danger-soft:#f6dede;
   --shadow:0 10px 30px rgba(20,40,35,.16);
   --f-display:"Rubik","Assistant",system-ui,sans-serif;
@@ -17,13 +17,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111716; --surface:#192120; --surface-2:#212b29; --ink:#e4ebe9; --muted:#9caaa6; --line:#2c3836;
   --accent:#7cc0b0; --accent-ink:#0d1a17; --accent-soft:#1e3a34;
-  --private:#aeadf0; --private-soft:#2a2a48;
+  --private:#aeadf0; --private-soft:#2a2a48; --vac:#e8bf6a; --vac-soft:#352b17;
   --good:#86c99a; --good-soft:#1c3324; --warn:#e5a16c; --warn-soft:#3a2a1c; --danger:#ef8c8c; --danger-soft:#3b1f1f;
   --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111716; --surface:#192120; --surface-2:#212b29; --ink:#e4ebe9; --muted:#9caaa6; --line:#2c3836;
   --accent:#7cc0b0; --accent-ink:#0d1a17; --accent-soft:#1e3a34;
-  --private:#aeadf0; --private-soft:#2a2a48;
+  --private:#aeadf0; --private-soft:#2a2a48; --vac:#e8bf6a; --vac-soft:#352b17;
   --good:#86c99a; --good-soft:#1c3324; --warn:#e5a16c; --warn-soft:#3a2a1c; --danger:#ef8c8c; --danger-soft:#3b1f1f;
   --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box}
@@ -181,6 +181,22 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .ev.private{border-color:var(--private);background:var(--private-soft)}
 .mchip.private{background:var(--private-soft);border-color:var(--private)}
 .dots i.private{background:var(--private)}
+/* Vacation: days inside a vacation get a sand-coloured tint */
+.mcell.vac{background-color:color-mix(in srgb,var(--vac-soft) 55%,transparent)}
+.mcell .vtag{font-size:.7rem;font-weight:700;color:var(--vac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrid .col.vac{background-color:color-mix(in srgb,var(--vac-soft) 55%,transparent)}
+.tgrid .dh.vac span{color:var(--vac)}
+.cday.vac .num{background:var(--vac-soft);color:var(--vac)}
+.cday.vac.sel .num{background:var(--vac);color:var(--surface)}
+.chip.vac{background:var(--vac-soft);color:var(--vac)}
+.vac-panel{border-color:color-mix(in srgb,var(--vac) 35%,var(--line))}
+.vac-panel .panel-head{background:var(--vac-soft)}
+.vac-panel .panel-head h2{color:var(--vac)}
+.vac-strip{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:var(--vac-soft);color:var(--vac);font-weight:600;font-size:.9rem;border-bottom:1px solid var(--line)}
+.vac-strip .grow{flex:1}
+.vlist .row .detail{color:var(--muted)}
+.picklist label.pick.off{opacity:.6;cursor:default}
+.picklist .pk{font-size:.78rem;color:var(--muted);display:block}
 .amount{font-weight:700}
 /* Reports: filters in one row above the numbers, then the chart, then the breakdown table. */
 .rep-filters{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
@@ -403,6 +419,17 @@ const T = {
   scope:"לשמור את השינויים עבור", scopeOne:"הפגישה הזו בלבד", scopeFollowing:"הפגישה הזו וכל הבאות בסדרה ({n})",
   scopeHint:"בפגישות הבאות מתעדכנים היום, השעה, המשך, הסוג והמחיר. הסטטוס, התשלום וההערה נשארים לכל פגישה בנפרד. גם מחיקה תחול על כל הבאות. פגישות שכבר עברו לא משתנות.",
   seriesUpdating:"מעדכן את הסדרה… {i} מתוך {n}", seriesUpdated:"נשמר, ועודכנו עוד {n} פגישות בסדרה", seriesDeleted:"נמחקו {n} פגישות מהסדרה",
+  vacations:"חופשות", vacation:"חופשה", newVacation:"חופשה חדשה", editVacation:"עריכת חופשה", vacFrom:"מתאריך", vacTo:"עד תאריך (כולל)", vacName:"שם (לא חובה)", vacNamePh:"למשל: חופשה בחו״ל",
+  vacNone:"עוד לא הוגדרו חופשות. חופשה חוסמת טווח תאריכים, מראה אילו פגישות נופלות בו ומאפשרת לבטל אותן בבת אחת.", vacPastList:"חופשות שעברו", vacDays:"{n} ימים", vacDay1:"יום אחד",
+  vacInRange:"פגישות בתקופה הזו", vacInRangeHint:"הפגישות המסומנות יבוטלו. בפגישות קבועות מתבטלים רק המועדים שבתוך החופשה, והסדרה ממשיכה אחריה.", vacNoSessions:"אין פגישות מתוכננות בתקופה הזו.",
+  vacAction:"מה לעשות בפגישות המסומנות", vacActCancel:"לבטל (יישארו ברשימה כ״בוטלה – חופשה״, בלי חיוב)", vacActDelete:"למחוק לגמרי", vacCalNote:"האירוע ביומן גוגל ופגישת הזום של כל פגישה מסומנת יוסרו.",
+  vacPaidSkip:"שולמה מראש, לא תבוטל כאן", vacPrivateHint:"אירוע פרטי", vacNeedDates:"צריך לבחור תאריך התחלה וסיום", vacBadRange:"תאריך הסיום לפני תאריך ההתחלה",
+  vacSaved:"החופשה נשמרה", vacDone:"החופשה נשמרה ובוטלו {n} פגישות", vacDoneDel:"החופשה נשמרה ונמחקו {n} פגישות", vacSomeFailed:"{k} פגישות לא עודכנו ({msg}). אפשר לפתוח את החופשה ולנסות שוב.", vacWorking:"מעדכן פגישות… {i} מתוך {n}",
+  vacCancelledChip:"בוטלה – חופשה", vacNote:"בוטלה בגלל חופשה",
+  vacDelTitle:"להחזיר את הפגישות?", vacDelMsg:"{n} פגישות עתידיות בוטלו בגלל החופשה הזו. להחזיר אותן ללוח? (ייווצרו מחדש ביומן גוגל ובזום)", vacRestore:"להחזיר", vacKeepCancelled:"להשאיר מבוטלות", vacRestored:"החופשה נמחקה והוחזרו {n} פגישות", vacDeleted:"החופשה נמחקה",
+  vacWarnTitle:"התאריך בתוך חופשה", vacWarnMsg:"{date} נופל בחופשה {name}({range}). לשמור בכל זאת?", vacWarnGo:"שמירה בכל זאת", vacWarnKept:"לא נשמר. אפשר לבחור תאריך אחר או לשמור שוב ולאשר.",
+  vacSeriesTitle:"{n} מהפגישות בסדרה נופלות בחופשה", vacSeriesMsg:"המועדים האלה בתוך חופשה:", vacSeriesAsk:"לבטל אותם? שאר הסדרה תישמר כרגיל.", vacSeriesCancel:"לבטל את המועדים האלה", vacSeriesKeep:"להשאיר את כולם", vacSeriesDone:"בוטלו בגלל החופשה: {n}.",
+  vacHomeNow:"את בחופשה עד {to}", vacHomeSoon:"חופשה בעוד {d} ימים", vacHomeLeft:"{n} פגישות עדיין מתוכננות בזמן החופשה", vacHomeClear:"אין פגישות מתוכננות בזמן החופשה", vacHomeLeft1:"פגישה אחת עדיין מתוכננת בזמן החופשה", vacHomeTomorrow:"החופשה מתחילה מחר", vacHandle:"טיפול בפגישות", vacOpen:"פתיחה",
   seriesSomeFailed:"{k} פגישות לא עודכנו ({msg}). אפשר לפתוח כל אחת ולשמור שוב.",
   reports:"דוחות", repPeriod:"תקופה", repFrom:"מתאריך", repTo:"עד תאריך", repClient:"לקוח/ה", repAllClients:"כל הלקוחות",
   repThisMonth:"החודש", repLastMonth:"חודש שעבר", repThisYear:"השנה", repLastYear:"שנה שעברה", repLast12:"12 חודשים אחרונים", repAll:"הכול", repCustom:"טווח אחר",
@@ -517,6 +544,17 @@ const T = {
   scope:"Save the changes for", scopeOne:"This session only", scopeFollowing:"This and all following sessions ({n})",
   scopeHint:"Following sessions get the new day, time, length, type and fee. Status, payment and note stay per session. Delete also applies to all following sessions. Past sessions are not changed.",
   seriesUpdating:"Updating the series… {i} of {n}", seriesUpdated:"Saved, and updated {n} more sessions in the series", seriesDeleted:"Deleted {n} sessions from the series",
+  vacations:"Vacations", vacation:"Vacation", newVacation:"New vacation", editVacation:"Edit vacation", vacFrom:"From", vacTo:"Until (inclusive)", vacName:"Name (optional)", vacNamePh:"e.g. Trip abroad",
+  vacNone:"No vacations yet. A vacation blocks a date range, shows which sessions fall in it, and lets you cancel them all at once.", vacPastList:"Past vacations", vacDays:"{n} days", vacDay1:"1 day",
+  vacInRange:"Sessions in this period", vacInRangeHint:"Ticked sessions will be cancelled. For recurring sessions only the dates inside the vacation are cancelled; the series carries on after it.", vacNoSessions:"No scheduled sessions in this period.",
+  vacAction:"What to do with the ticked sessions", vacActCancel:"Cancel (they stay in the list as \"Cancelled – vacation\", no charge)", vacActDelete:"Delete completely", vacCalNote:"Each ticked session's Google Calendar event and Zoom meeting will be removed.",
+  vacPaidSkip:"Paid in advance, not cancelled here", vacPrivateHint:"Private event", vacNeedDates:"Pick a start and end date", vacBadRange:"The end date is before the start date",
+  vacSaved:"Vacation saved", vacDone:"Vacation saved and {n} sessions cancelled", vacDoneDel:"Vacation saved and {n} sessions deleted", vacSomeFailed:"{k} sessions were not updated ({msg}). Open the vacation to try again.", vacWorking:"Updating sessions… {i} of {n}",
+  vacCancelledChip:"Cancelled – vacation", vacNote:"Cancelled for a vacation",
+  vacDelTitle:"Bring the sessions back?", vacDelMsg:"{n} upcoming sessions were cancelled for this vacation. Put them back on the schedule? (Google Calendar events and Zoom meetings are made again)", vacRestore:"Bring back", vacKeepCancelled:"Keep cancelled", vacRestored:"Vacation deleted and {n} sessions brought back", vacDeleted:"Vacation deleted",
+  vacWarnTitle:"This date is in a vacation", vacWarnMsg:"{date} falls in your vacation {name}({range}). Save anyway?", vacWarnGo:"Save anyway", vacWarnKept:"Not saved. Pick another date, or save again and confirm.",
+  vacSeriesTitle:"{n} sessions of this series fall in a vacation", vacSeriesMsg:"These dates are inside a vacation:", vacSeriesAsk:"Cancel them? The rest of the series is saved as usual.", vacSeriesCancel:"Cancel these dates", vacSeriesKeep:"Keep them all", vacSeriesDone:"Cancelled for the vacation: {n}.",
+  vacHomeNow:"You're on vacation until {to}", vacHomeSoon:"Vacation in {d} days", vacHomeLeft:"{n} sessions are still scheduled during the vacation", vacHomeClear:"No sessions scheduled during the vacation", vacHomeLeft1:"1 session is still scheduled during the vacation", vacHomeTomorrow:"Vacation starts tomorrow", vacHandle:"Handle sessions", vacOpen:"Open",
   seriesSomeFailed:"{k} sessions were not updated ({msg}). You can open each one and save it again.",
   reports:"Reports", repPeriod:"Period", repFrom:"From", repTo:"To", repClient:"Client", repAllClients:"All clients",
   repThisMonth:"This month", repLastMonth:"Last month", repThisYear:"This year", repLastYear:"Last year", repLast12:"Last 12 months", repAll:"All time", repCustom:"Custom range",
@@ -1312,7 +1350,7 @@ function privateRow(s, opts={}){
     <div class="when"><b class="num">${d.getDate()}</b><span>${esc(new Intl.DateTimeFormat(locale(),{month:"short"}).format(d))}</span></div>
     <div class="main"><span class="title">${esc(s.title||t("privateEvent"))}</span>
       <span class="detail num">${(opts.hideDate)?"":esc(dayLabel(s.date))+" · "}${esc(parts.join(" · "))}</span></div>
-    <div class="end"><span class="chip private">${esc(t("privateEvent"))}</span>${cal?`<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`:""}</div></li>`;
+    <div class="end">${s.status==="cancelled"&&s.vacationId?`<span class="chip vac">${esc(t("vacCancelledChip"))}</span>`:""}<span class="chip private">${esc(t("privateEvent"))}</span>${cal?`<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`:""}</div></li>`;
 }
 function sessionRow(s, L, opts={}){
   if(s.kind==="private") return privateRow(s, opts);
@@ -1323,6 +1361,7 @@ function sessionRow(s, L, opts={}){
   const zoom = safeUrl(s.zoomJoinUrl), cal = safeUrl(s.calendarLink);
   let end = "";
   if(s.status==="scheduled" && past) end += `<button class="btn small primary" data-act="markDone" data-id="${esc(s.id)}">✓ ${esc(t("markDone"))}</button>`;
+  else if(s.status==="cancelled" && s.vacationId) end += `<span class="chip vac">${esc(t("vacCancelledChip"))}</span>`;
   else if(s.status!=="scheduled") end += `<span class="chip ${s.status==="done"?"accent":"muted"}">${esc(t(s.status))}</span>`;
   if(s.status!=="cancelled") end += `<label class="paybox ${s.paid===true?"on":isCharged(s)?"owed":""}" data-act="togglePaid" data-id="${esc(s.id)}"><input type="checkbox" tabindex="-1" ${s.paid===true?"checked":""}><span>${esc(t("paidBox"))}</span></label>`;
   if(zoom && s.status==="scheduled") end += `<button class="btn small" data-act="copyInvite" data-id="${esc(s.id)}">${esc(t("copyInvite"))}</button><a class="btn small" href="${esc(zoom)}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`;
@@ -1349,6 +1388,7 @@ function viewOverview(L){
   const pullBtnO = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
   const privBtnO=`<button class="btn" data-act="newPrivate">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
   return `${top(t("overview"), greet, pullBtnO+privBtnO+addBtn("newSession",t("newSession")))}${banner()}
+  ${vacHomeHTML()}
   ${monthSummaryHTML(L, owed)}
   ${stale.length?`<section class="panel"><div class="panel-head"><h2>${esc(t("needsUpdate"))}</h2><span class="meta">${esc(t("needsUpdateHint"))}</span></div><ul class="rows">${stale.slice(0,12).map(s=>sessionRow(s,L)).join("")}</ul></section>`:""}
   <div class="two">
@@ -1484,7 +1524,8 @@ function timeGrid(days, L){
   const colmin = days.length===1 ? "0px" : "92px";
   let html=`<div class="calwrap"><div class="tgrid" style="--days:${days.length};--hh:${HH}px;--colmin:${colmin}"><div class="corner"></div>`;
   for(const d of days){ const x=new Date(d+"T12:00");
-    html+=`<div class="dh ${d===today?"today":""}" data-act="calDay" data-date="${d}"><span>${esc(new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(x))}</span><b class="num">${x.getDate()}</b></div>`; }
+    const vv=vacOn(d);
+    html+=`<div class="dh ${d===today?"today":""} ${vv?"vac":""}" data-act="calDay" data-date="${d}" ${vv?`title="${esc(vacLabel(vv))}"`:""}><span>${esc(new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(x))}${vv&&days.length===1?" · "+esc(vv.name||t("vacation")):vv?" ·":""}</span><b class="num">${x.getDate()}</b></div>`; }
   html+=`<div class="hours">${Array.from({length:h1-h0},(_,i)=>`<div class="num">${i?pad(h0+i)+":00":""}</div>`).join("")}</div>`;
   const nowMin = (()=>{ const n=new Date(); return n.getHours()*60+n.getMinutes(); })();
   for(const d of days){
@@ -1494,7 +1535,7 @@ function timeGrid(days, L){
     for(const s of arr){ const st=+s.time.slice(0,2)*60+ +s.time.slice(3,5), en=st+num(s.durationMin||50);
       let li=lanes.findIndex(e=>e<=st); if(li<0){ li=lanes.length; lanes.push(en);} else lanes[li]=en; pos.set(s.id,{st,en,li}); }
     const nL=Math.max(1,lanes.length);
-    let col=`<div class="col ${d===today?"today":""}" style="height:${(h1-h0)*HH}px">`;
+    let col=`<div class="col ${d===today?"today":""} ${vacOn(d)?"vac":""}" style="height:${(h1-h0)*HH}px">`;
     for(let i=0;i<(h1-h0)*2;i++){ const m=h0*60+i*30; col+=`<div class="slot" style="top:${i*HH/2}px" data-act="newSession" data-date="${d}" data-time="${pad(Math.floor(m/60))}:${pad(m%60)}" title="${esc(t("newSession"))}"></div>`; }
     for(const s of arr){ const {st,en,li}=pos.get(s.id); const w=100/nL;
       const top=(st-h0*60)/60*HH, h=Math.max(22,(en-st)/60*HH-2);
@@ -1516,7 +1557,8 @@ function monthGrid(L){
   for(let i=0;i<7;i++) html+=`<div class="wd">${esc(new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(new Date(addDays(start,i)+"T12:00")))}</div>`;
   const weeks = Math.ceil((new Date(first+"T12:00").getDay() + new Date(+first.slice(0,4), +first.slice(5,7), 0).getDate())/7);
   for(let i=0;i<weeks*7;i++){ const day=addDays(start,i); const arr=(byDay.get(day)||[]).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
-    html+=`<div class="mcell ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""}" data-act="calDay" data-date="${day}"><span class="dn num">${new Date(day+"T12:00").getDate()}</span>
+    const vv=vacOn(day), vtag=vv && (day===vv.from || new Date(day+"T12:00").getDay()===0 || i===0) ? `<span class="vtag">${esc(vv.name||t("vacation"))}</span>` : "";
+    html+=`<div class="mcell ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""} ${vv?"vac":""}" data-act="calDay" data-date="${day}" ${vv?`title="${esc(vacLabel(vv))}"`:""}><span class="dn num">${new Date(day+"T12:00").getDate()}</span>${vtag}
       ${arr.slice(0,3).map(s=>`<div class="mchip ${evClass(s,L)}" data-act="editSession" data-id="${esc(s.id)}"><span class="num">${esc(s.time||"")}</span> <span class="nm">${esc(sessName(s))}</span></div>`).join("")}
       ${arr.length>3?`<span class="mmore">+${arr.length-3}</span>`:""}</div>`; }
   return html+`</div>`;
@@ -1530,10 +1572,11 @@ function monthCompact(L){
   for(let i=0;i<7;i++) html+=`<div class="wd">${esc(new Intl.DateTimeFormat(locale(),{weekday:"narrow"}).format(new Date(addDays(start,i)+"T12:00")))}</div>`;
   for(let i=0;i<weeks*7;i++){ const day=addDays(start,i); const arr=(byDay.get(day)||[]).filter(s=>s.status!=="cancelled");
     const dots=arr.slice(0,4).map(s=>`<i class="${evClass(s,L)}"></i>`).join("");
-    html+=`<button class="cday ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""} ${day===sel?"sel":""}" data-act="calPick" data-date="${day}"><span class="num">${new Date(day+"T12:00").getDate()}</span><span class="dots">${dots}</span></button>`; }
+    html+=`<button class="cday ${day.slice(0,7)!==first.slice(0,7)?"out":""} ${day===today?"today":""} ${day===sel?"sel":""} ${vacOn(day)?"vac":""}" data-act="calPick" data-date="${day}"><span class="num">${new Date(day+"T12:00").getDate()}</span><span class="dots">${dots}</span></button>`; }
   html+=`</div>`;
   const list=(byDay.get(sel)||[]).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
   html+=`<div class="group-label"><span>${esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"}))}</span><span class="num">${list.length} ${esc(t("sessionsCount"))}</span></div>`;
+  const vSel=vacOn(sel); if(vSel) html+=`<div class="vac-strip"><span>${esc(t("vacation"))}: ${esc(vacLabel(vSel))}</span><span class="grow"></span><button class="btn small" data-act="editVacation" data-id="${esc(vSel.id)}">${esc(t("vacOpen"))}</button></div>`;
   html+= list.length ? `<ul class="rows">${list.map(s=>sessionRow(s,L,{hideDate:true})).join("")}</ul>` : `<div class="empty"><p>${esc(t("noSessionsDay"))}</p></div>`;
   html+=`<div class="actions" style="padding:12px 16px;border-top:1px solid var(--line)"><button class="btn" data-act="newSession" data-date="${sel}">${I.plus}<span>${esc(t("newSession"))}</span></button><button class="btn" data-act="newPrivate" data-date="${sel}">${I.plus}<span>${esc(t("newPrivate"))}</span></button></div>`;
   return html;
@@ -1545,13 +1588,17 @@ function viewSessions(L){
   const pullBtn = S.settings.calendarSync ? `<button class="btn" data-act="pullCal">${esc(t("pullBtn"))}</button>` : "";
   const modes=["day","week","month","list"].map(m=>`<button data-act="calMode" data-m="${m}" aria-pressed="${ui.calMode===m}">${esc(t("cv_"+m))}</button>`).join("");
   const privBtn=`<button class="btn" data-act="newPrivate" data-date="${esc(ui.calDate||"")}">${I.plus}<span>${esc(t("newPrivate"))}</span></button>`;
-  const head=`${top(t("sessions"), "", pullBtn+privBtn+addBtn("newSession",t("newSession")))}${banner()}
+  const vacBtn=`<button class="btn" data-act="openVacations">${esc(t("vacations"))}</button>`;
+  const head=`${top(t("sessions"), "", pullBtn+vacBtn+privBtn+addBtn("newSession",t("newSession")))}${banner()}
   <div class="toolbar"><div class="seg" role="group">${modes}</div><div class="search-box">${I.search}<input class="search" id="sess-search" type="search" placeholder="${esc(t("searchSessions"))}" value="${esc(ui.sq)}" autocomplete="off"></div></div>${pullInfoHTML()}`;
   if(ui.calMode!=="list"){
     const d=ui.calDate||todayISO(); const prev=lang==="he"?"→":"←", next=lang==="he"?"←":"→";
     const bar=`<div class="panel-head calbar"><h2>${esc(calTitle())}</h2><div class="navbtns"><button class="btn small" data-act="calNav" data-dir="-1" aria-label="prev">${prev}</button><button class="btn small" data-act="calNav" data-dir="0">${esc(t("today"))}</button><button class="btn small" data-act="calNav" data-dir="1" aria-label="next">${next}</button></div></div>`;
     const body = ui.calMode==="month" ? monthGrid(L) : timeGrid(ui.calMode==="day"?[d]:Array.from({length:7},(_,i)=>addDays(weekStart(d),i)), L);
-    return `${head}<section class="panel">${bar}${body}</section>`;
+    const vFrom=ui.calMode==="week"?weekStart(d):d, vTo=ui.calMode==="week"?addDays(vFrom,6):d;
+    const inView=ui.calMode==="month" ? [] : vacations().filter(v=>v.from<=vTo && v.to>=vFrom); /* month views tag the days themselves */
+    const strip=inView.map(v=>`<div class="vac-strip"><span>${esc(t("vacation"))}: ${esc(vacLabel(v))}</span><span class="grow"></span><button class="btn small" data-act="editVacation" data-id="${esc(v.id)}">${esc(t("vacOpen"))}</button></div>`).join("");
+    return `${head}<section class="panel">${bar}${strip}${body}</section>`;
   }
   const f=ui.sessFilter;
   const seg=["upcoming","past","all"].map(k=>`<button data-act="sessFilter" data-f="${k}" aria-pressed="${f===k}">${esc(t("filter"+k[0].toUpperCase()+k.slice(1)))}</button>`).join("");
@@ -1683,7 +1730,7 @@ function repData(){
   const row=(s_or_p)=>{ const k=g==="client"?(s_or_p.clientId||""):keyOf(s_or_p.date); if(!rows.has(k)) rows.set(k,blank()); return rows.get(k); };
   for(const s of sessions){
     for(const b of [tot,row(s)]){
-      if(s.status==="cancelled") b.cancelled++;
+      if(s.status==="cancelled"){ if(!s.vacationId) b.cancelled++; } /* a session cancelled for Meirav's vacation is not a client cancellation */
       else if(isCharged(s)){ const fee=num(s.fee); b.charged++; b.billed+=fee; if(s.paid!==true) b.owed+=fee; if(s.status==="late_cancel") b.late++; else b.held++; b.clients.add(s.clientId); }
       else b.upcoming++;
     }
@@ -2003,13 +2050,15 @@ function sessionSheet(id, preset={}){
     if(S.settings.calendarSync && s.schedule && s.calendarEventId) toast(t("syncing"));
     const r=await deleteSessionFull(s);
     if(r.error) toast(r.error); else toast(r.zdel?t("deleted"):t("zoomDelFailed")); } : null;
-  const flow={ackConflict:false, ackOverlap:false, skipCal:false, skipZoom:false};
+  const flow={ackConflict:false, ackOverlap:false, ackVac:false, skipCal:false, skipZoom:false};
   sheet(id?t("edit"):t("newSession"), body, foot(!!id), async f=>{
     if(!f.clientId) return t("pickClient");
     const every = id ? 0 : num(f.repeat);
     const rec={...s, id:id||uid("s"), clientId:f.clientId, date:f.date||todayISO(), time:f.time, durationMin:num(f.durationMin)||S.settings.defaultDuration, mode:f.mode, fee:num(f.fee), status:f.status, notes:f.notes.trim(), zoomJoinUrl:f.mode==="remote"?(f.zoomJoinUrl||"").trim():"", updatedAt:new Date().toISOString()};
+    if(rec.status!=="cancelled" && rec.vacationId) rec.vacationId=null;
     if(every) return await saveSeries({...rec, status:"scheduled", paid:false, paymentId:null}, every, Math.floor(num(f.repeatCount)), flow);
     if(rec.status==="scheduled" && isPast(rec.date, rec.time) && rec.date<todayISO()) rec.status="done";
+    if(!flow.ackVac){ if(!await askVacation(rec, id?s:null)) return t("vacWarnKept"); flow.ackVac=true; }
     if(!flow.ackOverlap){ if(!await askOverlap([rec], id?s:null)) return t("overlapKept"); flow.ackOverlap=true; flow.ackConflict=true; }
     if(s.paid===true && !(f.paid==="on" && rec.status!=="cancelled") && !await askUnpay(f.paid==="on"?"unpayMsgCancel":"unpayMsg")) return t("unpayKept");
     const zo=await syncZoom(id?s:null, rec, flow);
@@ -2025,7 +2074,7 @@ function sessionSheet(id, preset={}){
       toast(r.fail ? t("seriesSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg) : r.ok ? t("seriesUpdated").replace("{n}",r.ok) : (out.note||t("saved"))); }
     else toast(out.note||t("saved"));
   }, form=>{
-    form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount","status"].includes(ev.target.name)) flow.ackConflict=flow.ackOverlap=false; });
+    form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount","status"].includes(ev.target.name)) flow.ackConflict=flow.ackOverlap=false; if(["date","repeat","repeatCount","status"].includes(ev.target.name)){ flow.ackVac=false; flow.vacPick=null; } });
     if(series && form.elements.scope) form.elements.scope.addEventListener("change",()=>{ scope=form.elements.scope.value; document.getElementById("scope-hint").hidden=scope!=="following"; });
     if(!id){ /* Repeat: show the number of sessions and a one-line summary; a series starts as scheduled and unpaid. */
       const sum=document.getElementById("rep-sum");
@@ -2356,7 +2405,14 @@ async function saveSeries(base, every, count, flow){
   const rows=Array.from({length:count},(_,i)=>{ const date=addDays(base.date,i*7*every);
     return {...base, id:uid("s")+i, date, status:isPast(date,base.time)?"done":"scheduled", seriesId, seriesEvery:every, seriesCount:count, seriesStart:jerusalemISO(date,base.time),
       zoomMeetingId:null, zoomPassword:"", calendarEventId:null, calendarLink:null, schedule:null, createdAt:now, updatedAt:now}; });
-  if(!flow.ackOverlap){ if(!await askOverlap(rows, null, true)) return t("overlapKept"); flow.ackOverlap=true; if(overlapsWith(rows).length) flow.ackConflict=true; }
+  /* Dates inside a vacation: offer to cancel just those (the rest of the series is saved as usual). Asked once per form. */
+  if(!flow.ackVac){ const inV=rows.filter(r=>r.status==="scheduled" && vacOn(r.date));
+    flow.vacPick=null;
+    if(inV.length){ const list=inV.slice(0,6).map(r=>`• ${fmtDate(r.date,{weekday:"short",day:"numeric",month:"long"})} (${vacOn(r.date).name||t("vacation")})`).join("\n")+(inV.length>6?"\n"+t("overlapMore").replace("{n}",inV.length-6):"");
+      if(await ask(t("vacSeriesTitle").replace("{n}",inV.length), `${t("vacSeriesMsg")}\n${list}\n\n${t("vacSeriesAsk")}`, t("vacSeriesCancel"), {tone:"primary", cancelLabel:t("vacSeriesKeep")})) flow.vacPick=new Set(inV.map(r=>r.date)); }
+    flow.ackVac=true; }
+  const vacRows=()=>flow.vacPick?rows.filter(r=>flow.vacPick.has(r.date) && r.status==="scheduled"):[];
+  if(!flow.ackOverlap){ if(!await askOverlap(rows.filter(r=>!flow.vacPick?.has(r.date)), null, true)) return t("overlapKept"); flow.ackOverlap=true; if(overlapsWith(rows.filter(r=>!flow.vacPick?.has(r.date))).length) flow.ackConflict=true; }
   const sync=S.settings.calendarSync && !flow.skipCal;
   if(sync && !flow.ackConflict){
     let hits=[]; try{ hits=await seriesConflicts(rows); }catch(e){ console.warn("series conflicts", e); }
@@ -2369,14 +2425,14 @@ async function saveSeries(base, every, count, flow){
     /* 1. Zoom: a meeting per remote session. After the first failure the rest use the personal link (no 30 s wait per session). */
     if(remote){
       for(const [i,r] of rows.entries()){
-        if(!ownLink && zoomAutoOn() && !flow.skipZoom && !zMsg && r.status==="scheduled"){
+        if(!ownLink && zoomAutoOn() && !flow.skipZoom && !zMsg && r.status==="scheduled" && !flow.vacPick?.has(r.date)){
           progress("seriesProgress",i+1,rows.length);
           try{ const z=zoomParse(await zoomCall("meeting_create",{userId:"me", topic:zoomTopic(r), type:2, start_time:zoomStart(r), timezone:"Asia/Jerusalem", duration:num(r.durationMin)||50, settings:{waiting_room:true, join_before_host:false}}));
             if(!z.join) throw new Error("no join link in Zoom's reply");
             Object.assign(r,{zoomMeetingId:z.id, zoomJoinUrl:z.join, zoomPassword:z.pwd}); }
           catch(e){ console.warn("series zoom", e); zMsg=zoomErr(e); }
         }
-        if(!r.zoomMeetingId){ r.zoomJoinUrl=ownLink||S.settings.zoomPersonalLink||""; if(zMsg && r.status==="scheduled") zFail++; }
+        if(!r.zoomMeetingId){ r.zoomJoinUrl=ownLink||S.settings.zoomPersonalLink||""; if(zMsg && r.status==="scheduled" && !flow.vacPick?.has(r.date)) zFail++; }
       }
     } else rows.forEach(r=>{ r.zoomJoinUrl=""; });
     /* 2. Calendar: one recurring event, then each occurrence gets its own Zoom link. */
@@ -2405,7 +2461,12 @@ async function saveSeries(base, every, count, flow){
     /* 3. The app's own rows. */
     let saved=0; for(const r of rows) if(await put("sessions",r)) saved++;
     if(!saved) return t("saveFail");
-    toast([t(sync?"seriesSavedCal":"seriesSaved").replace("{n}",saved), zFail?t("seriesZoomSome").replace("{k}",zFail).replace("{msg}",zMsg):"", calFail?t("seriesCalSome").replace("{k}",calFail):""].filter(Boolean).join(" "));
+    let vacMsg="";
+    const vr=vacRows(); if(vr.length){ let vok=0, vfail=0, vmsg="";
+      for(const vid of new Set(vr.map(r=>vacOn(r.date)?.id))){ const res=await vacApply(vr.filter(r=>vacOn(r.date)?.id===vid), "cancel", vid); vok+=res.ok; vfail+=res.fail; vmsg=vmsg||res.msg; }
+      seriesBusy=true;
+      vacMsg=vok?t("vacSeriesDone").replace("{n}",vok):""; if(vfail) vacMsg+=" "+t("vacSomeFailed").replace("{k}",vfail).replace("{msg}",vmsg); }
+    toast([t(sync?"seriesSavedCal":"seriesSaved").replace("{n}",saved), vacMsg, zFail?t("seriesZoomSome").replace("{k}",zFail).replace("{msg}",zMsg):"", calFail?t("seriesCalSome").replace("{k}",calFail):""].filter(Boolean).join(" "));
   } finally{ seriesBusy=false; }
 }
 /* Apply the day, time, length, type and fee of an edited session to the later sessions of its series. */
@@ -2449,6 +2510,141 @@ async function deleteFollowing(s, others){
   try{ for(const [i,r] of list.entries()){ progress("seriesUpdating",i+1,list.length); const res=await deleteSessionFull(r); if(res.error){ fail++; msg=msg||res.error; } else ok++; } }
   finally{ seriesBusy=false; }
   toast(fail ? t("seriesSomeFailed").replace("{k}",fail).replace("{msg}",msg) : t("seriesDeleted").replace("{n}",ok));
+}
+
+/* ---------- Vacations: a blocked date range (settings.vacations = [{id, from, to, name}]).
+   The vacation sheet lists the scheduled sessions inside the range; the ticked ones are cancelled (or deleted) in one go,
+   with their Google Calendar event (or series occurrence) and Zoom meeting. Cancelled ones carry vacationId, so deleting
+   the vacation can bring them back. ---------- */
+const vacations = () => (Array.isArray(S.settings.vacations)?S.settings.vacations:[]).filter(v=>v && v.from && v.to).sort((a,b)=>a.from<b.from?-1:1);
+const vacOn = date => !!date && vacations().find(v=>date>=v.from && date<=v.to) || null;
+const vacDays = v => Math.round((new Date(v.to+"T12:00")-new Date(v.from+"T12:00"))/864e5)+1;
+function vacRange(v){
+  const y=v.from.slice(0,4)!==v.to.slice(0,4) || v.from.slice(0,4)!==todayISO().slice(0,4);
+  if(v.from===v.to) return fmtDate(v.from,{day:"numeric",month:"long",...(y?{year:"numeric"}:{})});
+  if(v.from.slice(0,7)===v.to.slice(0,7)) return `${new Date(v.from+"T12:00").getDate()}–${fmtDate(v.to,{day:"numeric",month:"long",...(y?{year:"numeric"}:{})})}`;
+  return `${fmtDate(v.from,{day:"numeric",month:"short"})} – ${fmtDate(v.to,{day:"numeric",month:"short",...(y?{year:"numeric"}:{})})}`;
+}
+const vacLabel = v => v.name ? `${v.name} · ${vacRange(v)}` : vacRange(v);
+/* Sessions still on the schedule inside [from, to] that have not happened yet. */
+function vacSessions(from, to){
+  return [...S.sessions.values()].filter(s=>s.date>=from && s.date<=to && s.status==="scheduled" && !isPast(s.date, s.time||"23:59")).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+}
+const vacCanAct = s => !(s.kind!=="private" && s.paid===true);
+function vacPickHTML(from, to, unticked){
+  if(!from || !to || to<from) return `<div class="picklist"><span class="hint">${esc(t(!from||!to?"vacNeedDates":"vacBadRange"))}</span></div>`;
+  const list=vacSessions(from,to);
+  if(!list.length) return `<div class="picklist"><span class="hint">${esc(t("vacNoSessions"))}</span></div>`;
+  return `<div class="picklist">${list.map(s=>{ const ok=vacCanAct(s), priv=s.kind==="private";
+    const on = ok && !unticked.has(s.id) && !(priv && !unticked.has("+"+s.id));
+    const sub=priv?t("vacPrivateHint"):!ok?t("vacPaidSkip"):[t(s.mode||"in_person"), s.seriesId?"↻ "+t("recurring"):""].filter(Boolean).join(" · ");
+    return `<label class="pick ${ok?"":"off"}"><input type="checkbox" name="vs" value="${esc(s.id)}" ${on?"checked":""} ${ok?"":"disabled"}><span class="pd"><span class="num">${esc(fmtDate(s.date))}${s.time?" · "+esc(s.time):""}</span> · ${esc(sessName(s))}<span class="pk">${esc(sub)}</span></span></label>`; }).join("")}</div>`;
+}
+/* Cancel or delete sessions for a vacation. Returns {ok, fail, msg}. */
+async function vacApply(list, action, vacId){
+  let ok=0, fail=0, msg=""; seriesBusy=true;
+  try{
+    for(const [i,s0] of list.entries()){
+      const s=S.sessions.get(s0.id)||s0;
+      if(list.length>1) progress("vacWorking",i+1,list.length);
+      if(action==="delete"){
+        if(s.kind==="private"){
+          if(S.settings.calendarSync && s.calendarEventId){ try{ await removeCalEvent(s); }catch(e){ fail++; msg=msg||calMsg(e); continue; } }
+          if(await del("sessions",s.id)) ok++; else { fail++; msg=msg||t("saveFail"); }
+        } else { const r=await deleteSessionFull(s); if(r.error){ fail++; msg=msg||r.error; } else ok++; }
+        continue;
+      }
+      if(S.settings.calendarSync && s.calendarEventId){ try{ await removeCalEvent(s); }catch(e){ console.warn("vacation calendar", e); fail++; msg=msg||calMsg(e); continue; } }
+      if(s.zoomMeetingId) await deleteZoom(s.zoomMeetingId);
+      const rec={...s, status:"cancelled", vacationId:vacId, calendarEventId:null, calendarLink:null, schedule:null,
+        zoomMeetingId:null, zoomPassword:"", zoomJoinUrl:s.zoomMeetingId?"":(s.zoomJoinUrl||""),
+        notes:[s.notes,t("vacNote")].filter(Boolean).join("\n"), updatedAt:new Date().toISOString()};
+      if(await put("sessions",rec)) ok++; else { fail++; msg=msg||t("saveFail"); }
+    }
+  } finally{ seriesBusy=false; }
+  return {ok, fail, msg};
+}
+/* Put sessions cancelled for a vacation back on the schedule: new calendar event and Zoom meeting, like a new session. */
+async function vacRestore(list){
+  let ok=0, fail=0, msg=""; seriesBusy=true;
+  try{
+    for(const [i,s] of list.entries()){
+      if(list.length>1) progress("vacWorking",i+1,list.length);
+      const note=t("vacNote");
+      let rec={...s, status:"scheduled", vacationId:null, notes:(s.notes||"").split("\n").filter(l=>l!==note).join("\n"), updatedAt:new Date().toISOString()};
+      const flow={ackConflict:true, skipCal:false, skipZoom:false};
+      let out;
+      if(s.kind==="private") out=await syncPrivate(null, rec, flow);
+      else { const zo=await syncZoom(s, rec, flow); if(zo.error){ flow.skipZoom=true; out={rec:(await syncZoom(s, rec, flow)).rec}; } else out={rec:zo.rec};
+        out=await syncSession(null, out.rec, flow); }
+      if(out.error){ fail++; msg=msg||out.error; continue; }
+      if(await put("sessions",out.rec)) ok++; else { fail++; msg=msg||t("saveFail"); }
+    }
+  } finally{ seriesBusy=false; }
+  return {ok, fail, msg};
+}
+function vacationsSheet(){
+  const today=todayISO(), all=vacations(), cur=all.filter(v=>v.to>=today), past=all.filter(v=>v.to<today).reverse();
+  const row=v=>{ const n=vacSessions(v.from,v.to).length;
+    return `<li class="row click simple" data-act="editVacation" data-id="${esc(v.id)}"><div class="main"><span class="title">${esc(v.name||t("vacation"))}</span><span class="detail num">${esc(vacRange(v))} · ${esc(vacDays(v)===1?t("vacDay1"):t("vacDays").replace("{n}",vacDays(v)))}</span></div><div class="end">${v.to>=today && n?`<span class="chip vac num">${esc(n===1?t("vacHomeLeft1"):t("vacHomeLeft").replace("{n}",n))}</span>`:""}</div></li>`; };
+  const body = all.length ? `${cur.length?`<ul class="rows vlist">${cur.map(row).join("")}</ul>`:""}${past.length?`<div class="group-label"><span>${esc(t("vacPastList"))}</span></div><ul class="rows vlist">${past.slice(0,12).map(row).join("")}</ul>`:""}`
+    : `<div class="empty"><p>${esc(t("vacNone"))}</p></div>`;
+  sheet(t("vacations"), `<div class="panel">${body}</div>`, `<span class="grow"></span><button type="button" class="btn" data-act="closeSheet">${esc(t("cancel"))}</button><button type="button" class="btn primary" data-act="newVacation">${I.plus}<span>${esc(t("newVacation"))}</span></button>`, async()=>null);
+}
+function vacationSheet(id, preset={}){
+  const v = id ? vacations().find(x=>x.id===id) : {from:preset.from||todayISO(), to:preset.to||preset.from||todayISO(), name:""};
+  if(!v) return;
+  const unticked=new Set();
+  const body=`<div class="grid2"><div class="field"><label for="v-from">${esc(t("vacFrom"))}</label><input id="v-from" name="from" type="date" value="${esc(v.from)}"></div>
+    <div class="field"><label for="v-to">${esc(t("vacTo"))}</label><input id="v-to" name="to" type="date" value="${esc(v.to)}"></div></div>
+    <div class="field"><label for="v-name">${esc(t("vacName"))}</label><input id="v-name" name="name" value="${esc(v.name||"")}" placeholder="${esc(t("vacNamePh"))}" autocomplete="off"></div>
+    <div class="field"><label>${esc(t("vacInRange"))}</label><div id="vac-pick">${vacPickHTML(v.from, v.to, unticked)}</div><span class="hint" id="vac-hint">${esc(t("vacInRangeHint"))}</span></div>
+    <div class="field" id="vac-act-f"><label for="v-act">${esc(t("vacAction"))}</label><select id="v-act" name="action">${opt("cancel",t("vacActCancel"),true)}${opt("delete",t("vacActDelete"))}</select>${S.settings.calendarSync?`<span class="hint">${esc(t("vacCalNote"))}</span>`:""}</div>`;
+  pendingDelete = id ? async()=>{
+    const back=[...S.sessions.values()].filter(s=>s.vacationId===id && s.status==="cancelled" && !isPast(s.date, s.time||"23:59")).sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+    const restore = back.length ? await ask(t("vacDelTitle"), t("vacDelMsg").replace("{n}",back.length), t("vacRestore"), {tone:"primary", cancelLabel:t("vacKeepCancelled")}) : false;
+    await saveSettings({vacations:vacations().filter(x=>x.id!==id)});
+    if(!restore){ toast(t("vacDeleted")); return; }
+    const r=await vacRestore(back);
+    toast(r.fail ? t("vacSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg) : t("vacRestored").replace("{n}",r.ok));
+  } : null;
+  sheet(id?t("editVacation"):t("newVacation"), body, foot(!!id), async (f, form)=>{
+    if(!f.from || !f.to) return t("vacNeedDates");
+    if(f.to<f.from) return t("vacBadRange");
+    const rec={...v, id:id||uid("v"), from:f.from, to:f.to, name:(f.name||"").trim(), updatedAt:new Date().toISOString()};
+    if(!id) rec.createdAt=rec.updatedAt;
+    await saveSettings({vacations:[...vacations().filter(x=>x.id!==rec.id), rec]});
+    const ids=new Set([...form.querySelectorAll('input[name="vs"]:checked')].map(x=>x.value));
+    const list=vacSessions(rec.from, rec.to).filter(s=>ids.has(s.id) && vacCanAct(s));
+    if(!list.length){ toast(t("vacSaved")); render(); return; }
+    const r=await vacApply(list, f.action, rec.id);
+    render();
+    if(r.fail){ toast(t("vacSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg)); return; }
+    toast(t(f.action==="delete"?"vacDoneDel":"vacDone").replace("{n}",r.ok));
+  }, form=>{
+    const upd=()=>{ document.getElementById("vac-pick").innerHTML=vacPickHTML(form.elements.from.value, form.elements.to.value, unticked); syncAct(); };
+    const syncAct=()=>{ const any=!!form.querySelector('input[name="vs"]:checked'); document.getElementById("vac-act-f").hidden=!any; };
+    for(const k of ["from","to"]) form.elements[k].addEventListener("change",()=>{ if(k==="from" && form.elements.to.value && form.elements.to.value<form.elements.from.value) form.elements.to.value=form.elements.from.value; upd(); });
+    form.addEventListener("change",ev=>{ if(ev.target.name!=="vs") return; const sid=ev.target.value, priv=S.sessions.get(sid)?.kind==="private";
+      if(priv){ if(ev.target.checked) unticked.add("+"+sid); else unticked.delete("+"+sid); } else { if(ev.target.checked) unticked.delete(sid); else unticked.add(sid); }
+      syncAct(); });
+    syncAct();
+  });
+}
+/* Saving a session on a vacation day asks first. Returns true to go on. */
+async function askVacation(rec, prev){
+  if(rec.status!=="scheduled" || (prev && prev.date===rec.date && prev.status===rec.status)) return true;
+  const v=vacOn(rec.date); if(!v) return true;
+  return await ask(t("vacWarnTitle"), t("vacWarnMsg").replace("{date}",fmtDate(rec.date,{weekday:"long",day:"numeric",month:"long"})).replace("{name}",v.name?`"${v.name}" `:"").replace("{range}",vacRange(v)), t("vacWarnGo"));
+}
+function vacHomeHTML(){
+  const today=todayISO(), soon=addDays(today,21);
+  const v=vacations().find(x=>x.to>=today && x.from<=soon); if(!v) return "";
+  const left=vacSessions(v.from<today?today:v.from, v.to).filter(vacCanAct).length;
+  const d=Math.round((new Date(v.from+"T12:00")-new Date(today+"T12:00"))/864e5);
+  const head = v.from<=today ? t("vacHomeNow").replace("{to}",fmtDate(v.to,{weekday:"long",day:"numeric",month:"long"})) : (d===1?t("vacHomeTomorrow"):t("vacHomeSoon").replace("{d}",d));
+  return `<section class="panel vac-panel"><div class="panel-head"><h2>${esc(head)}</h2><span class="meta num">${esc(vacLabel(v))}</span></div>
+    <div class="vac-strip"><span>${esc(left===1?t("vacHomeLeft1"):left?t("vacHomeLeft").replace("{n}",left):t("vacHomeClear"))}</span><span class="grow"></span><button class="btn small ${left?"primary":""}" data-act="editVacation" data-id="${esc(v.id)}">${esc(left?t("vacHandle"):t("vacOpen"))}</button></div></section>`;
 }
 
 /* ---------- Calendar -> app: read the calendar and apply moves and deletions to linked sessions.
@@ -2639,6 +2835,9 @@ document.addEventListener("click", async e=>{
   else if(a==="calDay"){ ui.calMode="day"; ui.calDate=el.dataset.date; render(); }
   else if(a==="editSession"){ const x=S.sessions.get(el.dataset.id); if(x?.kind==="private") privateSheet(el.dataset.id); else sessionSheet(el.dataset.id); }
   else if(a==="newPrivate") privateSheet(null,{date:el.dataset.date, time:el.dataset.time});
+  else if(a==="openVacations") vacationsSheet();
+  else if(a==="newVacation") vacationSheet(null,{from:ui.view==="sessions" && ui.calDate && ui.calDate>todayISO() ? ui.calDate : undefined});
+  else if(a==="editVacation") vacationSheet(el.dataset.id);
   else if(a==="newPayment") paymentSheet(null,{clientId:el.dataset.client, amount:el.dataset.amount});
   else if(a==="editPayment") paymentSheet(el.dataset.id);
   else if(a==="markDone"){ const s=S.sessions.get(el.dataset.id); if(s && await put("sessions",{...s,status:"done",updatedAt:new Date().toISOString()})) toast(t("saved")); }
