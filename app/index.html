@@ -217,6 +217,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .rlabels span{flex:1 1 0;min-width:0;text-align:center;font-size:.72rem;color:var(--muted);overflow:hidden;white-space:nowrap}
 .rtable-wrap{overflow-x:auto}
 .rtable{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
+.rtable.mtable{min-width:0}
 .rtable th,.rtable td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
 .rtable th{color:var(--muted);font-size:.8rem;font-weight:700;background:var(--surface-2)}
 .rtable th:first-child,.rtable td:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--surface);z-index:1;max-width:180px;overflow:hidden;text-overflow:ellipsis}
@@ -281,6 +282,10 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .askbox{position:fixed;inset:0;background:rgba(10,20,18,.5);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px}
 .askbox .sheet{width:min(420px,100%);border-radius:14px}
 .askbox p{margin:0;line-height:1.5;white-space:pre-line}
+.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.method-grid .btn{justify-content:center;min-height:44px}
+.mbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px}
+.mbar i{display:block;height:100%;background:var(--good);border-radius:99px}
 .x{border:0;background:none;cursor:pointer;font-size:1.4rem;line-height:1;color:var(--muted);padding:4px 8px}
 /* Free slots */
 .slots{display:flex;flex-wrap:wrap;gap:6px}
@@ -476,6 +481,7 @@ const T = {
   repFee:"מחיר", repPaidCol:"שולם", repYes:"כן", repNo:"לא",
   searchSessions:"חיפוש לפי שם, אירוע או הערה", searchPayments:"חיפוש לפי שם, קבלה או הערה", dateFrom:"מתאריך", dateTo:"עד תאריך",
   payFilter:"מצב תשלום", payAny:"כל מצב תשלום", payUnpaid:"לא שולמו", payPaid:"שולמו", clearFilters:"ניקוי סינון",
+  payHow:"איך שולם?", payHowMsg:"{who} · {amt}", payHowKept:"לא סומן כשולם.", paidVia:"שולם · {m}", payMethodFilter:"אמצעי תשלום", payAnyMethod:"כל האמצעים", byMethod:"לפי אמצעי תשלום", repByMethodTitle:"התקבל לפי אמצעי תשלום", repShare:"חלק", payCountCol:"תשלומים", payMethodShared:"התשלום הזה כולל עוד {n} פגישות. שינוי אמצעי התשלום יחול על כולן.",
   foundSessions:"{n} פגישות", foundBilled:"לחיוב {amt}", foundOwed:"לא שולם {amt}", foundPayments:"{n} תשלומים · סה״כ {amt}", noFound:"לא נמצאו תוצאות לסינון הזה.",
   segActive:"פעילים", segOwing:"עם חוב", segArchive:"ארכיון",
   noArchived:"אין לקוחות בארכיון. לקוח/ה שסיימו טיפול אפשר להעביר לארכיון מהכרטיס שלהם.",
@@ -614,6 +620,7 @@ const T = {
   repFee:"Fee", repPaidCol:"Paid", repYes:"Yes", repNo:"No",
   searchSessions:"Search by name, event or note", searchPayments:"Search by name, receipt or note", dateFrom:"From", dateTo:"To",
   payFilter:"Payment", payAny:"Any payment status", payUnpaid:"Unpaid", payPaid:"Paid", clearFilters:"Clear filters",
+  payHow:"How was it paid?", payHowMsg:"{who} · {amt}", payHowKept:"Not marked paid.", paidVia:"Paid · {m}", payMethodFilter:"Method", payAnyMethod:"Any method", byMethod:"By method", repByMethodTitle:"Received by payment method", repShare:"Share", payCountCol:"Payments", payMethodShared:"This payment also covers {n} other sessions. Changing the method changes it for all of them.",
   foundSessions:"{n} sessions", foundBilled:"billed {amt}", foundOwed:"unpaid {amt}", foundPayments:"{n} payments · total {amt}", noFound:"Nothing matches these filters.",
   segActive:"Active", segOwing:"Owing", segArchive:"Archive",
   noArchived:"No archived clients. When a client finishes therapy, you can archive them from their page.",
@@ -1268,7 +1275,7 @@ const S = { mode:"loading", slow:false, clients:new Map(), sessions:new Map(), p
   settings:{defaultFee:350, defaultDuration:50, zoomPersonalLink:"", zoomPersonalPasscode:"", calendarId:"9d2b4cfb68c7d4663d3b72c287c46951dda0fec04cc6b470d13782f07e422ef4@group.calendar.google.com", clinicAddress:"מלצ'ט 35, תל אביב", calendarSync:false, zoomAuto:true} };
 const R = {}; // db refs
 const ui = { view:"overview", clientId:null, sessFilter:"upcoming", q:"", cseg:"active",
-  sq:"", sFrom:"", sTo:"", sPay:"any", pq:"", pFrom:"", pTo:"", msMonth:null,
+  sq:"", sFrom:"", sTo:"", sPay:"any", pq:"", pFrom:"", pTo:"", pMethod:"", msMonth:null,
   rep:{preset:"thisYear", from:"", to:"", clientId:"", group:"month"},
   calMode:(()=>{ if(window.innerWidth<720) return "month"; try{ const m=localStorage.getItem("calMode"); if(m) return m; }catch{} return "week"; })(), calDate:null };
 
@@ -1422,7 +1429,7 @@ function sessionRow(s, L, opts={}){
   if(s.status==="scheduled" && past) end += `<button class="btn small primary" data-act="markDone" data-id="${esc(s.id)}">✓ ${esc(t("markDone"))}</button>`;
   else if(s.status==="cancelled" && s.vacationId) end += `<span class="chip vac">${esc(t("vacCancelledChip"))}</span>`;
   else if(s.status!=="scheduled") end += `<span class="chip ${s.status==="done"?"accent":"muted"}">${esc(t(s.status))}</span>`;
-  if(s.status!=="cancelled") end += `<label class="paybox ${s.paid===true?"on":isCharged(s)?"owed":""}" data-act="togglePaid" data-id="${esc(s.id)}"><input type="checkbox" tabindex="-1" ${s.paid===true?"checked":""}><span>${esc(t("paidBox"))}</span></label>`;
+  if(s.status!=="cancelled") end += `<label class="paybox ${s.paid===true?"on":isCharged(s)?"owed":""}" data-act="togglePaid" data-id="${esc(s.id)}"><input type="checkbox" tabindex="-1" ${s.paid===true?"checked":""}><span>${esc(payMethodOf(s)?t("paidVia").replace("{m}",t(payMethodOf(s))):t("paidBox"))}</span></label>`;
   if(zoom && s.status==="scheduled") end += `<button class="btn small" data-act="copyInvite" data-id="${esc(s.id)}">${esc(t("copyInvite"))}</button><a class="btn small" href="${esc(zoom)}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`;
   if(cal) end += `<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`;
   else if(s.calendarEventId) end += `<span class="chip accent">${esc(t("inCalendar"))}</span>`;
@@ -1468,7 +1475,8 @@ function monthStats(ym, L){
     if(isCharged(s)){ const fee=num(s.fee); o.billed+=fee; if(s.paid!==true) o.owed+=fee; if(s.status==="late_cancel") o.late++; else o.held++; }
     else if(s.status==="scheduled") o.left++;
   }
-  o.received=[...S.payments.values()].filter(p=>(p.date||"").startsWith(ym)).reduce((a,p)=>a+num(p.amount),0);
+  const mp=[...S.payments.values()].filter(p=>(p.date||"").startsWith(ym));
+  o.received=mp.reduce((a,p)=>a+num(p.amount),0); o.methods=byMethod(mp);
   o.pct=o.billed?Math.round((o.billed-o.owed)/o.billed*100):0;
   return o;
 }
@@ -1481,7 +1489,7 @@ function monthSummaryHTML(L, owedAll){
     <div class="navbtns"><button class="btn small" data-act="msNav" data-dir="-1" aria-label="prev">${prev}</button>${ym!==cur?`<button class="btn small" data-act="msNav" data-dir="0">${esc(t("today"))}</button>`:""}<button class="btn small" data-act="msNav" data-dir="1" aria-label="next">${next}</button></div></div>
     <div class="kpis">
       ${kpi(t("msHeld"), M.held, "", M.late?t("msLate").replace("{n}",M.late):"")}
-      ${kpi(t("msReceived"), money(M.received), "good")}
+      ${kpi(t("msReceived"), money(M.received), "good", M.methods.slice(0,3).map(x=>`${t(x.method)} ${money(x.amount)}`).join(" · "))}
       ${kpi(t("msOwed"), money(M.owed), M.owed>0.5?"owed":"", M.billed?t("msBilled").replace("{amt}",money(M.billed)).replace("{p}",M.pct):"")}
       ${kpi(t("owedTotal"), money(owedAll), owedAll>0.5?"owed":"", t("msAllDebt"))}
     </div>
@@ -1665,7 +1673,7 @@ function viewSessions(L){
   const seg=["upcoming","past","all"].map(k=>`<button data-act="sessFilter" data-f="${k}" aria-pressed="${f===k}">${esc(t("filter"+k[0].toUpperCase()+k.slice(1)))}</button>`).join("");
   return `${head}
   <div class="filters"><div class="seg" role="group">${seg}</div>
-    <div class="field wide"><label for="sf-pay">${esc(t("payFilter"))}</label><select id="sf-pay">${["any","unpaid","paid"].map(k=>opt(k,t("pay"+k[0].toUpperCase()+k.slice(1)),ui.sPay===k)).join("")}</select></div>
+    <div class="field wide"><label for="sf-pay">${esc(t("payFilter"))}</label><select id="sf-pay">${["any","unpaid","paid"].map(k=>opt(k,t("pay"+k[0].toUpperCase()+k.slice(1)),ui.sPay===k)).join("")}<optgroup label="${esc(t("byMethod"))}">${METHODS.map(m=>opt("paid:"+m,t("paidVia").replace("{m}",t(m)),ui.sPay==="paid:"+m)).join("")}</optgroup></select></div>
     <div class="field"><label for="sf-from">${esc(t("dateFrom"))}</label><input id="sf-from" type="date" value="${esc(ui.sFrom)}"></div>
     <div class="field"><label for="sf-to">${esc(t("dateTo"))}</label><input id="sf-to" type="date" value="${esc(ui.sTo)}"></div></div>
   <div id="sess-list">${sessListHTML(L)}</div>`;
@@ -1678,6 +1686,7 @@ function sessFiltered(L){
   if(f==="past") list=list.filter(s=>s.date<today || s.status!=="scheduled");
   if(ui.sPay==="unpaid") list=list.filter(s=>L.get(s.clientId)?.perSession.get(s.id)==="unpaid");
   if(ui.sPay==="paid") list=list.filter(s=>s.kind!=="private" && s.paid===true && s.status!=="cancelled");
+  if(ui.sPay.startsWith("paid:")){ const m=ui.sPay.slice(5); list=list.filter(s=>s.kind!=="private" && s.status!=="cancelled" && (payMethodOf(s)||(s.paid===true?"other":""))===m); }
   if(ui.sFrom) list=list.filter(s=>(s.date||"")>=ui.sFrom);
   if(ui.sTo) list=list.filter(s=>(s.date||"")<=ui.sTo);
   if(q) list=list.filter(s=>{ const c=S.clients.get(s.clientId); return textHit(q, sessName(s), s.calTitle, s.notes, s.location, s.date, s.date&&fmtDate(s.date,{day:"numeric",month:"long",year:"numeric"})) || phoneHit(q, c?.phone); });
@@ -1706,19 +1715,27 @@ function viewPayments(){
   return `${top(t("payments"), "", addBtn("newPayment",t("newPayment")))}${banner()}
   <div class="filters"><div class="search-box">${I.search}<input class="search" id="pay-search" type="search" placeholder="${esc(t("searchPayments"))}" value="${esc(ui.pq)}" autocomplete="off"></div>
     <div class="field"><label for="pf-from">${esc(t("dateFrom"))}</label><input id="pf-from" type="date" value="${esc(ui.pFrom)}"></div>
-    <div class="field"><label for="pf-to">${esc(t("dateTo"))}</label><input id="pf-to" type="date" value="${esc(ui.pTo)}"></div></div>
+    <div class="field"><label for="pf-to">${esc(t("dateTo"))}</label><input id="pf-to" type="date" value="${esc(ui.pTo)}"></div>
+    <div class="field wide"><label for="pf-method">${esc(t("payMethodFilter"))}</label><select id="pf-method">${opt("",t("payAnyMethod"),!ui.pMethod)}${METHODS.map(m=>opt(m,t(m),ui.pMethod===m)).join("")}</select></div></div>
   <div id="pay-list">${payListHTML()}</div>`;
+}
+/* Money received, summed per payment method, largest first. A payment saved without a method counts as "other". */
+function byMethod(pays){
+  const m=new Map(); for(const p of pays){ const k=METHODS.includes(p.method)?p.method:"other"; const x=m.get(k)||{method:k,amount:0,count:0}; x.amount+=num(p.amount); x.count++; m.set(k,x); }
+  return [...m.values()].filter(x=>x.amount>0||x.count).sort((a,b)=>b.amount-a.amount);
 }
 /* Payments list: search by client name, receipt number, note or method, within an optional date range. */
 function payListHTML(){
-  const q=ui.pq.trim(), on=!!(q||ui.pFrom||ui.pTo);
+  const q=ui.pq.trim(), on=!!(q||ui.pFrom||ui.pTo||ui.pMethod);
   let list=[...S.payments.values()];
   if(ui.pFrom) list=list.filter(p=>(p.date||"")>=ui.pFrom);
   if(ui.pTo) list=list.filter(p=>(p.date||"")<=ui.pTo);
+  if(ui.pMethod) list=list.filter(p=>(p.method||"other")===ui.pMethod);
   if(q) list=list.filter(p=>textHit(q, clientName(p.clientId), p.receipt, p.note, t(p.method||"other")));
   list.sort((a,b)=>a.date<b.date?1:-1);
+  const split=ui.pMethod?"":byMethod(list).map(x=>`<span class="num">${esc(t(x.method))} ${money(x.amount)}</span>`).join("");
   const groups=new Map(); for(const p of list){ const k=(p.date||"").slice(0,7); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); }
-  const found=on?`<div class="found"><b class="num">${esc(t("foundPayments").replace("{n}",list.length).replace("{amt}",money(list.reduce((a,p)=>a+num(p.amount),0))))}</b><button class="btn small ghost" data-act="clearPayFilters">${esc(t("clearFilters"))}</button></div>`:"";
+  const found=on?`<div class="found"><b class="num">${esc(t("foundPayments").replace("{n}",list.length).replace("{amt}",money(list.reduce((a,p)=>a+num(p.amount),0))))}</b>${split}<button class="btn small ghost" data-act="clearPayFilters">${esc(t("clearFilters"))}</button></div>`:"";
   return `${found}<section class="panel">${list.length?[...groups].map(([ym,arr])=>`<div class="group-label"><span>${esc(fmtMonth(ym))}</span><span class="num">${esc(t("monthTotal"))} ${money(arr.reduce((a,p)=>a+num(p.amount),0))}</span></div><ul class="rows">${arr.map(p=>paymentRow(p)).join("")}</ul>`).join("")
     :on?`<div class="empty"><p>${esc(t("noFound"))}</p></div>`
     :`<div class="empty"><p>${esc(S.clients.size?t("noPayments"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
@@ -1815,6 +1832,13 @@ function repChart(list){
   return `<section class="panel"><div class="panel-head"><h2>${esc(t("repChart"))}</h2><span class="meta num">${esc(t("repTotal"))} ${money(list.reduce((a,r)=>a+r.received,0))}</span></div>
     <div class="rchart"><div class="rbars">${bars}</div><div class="rlabels">${labels}</div></div></section>`;
 }
+function repMethods(D){
+  const rows=byMethod(D.payments); if(!rows.length) return "";
+  const tot=rows.reduce((a,x)=>a+x.amount,0)||1;
+  return `<section class="panel"><div class="panel-head"><h2>${esc(t("repByMethodTitle"))}</h2><span class="meta num">${esc(t("repTotal"))} ${money(D.tot.received)}</span></div>
+    <div class="rtable-wrap"><table class="rtable mtable"><thead><tr><th>${esc(t("method"))}</th><th>${esc(t("payCountCol"))}</th><th>${esc(t("repReceived"))}</th><th>${esc(t("repShare"))}</th></tr></thead>
+    <tbody>${rows.map(x=>{ const pc=Math.round(x.amount/tot*100); return `<tr class="click" data-act="repMethodOpen" data-m="${esc(x.method)}"><td>${esc(t(x.method))}</td><td class="num">${x.count}</td><td class="num">${money(x.amount)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="mbar" style="flex:1"><i style="width:${pc}%"></i></div><span class="num">${pc}%</span></div></td></tr>`; }).join("")}</tbody></table></div></section>`;
+}
 function viewReports(){
   const D=repData(), r=ui.rep, T0=D.tot, g=r.group;
   const presetOpts=REP_PRESETS.map(p=>opt(p,t("rep"+p[0].toUpperCase()+p.slice(1)),r.preset===p)).join("");
@@ -1844,6 +1868,7 @@ function viewReports(){
     ${kpi(r.clientId?t("repAvg"):t("repClientsSeen"), r.clientId?money(T0.charged?T0.billed/T0.charged:0):T0.clients.size)}
   </div>
   ${repChart(D.list)}
+  ${repMethods(D)}
   <section class="panel"><div class="panel-head"><h2>${esc(t("repBreakdown"))}</h2>${T0.upcoming?`<span class="meta num">${esc(t("repUpcoming"))}: ${T0.upcoming}</span>`:""}</div>
     ${empty?`<div class="empty"><p>${esc(t("repNoData"))}</p></div>`:`<div class="rtable-wrap"><table class="rtable">
       <thead><tr><th>${esc(t("repBy"+g[0].toUpperCase()+g.slice(1)))}</th><th>${esc(t("repHeld"))}</th><th>${esc(t("repLate"))}</th><th>${esc(t("repCancelled"))}</th><th>${esc(t("repBilled"))}</th><th>${esc(t("repReceived"))}</th><th>${esc(t("repOwedPeriod"))}</th></tr></thead>
@@ -1861,6 +1886,7 @@ async function exportReport(){
     [t("repReceived"),D.tot.received],[t("repBilled"),D.tot.billed],[t("repOwedPeriod"),D.tot.owed],[t("repOwedNow"),D.owedNow],
     [t("repHeld"),D.tot.held],[t("repLate"),D.tot.late],[t("repCancelled"),D.tot.cancelled],[t("repUpcoming"),D.tot.upcoming],
     [t("repClientsSeen"),D.tot.clients.size],[t("repAvg"),D.tot.charged?Math.round(D.tot.billed/D.tot.charged):0],
+    ...byMethod(D.payments).map(x=>[`${t("repReceived")} · ${t(x.method)}`, x.amount]),
     [t("repGenerated"),day(todayISO())]];
   const head=[t("repBy"+g[0].toUpperCase()+g.slice(1)),t("repHeld"),t("repLate"),t("repCancelled"),t("repBilled"),t("repReceived"),t("repOwedPeriod")];
   const line=x=>[x.label,x.held,x.late,x.cancelled,x.billed,x.received,x.owed];
@@ -2024,6 +2050,25 @@ function ask(title, msg, okLabel, opts={}){
     setTimeout(()=>box.querySelector('[data-ask="0"]').focus(),30);
   });
 }
+/* "How was it paid?": one tap on a method marks the session paid. The last method used comes first. */
+const methodsOrdered = () => { const last=S.settings.lastMethod; return last && METHODS.includes(last) ? [last, ...METHODS.filter(m=>m!==last)] : METHODS; };
+const payMethodOf = s => (s && s.paid===true && s.paymentId && S.payments.get(s.paymentId)?.method) || "";
+function pickMethod(s){
+  return new Promise(res=>{
+    const prev=document.activeElement, box=document.createElement("div");
+    box.className="askbox";
+    const msg=t("payHowMsg").replace("{who}", `${sessName(s)} · ${fmtDate(s.date)}`).replace("{amt}", money(s.fee));
+    box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pm-t" aria-describedby="pm-m">
+      <div class="sheet-head"><h2 id="pm-t">${esc(t("payHow"))}</h2></div>
+      <div class="sheet-body"><p id="pm-m" class="num">${esc(msg)}</p><div class="method-grid">${methodsOrdered().map((m,i)=>`<button type="button" class="btn ${i===0?"primary":""}" data-m="${esc(m)}">${esc(t(m))}</button>`).join("")}</div></div>
+      <div class="sheet-foot"><span class="grow"></span><button type="button" class="btn" data-m="">${esc(t("cancel"))}</button></div></div>`;
+    const done=v=>{ if(askOpen!==done) return; askOpen=null; box.remove(); try{ prev&&prev.focus(); }catch{} res(v); };
+    box.addEventListener("click", e=>{ e.stopPropagation(); const b=e.target.closest("[data-m]"); if(b) done(b.dataset.m||null); else if(e.target===box) done(null); });
+    askOpen && askOpen(null); askOpen=done;
+    document.body.appendChild(box);
+    setTimeout(()=>box.querySelector(".method-grid .btn")?.focus(),30);
+  });
+}
 /* Overlap warning: checks the app's own sessions and private events (imported calendar events included), never cancelled ones or ones without a time. */
 const slotMin = (date,time) => Date.parse(date+"T"+time+":00Z")/60000;
 function overlapsWith(rows, ignoreIds=[]){
@@ -2094,6 +2139,8 @@ function sessionSheet(id, preset={}){
   const s = id ? S.sessions.get(id) : {clientId:preset.clientId||"", date:preset.date||todayISO(), time:preset.time||"", durationMin:num(preset.durationMin)||S.settings.defaultDuration, mode:preset.mode||cl?.mode||"in_person", fee:preset.fee ?? cl?.fee ?? S.settings.defaultFee, status:"scheduled", notes:preset.notes||"", zoomJoinUrl:preset.zoomJoinUrl||(cl?.mode==="remote"&&!zoomAutoOn()?S.settings.zoomPersonalLink:"")||"", calendarEventId:null, calendarLink:null};
   const series = id && s.seriesId ? seriesInfo(s) : null;
   let scope="one";
+  const curPay = s.paid===true && s.paymentId ? S.payments.get(s.paymentId) : null, others=(curPay?.sessionIds||[]).filter(x=>x!==id).length;
+  const sharedNote = others ? `<span class="hint" id="paymethod-shared" hidden>${esc(t("payMethodShared").replace("{n}",others))}</span>` : "";
   const body=`<div class="field"><label for="s-client">${esc(t("client"))}</label><select id="s-client" name="clientId">${clientOptions(s.clientId)}</select></div>
    <div class="grid3"><div class="field"><label for="s-date">${esc(t("date"))}</label><input id="s-date" name="date" type="date" value="${esc(s.date)}"></div>
    <div class="field"><label for="s-time">${esc(t("time"))}</label><input id="s-time" name="time" type="time" value="${esc(s.time)}"></div>
@@ -2107,7 +2154,8 @@ function sessionSheet(id, preset={}){
    <div class="field"><label for="s-fee">${esc(t("fee"))}</label><input id="s-fee" name="fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
    <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button>${safeUrl(s.zoomJoinUrl)?`<a class="btn small" href="${esc(safeUrl(s.zoomJoinUrl))}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`:""}</div>`:""}</div>
    <div class="field" id="status-f"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
-   <div id="paid-f" style="display:flex;flex-direction:column;gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem">${esc(t("paidHint"))}</span></div>
+   <div id="paid-f" style="display:flex;flex-direction:column;gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem">${esc(t("paidHint"))}</span>
+     <div class="field" id="paymethod-f" ${s.paid===true?"":"hidden"}><label for="s-paymethod">${esc(t("method"))}</label><select id="s-paymethod" name="payMethod">${methodsOrdered().map(m=>opt(m,t(m),m===(payMethodOf(s)||methodsOrdered()[0]))).join("")}</select>${sharedNote}</div></div>
    <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
    ${S.settings.calendarSync?"":`<div class="future">${esc(t("calendarSoon"))}</div>`}`;
   pendingDelete = id ? async()=>{
@@ -2132,14 +2180,21 @@ function sessionSheet(id, preset={}){
     if(out.error) return out.error;
     let final=out.rec; if(zo.note) out.note=zo.note;
     const wantPaid = f.paid==="on" && rec.status!=="cancelled";
-    if(wantPaid!==(s.paid===true)){ final = await markPaid({...final, paid:s.paid===true, paymentId:s.paymentId||null}, wantPaid); if(!final) return t("saveFail"); }
-    else if(wantPaid && s.paymentId && num(s.fee)!==num(rec.fee)){ const pp=S.payments.get(s.paymentId); if(pp && (pp.sessionIds||[]).length===1) await put("payments",{...pp, amount:num(rec.fee)}); }
+    if(wantPaid!==(s.paid===true)){ final = await markPaid({...final, paid:s.paid===true, paymentId:s.paymentId||null}, wantPaid, {method:f.payMethod}); if(!final) return t("saveFail"); }
+    else if(wantPaid && s.paymentId){ const pp=S.payments.get(s.paymentId); if(pp){ const patch={};
+      if(num(s.fee)!==num(rec.fee) && (pp.sessionIds||[]).length===1) patch.amount=num(rec.fee);
+      if(f.payMethod && f.payMethod!==pp.method) patch.method=f.payMethod;
+      if(Object.keys(patch).length) await put("payments",{...pp, ...patch, updatedAt:new Date().toISOString()});
+      if(patch.method && patch.method!==S.settings.lastMethod) saveSettings({lastMethod:patch.method}); } }
     if(!await put("sessions",final)) return t("saveFail");
     if(scope==="following" && series?.others.length){ const r=await applyToFollowing(s, final, series.others);
       toast(r.fail ? t("seriesSomeFailed").replace("{k}",r.fail).replace("{msg}",r.msg) : r.ok ? t("seriesUpdated").replace("{n}",r.ok) : (out.note||t("saved"))); }
     else toast(out.note||t("saved"));
   }, form=>{
     form.addEventListener("input",ev=>{ if(["date","time","durationMin","repeat","repeatCount","status"].includes(ev.target.name)) flow.ackConflict=flow.ackOverlap=false; if(["date","repeat","repeatCount","status"].includes(ev.target.name)){ flow.ackVac=false; flow.vacPick=null; } });
+    const pmUpd=()=>{ const on=form.elements.paid.checked && form.elements.status.value!=="cancelled"; document.getElementById("paymethod-f").hidden=!on;
+      const sh=document.getElementById("paymethod-shared"); if(sh) sh.hidden=form.elements.payMethod.value===(curPay?.method||""); };
+    for(const k of ["paid","status","payMethod"]) form.elements[k].addEventListener("change",pmUpd);
     if(series && form.elements.scope) form.elements.scope.addEventListener("change",()=>{ scope=form.elements.scope.value; document.getElementById("scope-hint").hidden=scope!=="following"; });
     if(!id){ /* Repeat: show the number of sessions and a one-line summary; a series starts as scheduled and unpaid. */
       const sum=document.getElementById("rep-sum");
@@ -2181,8 +2236,10 @@ async function markPaid(sess, paid, opts={}){
   if(paid){
     if(sess.paid===true) return sess;
     const pid=uid("p");
-    const pay={id:pid, clientId:sess.clientId, amount:num(sess.fee), date:todayISO(), method:S.settings.lastMethod||"bit", receipt:"", note:"", sessionIds:[sess.id], updatedAt:now};
+    const method=opts.method||S.settings.lastMethod||"bit";
+    const pay={id:pid, clientId:sess.clientId, amount:num(sess.fee), date:todayISO(), method, receipt:"", note:"", sessionIds:[sess.id], updatedAt:now};
     if(!await put("payments",pay)) return null;
+    if(method!==S.settings.lastMethod) saveSettings({lastMethod:method});
     return {...sess, paid:true, paymentId:pid, updatedAt:now};
   }
   if(sess.paid!==true) return sess;
@@ -3154,18 +3211,21 @@ document.addEventListener("click", async e=>{
   else if(a==="restoreOpen") restoreSheet();
   else if(a==="testConn"){ el.disabled=true; try{ await scheduler().connectGoogle(); toast(t("connOk")); }catch(err){ toast(calMsg(err)); } finally{ el.disabled=false; } }
   else if(a==="togglePaid"){ const s=S.sessions.get(el.dataset.id); if(!s || el.dataset.busy) return; el.dataset.busy="1";
-    try{ if(s.paid===true && !await askUnpay()) return;
-      const next=await markPaid(s, s.paid!==true); if(next && await put("sessions",next)) toast(t("saved")); }
+    try{ let method=null;
+      if(s.paid===true){ if(!await askUnpay()) return; }
+      else { method=await pickMethod(s); if(!method){ toast(t("payHowKept")); return; } }
+      const next=await markPaid(s, s.paid!==true, {method}); if(next && await put("sessions",next)) toast(t("saved")); }
     finally{ delete el.dataset.busy; } }
   else if(a==="briefSync"){ el.disabled=true; briefLastFail=0; await syncBriefs(true); el.disabled=false; }
   else if(a==="briefPreview"){ ui.briefPreview=!ui.briefPreview; render(); }
   else if(a==="pullCal"){ el.disabled=true; await pullFromCalendar(true); el.disabled=false; }
   else if(a==="repGroup"){ ui.rep.group=el.dataset.g; render(); }
+  else if(a==="repMethodOpen"){ const R=repRange(); ui.pFrom=R.from; ui.pTo=R.to; ui.pMethod=el.dataset.m; ui.pq=ui.rep.clientId?clientName(ui.rep.clientId):""; ui.view="payments"; render(); window.scrollTo(0,0); }
   else if(a==="repExport"){ el.disabled=true; try{ await exportReport(); }catch(err){ console.warn(err); toast(t("repExportFail")); } finally{ el.disabled=false; } }
   else if(a==="sessFilter"){ ui.sessFilter=el.dataset.f; render(); }
   else if(a==="clientSeg"){ ui.cseg=el.dataset.s; render(); }
   else if(a==="clearSessFilters"){ ui.sq=""; ui.sFrom=""; ui.sTo=""; ui.sPay="any"; render(); }
-  else if(a==="clearPayFilters"){ ui.pq=""; ui.pFrom=""; ui.pTo=""; render(); }
+  else if(a==="clearPayFilters"){ ui.pq=""; ui.pFrom=""; ui.pTo=""; ui.pMethod=""; render(); }
   else if(a==="msNav"){ const cur=ui.msMonth||todayISO().slice(0,7); const d=new Date(cur+"-15T12:00"); d.setMonth(d.getMonth()+ +el.dataset.dir); ui.msMonth=el.dataset.dir==="0"?null:isoDay(d).slice(0,7); if(ui.msMonth===todayISO().slice(0,7)) ui.msMonth=null; render(); }
   else if(a==="msReport"){ const ym=ui.msMonth||todayISO().slice(0,7); ui.rep={...ui.rep, preset:"custom", from:ym+"-01", to:isoDay(new Date(+ym.slice(0,4), +ym.slice(5,7), 0)), clientId:"", group:"client"}; ui.view="reports"; render(); window.scrollTo(0,0); }
   else if(a==="loadExamples"){ el.disabled=true; await loadExamples(); }
@@ -3191,6 +3251,7 @@ document.addEventListener("change", e=>{
   if(e.target.id==="rep-client"){ ui.rep.clientId=e.target.value; render(); }
   if(e.target.id==="sf-pay"){ ui.sPay=e.target.value; if(ui.sPay!=="any" && ui.sessFilter==="upcoming") ui.sessFilter="all"; render(); }
   if(e.target.id==="sf-from"||e.target.id==="sf-to"){ ui[e.target.id==="sf-from"?"sFrom":"sTo"]=e.target.value||""; if(ui.sessFilter==="upcoming") ui.sessFilter="all"; render(); }
+  if(e.target.id==="pf-method"){ ui.pMethod=e.target.value; render(); }
   if(e.target.id==="pf-from"||e.target.id==="pf-to"){ ui[e.target.id==="pf-from"?"pFrom":"pTo"]=e.target.value||""; render(); }
 });
 document.addEventListener("submit", e=>{
