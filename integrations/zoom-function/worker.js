@@ -8,7 +8,8 @@
  *
  * Secrets (set with `wrangler secret put`, never in code or chat):
  *   ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET   from a Zoom "Server-to-Server OAuth" app
- *   ALLOWED_EMAIL                                         Merav's Google address
+ *   ALLOWED_EMAIL                                         Merav's Google address (several allowed, comma-separated;
+ *                                                         the first one is the default sign-in hint)
  *   ALLOWED_ORIGIN                                        the app's web address, e.g. https://activemediainc.github.io
  *   For the passkey unlock (optional):
  *   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET                the app's Google "Web application" client
@@ -32,13 +33,17 @@ async function zoomToken(env) {
   return cached.token;
 }
 
+/** The Google addresses allowed in: ALLOWED_EMAIL, comma-separated, lower case. */
+const allowedEmails = (env) => String(env.ALLOWED_EMAIL || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+const isAllowed = (env, email) => !!email && allowedEmails(env).includes(String(email).toLowerCase());
+
 async function isMerav(req, env) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) return false;
   const r = await fetch(`https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(t)}`);
   if (!r.ok) return false;
   const info = await r.json();
-  return info.email && info.email_verified !== 'false' && info.email.toLowerCase() === env.ALLOWED_EMAIL.toLowerCase();
+  return isAllowed(env, info.email) && info.email_verified !== 'false';
 }
 
 const meetingBody = (b) => ({
@@ -98,7 +103,7 @@ export default {
  *
  * How it stays safe without a database:
  *  - Google sign-in uses the normal server-side code flow; the client secret stays here.
- *    Only ALLOWED_EMAIL is accepted.
+ *    Only the ALLOWED_EMAIL addresses are accepted.
  *  - The Google refresh token never reaches the browser in readable form. It is sealed
  *    (AES-GCM, key from VAULT_KEY) together with the passkey's public key into a "vault"
  *    that the app keeps on the device.
@@ -205,7 +210,7 @@ async function handleAuth(req, env, url, json) {
   const toGoogle = async (consent, hint) => {
     const q = new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', scope: SCOPES,
-      access_type: 'offline', include_granted_scopes: 'true', login_hint: hint || env.ALLOWED_EMAIL,
+      access_type: 'offline', include_granted_scopes: 'true', login_hint: hint || allowedEmails(env)[0] || '',
       state: await seal(env, 'state', { exp: Date.now() + 10 * 60 * 1000, consent }),
     });
     if (consent) q.set('prompt', 'consent'); // Google only hands out a refresh token with consent
@@ -221,7 +226,7 @@ async function handleAuth(req, env, url, json) {
     const t = await googleToken(env, { grant_type: 'authorization_code', code: url.searchParams.get('code') || '', redirect_uri: redirectUri });
     if (!t.ok) return back('auth_error=google');
     const email = idEmail(t.body.id_token || '');
-    if (email.toLowerCase() !== env.ALLOWED_EMAIL.toLowerCase()) {
+    if (!isAllowed(env, email)) {
       revoke(t.body.refresh_token || t.body.access_token);
       return back('auth_error=wrong_account');
     }
@@ -312,7 +317,7 @@ async function vapid(env) {
 async function vapidAuth(env, endpoint) {
   const v = await vapid(env);
   const enc = (o) => b64u(te.encode(JSON.stringify(o)));
-  const unsigned = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.APP_URL || env.ALLOWED_ORIGIN || 'mailto:' + env.ALLOWED_EMAIL });
+  const unsigned = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.APP_URL || env.ALLOWED_ORIGIN || 'mailto:' + allowedEmails(env)[0] });
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, te.encode(unsigned));
   return `vapid t=${unsigned}.${b64u(sig)}, k=${v.publicKey}`;
 }

@@ -45,13 +45,13 @@ function decrypt(dev, body) { // RFC 8291 receiver side
 // 2. Full flow against a fake KV and a fake push service.
 const kv = new Map();
 const env = { PUSH: { get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => { kv.set(k, v); } },
-  ALLOWED_EMAIL: 'merav@example.com', ALLOWED_ORIGIN: 'https://app.example', APP_URL: 'https://app.example/clinic/' };
+  ALLOWED_EMAIL: 'Merav@example.com, roy@example.com', ALLOWED_ORIGIN: 'https://app.example', APP_URL: 'https://app.example/clinic/' };
 const pushed = []; let pushStatus = 201;
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
   if (u.startsWith('https://www.googleapis.com/oauth2/v3/tokeninfo')) {
-    const ok = u.includes('access_token=good');
-    return new Response(JSON.stringify(ok ? { email: 'merav@example.com', email_verified: 'true' } : {}), { status: ok ? 200 : 400 });
+    const who = { good: 'merav@example.com', roy: 'ROY@example.com', other: 'someone@example.com' }[new URL(u).searchParams.get('access_token')];
+    return new Response(JSON.stringify(who ? { email: who, email_verified: 'true' } : {}), { status: who ? 200 : 400 });
   }
   if (u.startsWith('https://push.example/')) { pushed.push({ url: u, headers: o.headers, body: o.body }); return new Response('', { status: pushStatus }); }
   throw new Error('unexpected fetch ' + u);
@@ -68,6 +68,12 @@ assert.equal((await call('GET', '/push/key')).body.publicKey, k.body.publicKey, 
 const dev = device();
 const subscription = { endpoint: 'https://push.example/abc', keys: dev.keys };
 assert.equal((await call('POST', '/push/subscribe', { subscription }, 'bad')).status, 403, 'needs Merav');
+assert.equal((await call('POST', '/push/subscribe', { subscription }, 'other')).status, 403, 'an address not on the list is refused');
+{
+  const r = await call('POST', '/push/subscribe', { subscription: { endpoint: 'https://push.example/roy', keys: device().keys } }, 'roy');
+  assert.equal(r.status, 200, 'second address on the list is accepted');
+  assert.equal((await call('POST', '/push/unsubscribe', {}, r.body.device + '.' + r.body.key)).status, 200);
+}
 const s = await call('POST', '/push/subscribe', { subscription, label: 'iPhone' }, 'good');
 assert.equal(s.status, 200); const devAuth = s.body.device + '.' + s.body.key;
 assert.equal((await call('PUT', '/push/schedule', { items: [] }, s.body.device + '.wrong')).status, 401, 'device key checked');
