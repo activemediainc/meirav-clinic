@@ -206,6 +206,7 @@
     if (hasToken() && navigator.onLine) { lastError = ''; await sync(); }
     const unsaved = !hasToken() || !navigator.onLine || !!lastError;
     if (unsaved && Object.keys(book.recs).length && !confirm(tr('לא הצלחתי לשמור עכשיו בדרייב. שינויים שעוד לא נשמרו יימחקו. להתנתק בכל זאת?', "Couldn't save to Drive just now. Changes that aren't saved yet will be lost. Log out anyway?"))) return;
+    await push.disable().catch(() => {});
     signOut();
     for (const k of [LS.book, LS.fileId, LS.synced, LS.email, LS.declined]) lsSet(k, null);
     location.reload();
@@ -426,7 +427,82 @@
       return null;
     },
   };
-  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, bulkWrite, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml };
+  /* ------------------------------------------------------------ Notifications (Web Push through the helper worker)
+   * The app builds the list of upcoming notifications; this part switches the device on or off and uploads the list.
+   * Each device gets its own key from the worker when it is switched on (with Google sign-in), and uses it after that,
+   * so the list stays up to date even when the hourly Google token has expired. */
+  const PK = { dev: 'clinic.push.device', hash: 'clinic.push.hash', srv: 'clinic.push.server' };
+  const pushDev = () => { try { return JSON.parse(lsGet(PK.dev) || 'null'); } catch { return null; } };
+  const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let keyP = null;
+  const pushKey = () => (keyP ||= (WORKER ? fetch(WORKER + '/push/key', { cache: 'no-store' }).then((r) => r.json()) : Promise.resolve({ enabled: false }))
+    .then((j) => { lsSet(PK.srv, j.enabled ? '1' : '0'); return j; })
+    .catch(() => { keyP = null; return { enabled: lsGet(PK.srv) === '1', offline: true }; }));
+  async function pushCall(path, body, auth) {
+    const r = await fetch(WORKER + path, { method: path === '/push/schedule' ? 'PUT' : 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== '/push/subscribe') { lsSet(PK.dev, null); lsSet(PK.hash, null); }
+    if (!r.ok) { const e = new Error(j.error || 'error ' + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  const push = {
+    /** 'ok' | 'unsupported' | 'ios_install' (iPhone: add to Home Screen first) | 'no_server' | 'denied' */
+    async state() {
+      if (!WORKER) return 'no_server';
+      if (isIOS() && !installed()) return 'ios_install';
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+      if (!(await pushKey()).enabled) return 'no_server';
+      if (Notification.permission === 'denied') return 'denied';
+      return 'ok';
+    },
+    serverKnown: () => lsGet(PK.srv) === '1',
+    on: () => !!pushDev() && 'Notification' in window && Notification.permission === 'granted',
+    /** Must be called from a click (the browser asks for permission). */
+    async enable() {
+      if (!hasToken()) { const e = new Error(tr('צריך להיות מחוברת לגוגל כדי להפעיל התראות.', 'Sign in to Google to turn on notifications.')); e.code = 'needs_reauth'; throw e; }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { const e = new Error(tr('ההתראות לא אושרו בדפדפן.', 'Notifications were not allowed.')); e.code = 'denied'; throw e; }
+      const k = await pushKey();
+      if (!k.enabled || !k.publicKey) { const e = new Error(tr('השרת עוד לא הוגדר להתראות.', 'The server is not set up for notifications yet.')); e.code = 'no_server'; throw e; }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      const want = b64u(unb64u(k.publicKey));
+      if (sub && sub.options?.applicationServerKey && b64u(sub.options.applicationServerKey) !== want) { await sub.unsubscribe(); sub = null; }
+      sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(k.publicKey) });
+      const label = isIOS() ? 'iPhone/iPad' : /Android/.test(navigator.userAgent) ? 'Android' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'device';
+      const r = await pushCall('/push/subscribe', { subscription: sub.toJSON(), label }, token.access_token);
+      lsSet(PK.dev, JSON.stringify({ id: r.device, key: r.key, endpoint: sub.endpoint }));
+      lsSet(PK.hash, null);
+    },
+    async disable() {
+      const d = pushDev();
+      lsSet(PK.dev, null); lsSet(PK.hash, null);
+      try { const reg = await navigator.serviceWorker?.getRegistration(); const sub = await reg?.pushManager?.getSubscription(); await sub?.unsubscribe(); } catch {}
+      if (d) await pushCall('/push/unsubscribe', {}, d.id + '.' + d.key).catch(() => {});
+    },
+    async test(msg) { const d = pushDev(); if (!d) throw new Error('off'); return pushCall('/push/test', msg, d.id + '.' + d.key); },
+    /** Replace the list of upcoming notifications. `hash` lets the app skip an upload that would change nothing. */
+    async upload(items, hash) {
+      const d = pushDev(); if (!d || !navigator.onLine) return false;
+      if (hash && lsGet(PK.hash) === hash) return false;
+      await pushCall('/push/schedule', { items }, d.id + '.' + d.key);
+      if (hash) lsSet(PK.hash, hash);
+      return true;
+    },
+    /** The browser can drop a subscription (cleared site data, permission taken back). Forget it here too. */
+    async check() {
+      const d = pushDev(); if (!d) return;
+      try {
+        const reg = await navigator.serviceWorker?.ready; const sub = await reg?.pushManager?.getSubscription();
+        if (!sub || sub.endpoint !== d.endpoint || Notification.permission !== 'granted') await push.disable();
+      } catch {}
+    },
+  };
+  if (WORKER) { pushKey(); setTimeout(() => push.check(), 3000); }
+
+  window.clinicStandalone = { signIn, signOut, logOut, sync, hasToken, bulkWrite, zoomReady: () => !!CFG.zoomFunctionUrl, patchTexts, settingsHtml, push };
   function patchTexts(T) {
     Object.assign(T.he, {
       h_connect_calendar: 'צריך להתחבר לגוגל (הכפתור בראש המסך) כדי לסנכרן עם היומן.',
