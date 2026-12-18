@@ -3,6 +3,8 @@
  *  1. /meetings  creates/updates/deletes one Zoom meeting per session.
  *  2. /auth/*    Face ID / fingerprint / passkey unlock (see the second half of this file). Optional: it switches
  *                itself on only when GOOGLE_CLIENT_SECRET and VAULT_KEY are set.
+ *  3. /push/*    Phone and computer notifications (Web Push, see the end of this file). Optional: it switches
+ *                itself on only when a KV namespace is bound as PUSH, and needs a Cron Trigger "* * * * *".
  *
  * Secrets (set with `wrangler secret put`, never in code or chat):
  *   ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET   from a Zoom "Server-to-Server OAuth" app
@@ -55,6 +57,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     if (url.pathname.startsWith('/auth/')) return handleAuth(req, env, url, json);
+    if (url.pathname.startsWith('/push/')) return handlePush(req, env, url, json);
     if (!(await isMerav(req, env))) return json({ error: 'not allowed' }, 403);
 
     const m = url.pathname.match(/^\/meetings(?:\/(\d+))?$/);
@@ -79,6 +82,10 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     return json({ error: 'method not allowed' }, 405);
+  },
+  // Cron Trigger (every minute): sends the notifications that are due.
+  async scheduled(event, env, ctx) {
+    if (env.PUSH) ctx.waitUntil(runPush(env));
   },
 };
 
@@ -266,6 +273,151 @@ async function handleAuth(req, env, url, json) {
     const v = await unseal(env, 'vault', b.vault || '');
     if (v) await revoke(v.rt);
     return json({ ok: true });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+/* ============================================================== Notifications (/push/*)
+ *
+ * The app decides what to say and when: it uploads a list of upcoming notifications (the next 14 days)
+ * whenever its data changes. This worker keeps that list in KV and, once a minute (Cron Trigger), sends
+ * the ones that are due to every device where Merav switched notifications on.
+ *
+ *  - Web Push (RFC 8030/8291/8292). The text is encrypted for each device, so Apple's and Google's push
+ *    servers only carry ciphertext. The signing key (VAPID) is made here on first use and kept in KV.
+ *  - Switching a device on needs Merav's Google sign-in. The device then gets its own random key, so it can
+ *    keep the list up to date even after the hourly Google token expires. That key can only replace the
+ *    list, send a test to that device, or switch that device off. Nothing can be read back.
+ *  - KV keys: "vapid" (signing key), "subs" (devices), "queue" ({items, sent}). Free plan limits are plenty.
+ */
+const MAX_ITEMS = 400, LATE_OK = 20 * 60 * 1000, SENT_KEEP = 3 * 24 * 3600 * 1000;
+const randKey = (n = 24) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const kvGet = async (env, k, d) => (await env.PUSH.get(k, 'json')) ?? d;
+const kvPut = (env, k, v) => env.PUSH.put(k, JSON.stringify(v));
+const cat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { out.set(p, i); i += p.length; } return out; };
+
+let vapidCache = null;
+async function vapid(env) {
+  if (vapidCache) return vapidCache;
+  let v = await kvGet(env, 'vapid', null);
+  if (!v) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { publicKey: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), privateJwk: await crypto.subtle.exportKey('jwk', kp.privateKey) };
+    await kvPut(env, 'vapid', v);
+  }
+  const key = await crypto.subtle.importKey('jwk', v.privateJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  return (vapidCache = { publicKey: v.publicKey, key });
+}
+/** VAPID header (RFC 8292): a short JWT signed with the worker's key, for the push service's origin. */
+async function vapidAuth(env, endpoint) {
+  const v = await vapid(env);
+  const enc = (o) => b64u(te.encode(JSON.stringify(o)));
+  const unsigned = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.APP_URL || env.ALLOWED_ORIGIN || 'mailto:' + env.ALLOWED_EMAIL });
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, te.encode(unsigned));
+  return `vapid t=${unsigned}.${b64u(sig)}, k=${v.publicKey}`;
+}
+const hkdf = async (salt, ikm, info, bytes) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info },
+  await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), bytes * 8));
+/** Encrypts one message for one device (RFC 8291, "aes128gcm"). `salt` and `local` are only passed in by tests. */
+async function encryptPush(sub, text, salt, local) {
+  const uaPublic = unb64u(sub.keys.p256dh), authSecret = unb64u(sub.keys.auth);
+  local ||= await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, local.privateKey, 256));
+  const ikm = await hkdf(authSecret, shared, cat(te.encode('WebPush: info\0'), uaPublic, asPublic), 32);
+  salt ||= crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(te.encode(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt); new DataView(head.buffer).setUint32(16, 4096); head[20] = asPublic.length;
+  return cat(head, asPublic, ct);
+}
+/** Sends one notification to one device. Returns the push service's HTTP status. */
+async function sendPush(env, sub, msg) {
+  const r = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: { Authorization: await vapidAuth(env, sub.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '3600', Urgency: 'high' },
+    body: await encryptPush(sub, JSON.stringify(msg)),
+  });
+  return r.status;
+}
+/** Sends `msg` to the given devices; forgets devices the push service says are gone. */
+async function sendAll(env, subs, ids, msg) {
+  let gone = false, ok = 0;
+  for (const id of ids) {
+    const s = subs[id]; if (!s) continue;
+    let st = 0;
+    try { st = await sendPush(env, s, msg); } catch { st = 0; }
+    if (st === 404 || st === 410) { delete subs[id]; gone = true; } else if (st >= 200 && st < 300) ok++;
+  }
+  return { ok, gone };
+}
+const clip = (x, n) => String(x ?? '').slice(0, n);
+const message = (it) => ({ title: clip(it.title, 120), body: clip(it.body, 600), tag: clip(it.tag || it.id, 80), url: clip(it.url || '', 300), dir: it.dir === 'ltr' ? 'ltr' : 'rtl', lang: it.lang === 'en' ? 'en' : 'he' });
+
+/** Cron: send what is due. Reads one KV key a minute; writes only when something was sent. */
+async function runPush(env, now = Date.now()) {
+  const q = await kvGet(env, 'queue', null);
+  if (!q || !Array.isArray(q.items)) return 0;
+  const sent = q.sent || {};
+  const due = q.items.filter((it) => it.at <= now + 30000 && it.at > now - LATE_OK && !sent[it.id]);
+  if (!due.length) return 0;
+  const subs = await kvGet(env, 'subs', {});
+  let anyGone = false;
+  for (const it of due) {
+    const r = await sendAll(env, subs, Object.keys(subs), message(it));
+    anyGone ||= r.gone;
+    sent[it.id] = it.at;
+  }
+  for (const [id, at] of Object.entries(sent)) if (at < now - SENT_KEEP) delete sent[id];
+  q.sent = sent; q.items = q.items.filter((it) => it.at > now - LATE_OK);
+  await kvPut(env, 'queue', q);
+  if (anyGone) await kvPut(env, 'subs', subs);
+  return due.length;
+}
+
+async function handlePush(req, env, url, json) {
+  const path = url.pathname;
+  if (!env.PUSH) return json(path === '/push/key' ? { enabled: false } : { error: 'notifications are not set up' }, path === '/push/key' ? 200 : 404);
+  if (path === '/push/key') return json({ enabled: true, publicKey: (await vapid(env)).publicKey });
+  if (req.method !== 'POST' && req.method !== 'PUT') return json({ error: 'method not allowed' }, 405);
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const subs = await kvGet(env, 'subs', {});
+
+  // Switch a device on: needs Merav's Google token. Returns the device's own key.
+  if (path === '/push/subscribe') {
+    if (!(await isMerav(req, env))) return json({ error: 'not allowed' }, 403);
+    const s = b.subscription || {};
+    if (!/^https:\/\//.test(s.endpoint || '') || !s.keys?.p256dh || !s.keys?.auth) return json({ error: 'bad subscription' }, 400);
+    for (const [id, x] of Object.entries(subs)) if (x.endpoint === s.endpoint) delete subs[id];
+    if (Object.keys(subs).length >= 10) return json({ error: 'too many devices' }, 400);
+    const id = randKey(9), key = randKey();
+    subs[id] = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, kh: b64u(await sha256(key)), label: clip(b.label, 60), at: Date.now() };
+    await kvPut(env, 'subs', subs);
+    return json({ device: id, key });
+  }
+  // Everything else: the device's key ("Bearer <device>.<key>").
+  const [dev, key] = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').split('.');
+  const me = dev && subs[dev];
+  if (!me || !key || b64u(await sha256(key)) !== me.kh) return json({ error: 'unknown device' }, 401);
+
+  if (path === '/push/unsubscribe') { delete subs[dev]; await kvPut(env, 'subs', subs); return json({ ok: true }); }
+  if (path === '/push/test') {
+    const r = await sendAll(env, subs, [dev], message(b));
+    if (r.gone) { await kvPut(env, 'subs', subs); return json({ error: 'unknown device' }, 401); }
+    return r.ok ? json({ ok: true }) : json({ error: 'push failed' }, 502);
+  }
+  if (path === '/push/schedule') {
+    if (!Array.isArray(b.items)) return json({ error: 'bad list' }, 400);
+    const now = Date.now();
+    const items = b.items.slice(0, MAX_ITEMS).filter((it) => it && typeof it.id === 'string' && Number.isFinite(it.at) && it.at > now - LATE_OK)
+      .map((it) => ({ id: clip(it.id, 120), at: Math.round(it.at), ...message(it) }));
+    const old = await kvGet(env, 'queue', {});
+    await kvPut(env, 'queue', { items, sent: old.sent || {}, updated: now });
+    return json({ ok: true, count: items.length, devices: Object.keys(subs).length });
   }
   return json({ error: 'not found' }, 404);
 }

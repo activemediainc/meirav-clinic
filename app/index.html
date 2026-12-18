@@ -499,13 +499,21 @@ const T = {
   freePickHint:"לחיצה על שעה פותחת פגישה חדשה בשעה הזו.", freePickHintForm:"לחיצה על שעה חוזרת לטופס עם התאריך והשעה.", freeWorkBtn:"שעות עבודה", freeBack:"חזרה לטופס",
   freeOnDay:"שעות פנויות ביום הזה", freeOnDayNone:"אין שעה פנויה ביום הזה באורך {n} דקות.", freeOnDayOff:"זה לא יום עבודה לפי ההגדרות.", freeOnDayVac:"היום הזה בתוך חופשה.", freeSeeWeek:"כל השבוע",
   freeH:"{h} ש׳", freeM:"{m} ד׳", freeHM:"{h} ש׳ {m} ד׳",
-  briefTitle:"תזכורת בוקר", briefHint:"כל בוקר נוצר ביומן גוגל אירוע קצר עם התראה בטלפון: כמה פגישות יש היום ומי עוד לא שילם. הרשימה המלאה נמצאת בתיאור האירוע. האפליקציה מעדכנת את 14 הימים הקרובים בכל פעם שמשהו משתנה או כשהיא נפתחת.",
-  briefOnLabel:"לשלוח תזכורת בוקר", briefTimeLabel:"שעת התזכורת", briefDebtsLabel:"לכלול מי עוד לא שילם (חובות פתוחים)", briefEmptyLabel:"גם בימי עבודה בלי פגישות",
-  briefNeedsSync:"התזכורת נשלחת דרך יומן גוגל. כדי להפעיל אותה צריך להדליק את סנכרון היומן ב\"זום ויומן\".", briefLastOk:"עודכן לאחרונה {when} · {n} ימים ביומן", briefLastErr:"העדכון האחרון ({when}) נכשל: {msg}",
-  briefSyncNow:"עדכון עכשיו", briefPreview:"איך זה נראה היום", briefSynced:"התזכורות ביומן עודכנו", briefFailed:"התזכורות לא עודכנו: {msg}",
-  briefNone:"בוקר טוב · אין פגישות היום", briefOne:"בוקר טוב · פגישה אחת היום", briefMany:"בוקר טוב · {n} פגישות היום", briefOwed:"פתוח {amt}",
-  briefToday:"פגישות היום ({n}):", briefNoSessions:"אין פגישות היום.", briefPrepaid:"שולם מראש", briefDebtTag:"חוב {amt}",
-  briefUnpaid:"עוד לא שילמו ({n} · {amt}):", briefAllPaid:"כל הלקוחות שילמו. אין חובות פתוחים.", briefSess1:"פגישה אחת", briefSessN:"{n} פגישות", briefFooter:"נוצר אוטומטית באפליקציית הקליניקה.",
+  pushTitle:"התראות בטלפון", pushHint:"התראות שמגיעות לטלפון או למחשב גם כשהאפליקציה סגורה. כאן בוחרים אילו התראות לקבל. הבחירה משותפת לכל המכשירים, וההפעלה נעשית בכל מכשיר בנפרד.",
+  pushDevOn:"המכשיר הזה מקבל התראות.", pushDevOff:"ההתראות כבויות במכשיר הזה.", pushEnable:"הפעלת התראות במכשיר הזה", pushDisable:"כיבוי במכשיר הזה", pushTest:"שליחת התראת בדיקה",
+  pushTestTitle:"בדיקה מהקליניקה", pushTestBody:"ההתראות עובדות במכשיר הזה.", pushTestSent:"נשלחה התראת בדיקה", pushTestFail:"התראת הבדיקה לא נשלחה: {msg}",
+  pushOnOk:"ההתראות הופעלו במכשיר הזה", pushFail:"לא הצלחתי להפעיל התראות: {msg}", pushOffOk:"ההתראות כובו במכשיר הזה", pushOffAsk:"לכבות את ההתראות במכשיר הזה?",
+  pushIosInstall:"באייפון ההתראות עובדות רק מהאפליקציה שעל מסך הבית: בספארי לוחצים שיתוף > \"הוספה למסך הבית\", ופותחים את האפליקציה משם.",
+  pushUnsupported:"הדפדפן הזה לא תומך בהתראות.", pushNoServer:"השרת עוד לא הוגדר לשליחת התראות. ההוראות בקובץ README, בסעיף \"התראות\".",
+  pushDenied:"ההתראות חסומות בהגדרות הדפדפן או הטלפון. כדי לקבל אותן צריך לאשר שם התראות לאפליקציה.", pushOnlyApp:"ההתראות זמינות באפליקציה המותקנת בטלפון או במחשב, לא בגרסה שבתוך claude.ai.",
+  pushKinds:"אילו התראות לשלוח", pushBeforeLabel:"לפני כל פגישה", pushBeforeMinLabel:"כמה זמן לפני", pushMin:"{n} דקות", pushHour:"שעה",
+  pushUnpaidLabel:"פגישה שהסתיימה ועוד לא סומנה כשולמה", pushWhen:"מתי", pushUnpaidEnd:"בסוף הפגישה", pushUnpaidHour:"שעה אחרי הפגישה", pushUnpaidEvening:"פעם אחת בערב (20:00)",
+  pushMorningLabel:"סיכום בוקר: הפגישות של היום", pushTomorrowLabel:"בערב: הפגישות של מחר", pushDebtsLabel:"תזכורת שבועית על חובות פתוחים", pushDay:"יום", pushAt:"שעה",
+  pushNamesLabel:"להציג שמות לקוחות בהתראות", pushNamesHint:"כשכבוי, ההתראה אומרת רק \"פגישה\" והשעה, כך ששמות לא מופיעים על מסך הנעילה.",
+  pushLast:"עודכן בשרת {when} · {n} התראות ב-14 הימים הקרובים", pushLastErr:"העדכון בשרת נכשל ({when}): {msg}", pushUpcoming:"ההתראות הקרובות", pushNoUpcoming:"אין התראות ב-14 הימים הקרובים.",
+  nSession:"פגישה", nBefore:"בעוד {m}: {who}", nUnpaid:"עוד לא סומן תשלום: {who}", nUnpaidBody:"הפגישה של {date} ב-{time} · {fee}", nLateCancel:"ביטול מאוחר",
+  nUnpaidMany:"{n} פגישות מהיום עוד לא סומנו כשולמו", nTotal:"סה״כ {amt}", nMorning1:"בוקר טוב · פגישה אחת היום", nMorningN:"בוקר טוב · {n} פגישות היום", nOpen:"פתוח {amt}",
+  nTomorrow1:"מחר: פגישה אחת", nTomorrowN:"מחר: {n} פגישות", nFirst:"הראשונה ב-{time}", nDebts:"חובות פתוחים: {amt}", nDebtsBody:"{n} לקוחות", nDebtsAnon:"{n} לקוחות עוד לא שילמו עד הסוף.",
   workHours:"שעות עבודה", workHoursHint:"לפי השעות האלה מוצגים החלונות הפנויים. פגישות, אירועים פרטיים, אירועים מהיומן וחופשות נחשבים תפוסים.", whFrom:"מ־", whTo:"עד", whGap:"הפסקה בין פגישות (דקות)", whGapHint:"זמן שנשמר פנוי לפני ואחרי כל פגישה או אירוע. 0 = בלי הפסקה.", whBad:"בשורה של {day} שעת הסיום צריכה להיות אחרי שעת ההתחלה",
   calendarId:"היומן בגוגל", calendarIdHint:"כתובת המייל של היומן. להשאיר ריק כדי להשתמש ביומן הראשי של החשבון המחובר.", clinicAddress:"כתובת הקליניקה",
  },
@@ -638,13 +646,21 @@ const T = {
   freePickHint:"Tap a time to open a new session at that time.", freePickHintForm:"Tap a time to go back to the form with that date and time.", freeWorkBtn:"Working hours", freeBack:"Back to the form",
   freeOnDay:"Free times on this day", freeOnDayNone:"No free time on this day for {n} minutes.", freeOnDayOff:"Not a working day in your settings.", freeOnDayVac:"This day is in a vacation.", freeSeeWeek:"Whole week",
   freeH:"{h}h", freeM:"{m}m", freeHM:"{h}h {m}m",
-  briefTitle:"Morning reminder", briefHint:"Each morning a short Google Calendar event with a phone notification tells you how many sessions you have today and who has not paid yet. The full list is in the event's description. The app keeps the next 14 days up to date whenever something changes or the app opens.",
-  briefOnLabel:"Send a morning reminder", briefTimeLabel:"Reminder time", briefDebtsLabel:"Include who has not paid yet (open balances)", briefEmptyLabel:"Also on working days with no sessions",
-  briefNeedsSync:"The reminder is sent through Google Calendar. Turn on calendar sync under \"Zoom and calendar\" to use it.", briefLastOk:"Last updated {when} · {n} days in the calendar", briefLastErr:"The last update ({when}) failed: {msg}",
-  briefSyncNow:"Update now", briefPreview:"Preview today's", briefSynced:"Calendar reminders updated", briefFailed:"Reminders not updated: {msg}",
-  briefNone:"Good morning · no sessions today", briefOne:"Good morning · 1 session today", briefMany:"Good morning · {n} sessions today", briefOwed:"{amt} open",
-  briefToday:"Today's sessions ({n}):", briefNoSessions:"No sessions today.", briefPrepaid:"paid ahead", briefDebtTag:"owes {amt}",
-  briefUnpaid:"Not paid yet ({n} · {amt}):", briefAllPaid:"Everyone has paid. No open balances.", briefSess1:"1 session", briefSessN:"{n} sessions", briefFooter:"Made automatically by the clinic app.",
+  pushTitle:"Phone notifications", pushHint:"Notifications that reach your phone or computer even when the app is closed. Choose here which ones you get. The choice is shared by all your devices; switch them on on each device.",
+  pushDevOn:"This device gets notifications.", pushDevOff:"Notifications are off on this device.", pushEnable:"Turn on for this device", pushDisable:"Turn off on this device", pushTest:"Send a test notification",
+  pushTestTitle:"Test from the clinic app", pushTestBody:"Notifications work on this device.", pushTestSent:"Test notification sent", pushTestFail:"Test notification not sent: {msg}",
+  pushOnOk:"Notifications are on for this device", pushFail:"Couldn't turn on notifications: {msg}", pushOffOk:"Notifications are off on this device", pushOffAsk:"Turn off notifications on this device?",
+  pushIosInstall:"On iPhone, notifications only work from the app on your Home Screen: in Safari tap Share > \"Add to Home Screen\", then open the app from there.",
+  pushUnsupported:"This browser does not support notifications.", pushNoServer:"The server is not set up to send notifications yet. See \"Notifications\" in the README.",
+  pushDenied:"Notifications are blocked in your browser or phone settings. Allow notifications for the app there to get them.", pushOnlyApp:"Notifications work in the installed app on your phone or computer, not in the claude.ai version.",
+  pushKinds:"Which notifications to send", pushBeforeLabel:"Before each session", pushBeforeMinLabel:"How long before", pushMin:"{n} minutes", pushHour:"1 hour",
+  pushUnpaidLabel:"A session ended and is not marked paid", pushWhen:"When", pushUnpaidEnd:"When the session ends", pushUnpaidHour:"An hour after the session", pushUnpaidEvening:"Once in the evening (20:00)",
+  pushMorningLabel:"Morning summary: today's sessions", pushTomorrowLabel:"In the evening: tomorrow's sessions", pushDebtsLabel:"Weekly reminder of open balances", pushDay:"Day", pushAt:"Time",
+  pushNamesLabel:"Show client names in notifications", pushNamesHint:"When off, a notification only says \"Session\" and the time, so no names show on the lock screen.",
+  pushLast:"Sent to the server {when} · {n} notifications in the next 14 days", pushLastErr:"Updating the server failed ({when}): {msg}", pushUpcoming:"Upcoming notifications", pushNoUpcoming:"No notifications in the next 14 days.",
+  nSession:"Session", nBefore:"In {m}: {who}", nUnpaid:"Not marked paid: {who}", nUnpaidBody:"Session on {date} at {time} · {fee}", nLateCancel:"late cancel",
+  nUnpaidMany:"{n} sessions from today are not marked paid", nTotal:"{amt} in all", nMorning1:"Good morning · 1 session today", nMorningN:"Good morning · {n} sessions today", nOpen:"{amt} open",
+  nTomorrow1:"Tomorrow: 1 session", nTomorrowN:"Tomorrow: {n} sessions", nFirst:"First at {time}", nDebts:"Open balances: {amt}", nDebtsBody:"{n} clients", nDebtsAnon:"{n} clients have not paid in full yet.",
   workHours:"Working hours", workHoursHint:"Free slots are shown inside these hours. Sessions, private events, calendar events and vacations count as busy.", whFrom:"From", whTo:"To", whGap:"Break between sessions (min)", whGapHint:"Time kept free before and after each session or event. 0 = no break.", whBad:"On {day} the end time must be after the start time",
   calendarId:"Google calendar", calendarIdHint:"The calendar's email address. Leave empty to use the main calendar of the connected account.", clinicAddress:"Clinic address",
  }
@@ -1755,7 +1771,7 @@ function viewSettings(){
       <div class="field"><label for="set-dur">${esc(t("defaultDuration"))}</label><input id="set-dur" name="defaultDuration" inputmode="numeric" value="${esc(S.settings.defaultDuration)}"></div>
     </div><div><button class="btn primary" type="submit">${esc(t("save"))}</button></div></form></section>
   ${hoursPanelHTML()}
-  ${briefPanelHTML()}
+  ${pushPanelHTML()}
   <section class="panel"><div class="panel-head"><h2>${esc(t("connections"))}</h2></div>
     <form class="settings" id="conn-form">
       <div class="grid2"><div class="field"><label for="set-zoom">${esc(t("zoomPersonal"))}</label><input id="set-zoom" name="zoomPersonalLink" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(S.settings.zoomPersonalLink)}"><span class="hint">${esc(t("zoomPersonalHint"))}</span></div>
@@ -1915,6 +1931,7 @@ function render(){
   const focused=document.activeElement?.id, selStart=document.activeElement?.selectionStart;
   $main.innerHTML=`<div class="wrap">${v(L)}</div>`;
   scheduleBriefs(L);
+  schedulePush(L);
   if(focused){ const el=document.getElementById(focused); if(el && $main.contains(el)){ el.focus(); try{ if(selStart!=null) el.setSelectionRange(selStart,selStart);}catch{} } }
 }
 
@@ -2885,127 +2902,147 @@ function saveHours(form){
 
 /* ---------- Calendar -> app: read the calendar and apply moves and deletions to linked sessions.
    Reads only from Google; writes only to the app's own data. Runs on open, when the app comes back to the screen (at most every 2 min), and from the button. ---------- */
-/* ---------- Morning reminder: one short Google Calendar event each morning (settings.briefTime, default 07:30)
-   with a phone notification at its start. The title says how many sessions there are today and how much is open;
-   the description lists today's sessions and who has not paid yet. The app keeps the next BRIEF_DAYS days up to date
-   whenever the data changes or the app opens (settings.briefs = {date:{id,h}}). The events are never imported back
-   as sessions: they carry BRIEF_MARK in their description. ---------- */
-const BRIEF_DAYS=14, BRIEF_MARK="⟨brief⟩";
-let briefBusy=false, briefTimer=null, briefLastFail=0; const briefSeen=new Map(); /* date -> brief event ids seen in the last calendar pull */
-const briefOn = () => S.settings.briefOn!==false;
-const briefTime = () => /^\d\d:\d\d$/.test(S.settings.briefTime||"") ? S.settings.briefTime : "07:30";
+/* ---------- The calendar morning reminder (one Google Calendar event each morning) was replaced by the push
+   morning summary. This removes the reminder events it left in the calendar from today on: the ids kept in
+   settings.briefs, and any event marked BRIEF_MARK that the last calendar pull found. Such events are never
+   imported as sessions. ---------- */
+const BRIEF_MARK="⟨brief⟩";
+let briefBusy=false, briefTimer=null; const briefSeen=new Map(); /* date -> reminder event ids seen in the last calendar pull */
 const isBriefEvent = e => !!e && (String(e.description||"").includes(BRIEF_MARK) || Object.values(S.settings.briefs||{}).some(b=>b && b.id===e.id));
 const shortName = name => { const p=String(name||"").trim().split(/\s+/); return p.length>1 ? `${p[0]} ${p[p.length-1][0]}.` : (p[0]||"—"); };
-function briefHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h.toString(36); }
-/* What the reminder for `day` says. null = no reminder that day. */
-function briefContent(day, L){
-  const list=[...S.sessions.values()].filter(s=>s.date===day && s.status!=="cancelled").sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
-  const client=list.filter(s=>s.kind!=="private");
-  if(!client.length && !S.settings.briefEmptyDays) return null;
-  if(!client.length && workHours()[new Date(day+"T12:00").getDay()]?.on===false) return null;
-  const debtors=[]; let owed=0;
-  if(S.settings.briefDebts!==false) for(const c of S.clients.values()){ const l=L.get(c.id); const b=l?.balance||0; if(b>0.5){ owed+=b; debtors.push([c,b,[...l.perSession.values()].filter(v=>v==="unpaid").length]); } }
-  debtors.sort((a,b)=>b[1]-a[1]);
-  const n=client.length;
-  let summary="☀️ "+(n===0?t("briefNone"):n===1?t("briefOne"):t("briefMany").replace("{n}",n));
-  if(debtors.length) summary+=" · "+t("briefOwed").replace("{amt}",money(owed));
-  const lines=[];
-  lines.push(fmtDate(day,{weekday:"long",day:"numeric",month:"long"}));
-  lines.push("");
-  if(list.length){
-    lines.push(t("briefToday").replace("{n}",n));
-    for(const s of list){
-      if(s.kind==="private"){ lines.push(`${s.time||"—"}  ${t("privateEvent")}: ${s.title||""}`); continue; }
-      const c=S.clients.get(s.clientId), b=L.get(s.clientId)?.balance||0;
-      let ln=`${s.time||"—"}  ${c?shortName(c.name):(s.calTitle||"—")} · ${t(s.mode==="remote"?"remote":"in_person")}`;
-      if(s.paid===true) ln+=" · "+t("briefPrepaid");
-      else if(b>0.5 && S.settings.briefDebts!==false) ln+=" · "+t("briefDebtTag").replace("{amt}",money(b));
-      lines.push(ln);
-    }
-  } else lines.push(t("briefNoSessions"));
-  if(S.settings.briefDebts!==false){
-    lines.push("");
-    if(debtors.length){
-      lines.push(t("briefUnpaid").replace("{n}",debtors.length).replace("{amt}",money(owed)));
-      for(const [c,b,k] of debtors.slice(0,15)) lines.push(`${shortName(c.name)} – ${money(b)}${k?" ("+(k===1?t("briefSess1"):t("briefSessN").replace("{n}",k))+")":""}`);
-      if(debtors.length>15) lines.push(t("overlapMore").replace("{n}",debtors.length-15));
-    } else lines.push(t("briefAllPaid"));
-  }
-  lines.push(""); lines.push(t("briefFooter")+" "+BRIEF_MARK);
-  const description=lines.join("\n");
-  return {summary, description, h:briefHash(summary+"|"+description+"|"+briefTime()+"|"+(S.settings.calendarId||""))};
-}
-function briefArgs(day, c){
-  const startIso=jerusalemISO(day, briefTime()); const end=new Date(new Date(startIso).getTime()+15*60000);
-  return {summary:c.summary, description:c.description, startTime:localIsoJ(startIso), endTime:localIsoJ(end.toISOString()), timeZone:"Asia/Jerusalem",
-    visibility:"private", overrideReminders:[{method:"popup", minutes:0}], notificationLevel:"NONE"};
-}
-/* Called on every render: starts a sync only when some day's reminder no longer matches what is in the calendar. */
-function scheduleBriefs(L, ms=8000){
+function textHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h.toString(36); }
+function briefIdsLeft(){ const today=todayISO();
+  return new Set([...Object.entries(S.settings.briefs||{}).filter(([d,b])=>d>=today && b?.id).map(([,b])=>b.id),
+    ...[...briefSeen].filter(([d])=>d>=today).flatMap(([,ids])=>ids)]); }
+/* Called on every render: starts the clean-up only when there is something left to remove. */
+function scheduleBriefs(){
   if(briefTimer || briefBusy || S.mode!=="db" || !S.settings.calendarSync) return;
-  if(Date.now()-briefLastFail<10*60000) return; /* after a failure wait before trying again on its own */
-  const have=S.settings.briefs||{}, today=todayISO(); L=L||ledgers();
-  let differs=briefSeen.size>0 || Object.keys(have).some(d=>d>addDays(today,BRIEF_DAYS-1));
-  for(let i=0;i<BRIEF_DAYS && !differs;i++){ const d=addDays(today,i), w=briefOn()?briefContent(d,L):null; differs = w ? have[d]?.h!==w.h : !!have[d]?.id; }
-  if(!differs) return;
-  briefTimer=setTimeout(()=>{ briefTimer=null; syncBriefs(false); }, ms);
+  if(!briefIdsLeft().size && !Object.keys(S.settings.briefs||{}).length) return;
+  briefTimer=setTimeout(()=>{ briefTimer=null; removeBriefs(); }, 8000);
 }
-/* Create, update or remove the reminder events so they match the data. Returns {made, updated, removed} or throws. */
-async function syncBriefs(manual){
-  if(S.mode!=="db" || !S.settings.calendarSync){ if(manual) toast(t("syncOff")); return; }
-  if(briefBusy || pulling || seriesBusy){ if(manual) toast(t("syncing")); else setTimeout(()=>scheduleBriefs(null),5000); return; }
+async function removeBriefs(){
+  if(briefBusy) return;
+  if(pulling || seriesBusy){ setTimeout(scheduleBriefs,5000); return; }
   briefBusy=true;
-  const today=todayISO(), L=ledgers(), old={...(S.settings.briefs||{})}, next={}, st={made:0, updated:0, removed:0};
-  let err=null;
-  try{
-    for(let i=0;i<BRIEF_DAYS;i++){
-      const day=addDays(today,i), want=briefOn()?briefContent(day,L):null;
-      let have=old[day]; delete old[day];
-      const seen=(briefSeen.get(day)||[]).filter(id=>!have || id!==have.id);
-      if(!have?.id && seen.length) have={id:seen.shift(), h:""}; /* made on another device before its settings reached this one */
-      for(const id of seen){ try{ await calCall("delete_event",{eventId:id, notificationLevel:"NONE"}); }catch(e){} } /* duplicates */
-      briefSeen.delete(day);
-      if(!want){ if(have?.id){ try{ await calCall("delete_event",{eventId:have.id, notificationLevel:"NONE"}); st.removed++; }catch(e){ console.warn("brief delete", e); } } continue; }
-      if(have?.id && have.h===want.h){ next[day]=have; continue; }
-      if(have?.id){
-        try{ await calCall("update_event",{eventId:have.id, ...briefArgs(day,want)}); next[day]={id:have.id, h:want.h}; st.updated++; continue; }
-        catch(e){ console.warn("brief update failed, making it again", e); }
-      }
-      const pl=await calCall("create_event",briefArgs(day,want));
-      const ev=pl?.event||pl?.data||pl||{};
-      if(!ev.id) throw {uiHint:"calendar_error", message:"no event id"};
-      appCreatedEvents.add(ev.id); next[day]={id:ev.id, h:want.h}; st.made++;
-    }
-    /* Days that fell outside the window: past ones stay in the calendar as they are; later ones (window got shorter) are removed. */
-    for(const [day,b] of Object.entries(old)) if(day>today && b?.id){ try{ await calCall("delete_event",{eventId:b.id, notificationLevel:"NONE"}); st.removed++; }catch(e){} }
-  }catch(e){ err=e; console.warn("brief",e); briefLastFail=Date.now();
-    for(const [day,b] of Object.entries(S.settings.briefs||{})) if(day>=today && !next[day] && b) next[day]=b; }
-  finally{
-    briefBusy=false; briefSeen.clear();
-    const info={at:new Date().toISOString(), ...st, error:err?calMsg(err):""};
-    S.briefInfo=info; try{ localStorage.setItem("briefInfo", JSON.stringify(info)); }catch{}
-    const changed=JSON.stringify(next)!==JSON.stringify(Object.fromEntries(Object.entries(S.settings.briefs||{}).filter(([d])=>d>=today)));
-    if(changed) await saveSettings({briefs:next}); else if(ui.view==="settings") render();
-  }
-  if(manual) toast(err ? t("briefFailed").replace("{msg}",calMsg(err)) : t("briefSynced"));
-  return st;
+  const ids=briefIdsLeft(); briefSeen.clear();
+  try{ for(const id of ids){ try{ await calCall("delete_event",{eventId:id, notificationLevel:"NONE"}); }catch(e){ console.warn("old reminder not removed", id, e); } } }
+  finally{ briefBusy=false; }
+  if(Object.keys(S.settings.briefs||{}).length) await saveSettings({briefs:{}});
 }
-function briefPanelHTML(){
-  const on=briefOn(), sync=!!S.settings.calendarSync;
-  let i=S.briefInfo; if(!i){ try{ i=JSON.parse(localStorage.getItem("briefInfo")||"null"); }catch{} }
-  const when=i?new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(i.at)):"";
-  const status=!sync?t("briefNeedsSync"):!i?"":i.error?t("briefLastErr").replace("{when}",when).replace("{msg}",i.error):t("briefLastOk").replace("{when}",when).replace("{n}",Object.keys(S.settings.briefs||{}).filter(d=>d>=todayISO()).length);
-  const prev=briefContent(todayISO(), ledgers()) || briefContent(addDays(todayISO(),1), ledgers());
-  return `<section class="panel"><div class="panel-head"><h2>${esc(t("briefTitle"))}</h2></div>
-    <form class="settings" id="brief-form"><p style="margin:0;color:var(--muted)">${esc(t("briefHint"))}</p>
-      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="briefOn" ${on?"checked":""} style="margin-top:5px"><span><b>${esc(t("briefOnLabel"))}</b></span></label>
-      <div class="grid2"><div class="field"><label for="brief-time">${esc(t("briefTimeLabel"))}</label><input id="brief-time" name="briefTime" type="time" value="${esc(briefTime())}"></div><div></div></div>
-      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="briefDebts" ${S.settings.briefDebts!==false?"checked":""} style="margin-top:5px"><span>${esc(t("briefDebtsLabel"))}</span></label>
-      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="briefEmptyDays" ${S.settings.briefEmptyDays?"checked":""} style="margin-top:5px"><span>${esc(t("briefEmptyLabel"))}</span></label>
-      ${status?`<span class="hint" style="color:${i?.error&&sync?"var(--danger)":"var(--muted)"};font-size:.85rem">${esc(status)}</span>`:""}
-      <div class="actions"><button class="btn primary" type="submit">${esc(t("save"))}</button>${sync&&on?`<button class="btn" type="button" data-act="briefSync">${esc(t("briefSyncNow"))}</button>`:""}<button class="btn" type="button" data-act="briefPreview">${esc(t("briefPreview"))}</button></div>
-      ${ui.briefPreview?`<div class="brief-preview"><b>${esc(prev?prev.summary:"☀️ "+t("briefNone"))}</b><pre>${esc(prev?prev.description.replace(" "+BRIEF_MARK,""):t("briefNoSessions"))}</pre></div>`:""}
+/* ---------- Phone notifications (Web Push). Only in the installed app: pwa/standalone.js (clinicStandalone.push)
+   switches a device on and uploads the list; the helper worker sends each one when its time comes.
+   The app builds the list of the next PUSH_DAYS days from the data and the chosen kinds (settings.push*),
+   and uploads it again whenever it changes. The choice of kinds is shared by all devices. ---------- */
+const PUSH_DAYS=14;
+const SP = () => window.clinicStandalone?.push;
+let pushTimer=null, pushBusy=false;
+const pushSet = () => { const st=S.settings, tm=(v,d)=>/^\d\d:\d\d$/.test(v||"")?v:d;
+  return {before:st.pushBefore!==false, beforeMin:[5,10,15,30,60].includes(+st.pushBeforeMin)?+st.pushBeforeMin:15,
+    unpaid:st.pushUnpaid!==false, unpaidWhen:["0","60","evening"].includes(String(st.pushUnpaidWhen))?String(st.pushUnpaidWhen):"0",
+    morning:st.pushMorning!==false, morningTime:tm(st.pushMorningTime,"07:30"), tomorrow:!!st.pushTomorrow, tomorrowTime:tm(st.pushTomorrowTime,"20:00"),
+    debts:!!st.pushDebts, debtsDay:Number.isInteger(+st.pushDebtsDay)&&+st.pushDebtsDay>=0&&+st.pushDebtsDay<=6?+st.pushDebtsDay:0, debtsTime:tm(st.pushDebtsTime,"09:00"),
+    names:st.pushNames!==false}; };
+/* The list of upcoming notifications: [{id, at (ms), title, body, tag}] sorted by time. */
+function pushItems(L, now=Date.now()){
+  const P=pushSet(), out=[], today=todayISO(), last=addDays(today,PUSH_DAYS-1), dir=lang==="he"?"rtl":"ltr";
+  const at=(d,tm)=>new Date(jerusalemISO(d,tm)).getTime();
+  const who=s=>{ if(!P.names) return t("nSession"); const c=S.clients.get(s.clientId); return c?shortName(c.name):(s.calTitle||t("nSession")); };
+  const add=(id,ms,title,body,tag)=>{ if(ms>now) out.push({id:id+":"+ms, at:ms, title, body, tag:tag||id, url:"./", dir, lang}); };
+  const endOf=s=>at(s.date,s.time)+(num(s.durationMin)||50)*60000;
+  const hhmm=ms=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jerusalem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(ms));
+  const sess=[...S.sessions.values()].filter(s=>s.kind!=="private" && s.date>=addDays(today,-1) && s.date<=last && s.time && s.status!=="cancelled").sort((a,b)=>sessKey(a)<sessKey(b)?-1:1);
+  const line=s=>P.names?`${s.time} ${who(s)}${s.mode==="remote"?" ("+t("remote")+")":""}`:`${s.time}${s.mode==="remote"?" ("+t("remote")+")":""}`;
+  const byDay=new Map(); for(const s of sess){ if(s.status==="late_cancel") continue; if(!byDay.has(s.date)) byDay.set(s.date,[]); byDay.get(s.date).push(s); }
+  if(P.before) for(const s of sess){ if(s.status!=="scheduled") continue;
+    const st=at(s.date,s.time), m=P.beforeMin===60?t("pushHour"):t("pushMin").replace("{n}",P.beforeMin);
+    add("before:"+s.id, st-P.beforeMin*60000, t("nBefore").replace("{m}",m).replace("{who}",who(s)), `${s.time}–${hhmm(endOf(s))} · ${t(s.mode==="remote"?"remote":"in_person")}`, "before:"+s.id); }
+  if(P.unpaid){
+    const unpaid=sess.filter(s=>s.paid!==true && num(s.fee)>0 && (s.status==="scheduled"||s.status==="done"||s.status==="late_cancel"));
+    const evening={};
+    for(const s of unpaid){ const end=endOf(s);
+      if(P.unpaidWhen==="evening" && end<=at(s.date,"20:00")){ (evening[s.date] ||= []).push(s); continue; }
+      const late=s.status==="late_cancel"?" · "+t("nLateCancel"):"";
+      add("unpaid:"+s.id, end+(P.unpaidWhen==="60"?3600000:0), t("nUnpaid").replace("{who}",who(s)),
+        t("nUnpaidBody").replace("{date}",fmtDate(s.date,{weekday:"short",day:"numeric",month:"short"})).replace("{time}",s.time).replace("{fee}",money(num(s.fee)))+late, "unpaid:"+s.id); }
+    for(const [d,list] of Object.entries(evening)){
+      if(list.length===1){ const s=list[0]; add("unpaid:"+s.id, at(d,"20:00"), t("nUnpaid").replace("{who}",who(s)), t("nUnpaidBody").replace("{date}",fmtDate(d,{weekday:"short",day:"numeric",month:"short"})).replace("{time}",s.time).replace("{fee}",money(num(s.fee))), "unpaid:"+d); continue; }
+      const sum=list.reduce((a,s)=>a+num(s.fee),0);
+      add("unpaid-day:"+d+":"+list.map(s=>s.id).join(","), at(d,"20:00"), t("nUnpaidMany").replace("{n}",list.length), list.map(line).join(" · ")+" · "+t("nTotal").replace("{amt}",money(sum)), "unpaid:"+d); }
+  }
+  let owed=0; const debtors=[];
+  for(const c of S.clients.values()){ const b=L.get(c.id)?.balance||0; if(b>0.5){ owed+=b; debtors.push([c,b]); } }
+  debtors.sort((a,b)=>b[1]-a[1]);
+  for(let i=0;i<PUSH_DAYS;i++){ const d=addDays(today,i), list=byDay.get(d)||[];
+    if(P.morning && list.length){ const n=list.length;
+      add("morning:"+d, at(d,P.morningTime), n===1?t("nMorning1"):t("nMorningN").replace("{n}",n), list.map(line).join(" · ")+(owed>0.5?" · "+t("nOpen").replace("{amt}",money(owed)):""), "morning"); }
+    const nd=addDays(d,1), next=byDay.get(nd)||[];
+    if(P.tomorrow && next.length && nd<=addDays(last,1)){ const n=next.length;
+      add("tomorrow:"+nd, at(d,P.tomorrowTime), n===1?t("nTomorrow1"):t("nTomorrowN").replace("{n}",n), n===1?line(next[0]):t("nFirst").replace("{time}",next[0].time)+" · "+next.map(line).join(" · "), "tomorrow"); }
+    if(P.debts && debtors.length && new Date(d+"T12:00").getDay()===P.debtsDay)
+      add("debts:"+d, at(d,P.debtsTime), t("nDebts").replace("{amt}",money(owed)),
+        P.names?t("nDebtsBody").replace("{n}",debtors.length)+": "+debtors.slice(0,8).map(([c,b])=>`${shortName(c.name)} ${money(b)}`).join(" · ")+(debtors.length>8?" · "+t("overlapMore").replace("{n}",debtors.length-8):""):t("nDebtsAnon").replace("{n}",debtors.length), "debts");
+  }
+  return out.sort((a,b)=>a.at-b.at);
+}
+/* Called on every render: uploads the list (after a short pause) when this device is switched on and the list changed. */
+function schedulePush(L, ms=6000){
+  if(pushTimer || pushBusy || S.mode!=="db" || !SP()?.on()) return;
+  pushTimer=setTimeout(()=>{ pushTimer=null; syncPush(L); }, ms);
+}
+async function syncPush(L){
+  const sp=SP(); if(!sp?.on() || pushBusy) return;
+  pushBusy=true;
+  try{
+    const items=pushItems(L||ledgers()); const h=textHash(JSON.stringify(items)+"|"+todayISO());
+    if(await sp.upload(items,h)) savePushInfo({at:Date.now(), n:items.length});
+  }catch(e){ console.warn("push upload",e); savePushInfo({at:Date.now(), error:e.message||String(e)}); }
+  finally{ pushBusy=false; }
+}
+function savePushInfo(i){ ui.pushInfo=i; try{ localStorage.setItem("pushInfo",JSON.stringify(i)); }catch{} if(ui.view==="settings") render(); }
+setInterval(()=>schedulePush(null,0), 60*60000);
+function pushPanelHTML(){
+  const sp=SP(), P=pushSet();
+  const head=`<section class="panel" id="push-panel"><div class="panel-head"><h2>${esc(t("pushTitle"))}</h2></div><div class="settings"><p style="margin:0;color:var(--muted)">${esc(t("pushHint"))}</p>`;
+  if(!sp) return head+`<p style="margin:0"><b>${esc(t("pushOnlyApp"))}</b></p></div></section>`;
+  if(ui.pushState===undefined){ ui.pushState=null; sp.state().then(st=>{ ui.pushState=st; if(ui.view==="settings") render(); }); }
+  const st=ui.pushState, on=sp.on();
+  const msg={ios_install:"pushIosInstall", unsupported:"pushUnsupported", no_server:"pushNoServer", denied:"pushDenied"}[st];
+  let info=ui.pushInfo; if(!info){ try{ info=JSON.parse(localStorage.getItem("pushInfo")||"null"); }catch{} }
+  const when=info?new Date(info.at).toLocaleString(locale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  const status=on&&info?(info.error?t("pushLastErr").replace("{when}",when).replace("{msg}",info.error):t("pushLast").replace("{when}",when).replace("{n}",info.n)):"";
+  const sel=(name,opts,v)=>`<select id="pn-${name}" name="${name}">${opts.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const chk=(name,v,label)=>`<label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="${name}" ${v?"checked":""} style="margin-top:5px"><span><b>${esc(label)}</b></span></label>`;
+  const days=[0,1,2,3,4,5,6].map(i=>[i,new Intl.DateTimeFormat(locale(),{weekday:"long"}).format(new Date(2024,0,7+i,12))]);
+  const up=ui.pushUpcoming?pushItems(ledgers()).slice(0,8):null;
+  return head+`
+    <p style="margin:0"><b>${esc(msg?t(msg):on?t("pushDevOn"):t("pushDevOff"))}</b>${status?`<br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(status)}</span>`:""}</p>
+    <div class="actions">${on?`<button class="btn" type="button" data-act="pushTest">${esc(t("pushTest"))}</button><button class="btn" type="button" data-act="pushOff">${esc(t("pushDisable"))}</button>`
+      :st==="ok"?`<button class="btn primary" type="button" data-act="pushOn">${esc(t("pushEnable"))}</button>`:""}</div></div>
+    <form class="settings" id="push-form" style="border-top:1px solid var(--line);margin-top:4px"><h3 style="margin:0;font-size:1rem">${esc(t("pushKinds"))}</h3>
+      ${chk("pushBefore",P.before,t("pushBeforeLabel"))}
+      <div class="grid2"><div class="field"><label for="pn-pushBeforeMin">${esc(t("pushBeforeMinLabel"))}</label>${sel("pushBeforeMin",[5,10,15,30,60].map(n=>[n,n===60?t("pushHour"):t("pushMin").replace("{n}",n)]),P.beforeMin)}</div><div></div></div>
+      ${chk("pushUnpaid",P.unpaid,t("pushUnpaidLabel"))}
+      <div class="grid2"><div class="field"><label for="pn-pushUnpaidWhen">${esc(t("pushWhen"))}</label>${sel("pushUnpaidWhen",[["0",t("pushUnpaidEnd")],["60",t("pushUnpaidHour")],["evening",t("pushUnpaidEvening")]],P.unpaidWhen)}</div><div></div></div>
+      ${chk("pushMorning",P.morning,t("pushMorningLabel"))}
+      <div class="grid2"><div class="field"><label for="pn-pushMorningTime">${esc(t("pushAt"))}</label><input id="pn-pushMorningTime" name="pushMorningTime" type="time" value="${esc(P.morningTime)}"></div><div></div></div>
+      ${chk("pushTomorrow",P.tomorrow,t("pushTomorrowLabel"))}
+      <div class="grid2"><div class="field"><label for="pn-pushTomorrowTime">${esc(t("pushAt"))}</label><input id="pn-pushTomorrowTime" name="pushTomorrowTime" type="time" value="${esc(P.tomorrowTime)}"></div><div></div></div>
+      ${chk("pushDebts",P.debts,t("pushDebtsLabel"))}
+      <div class="grid2"><div class="field"><label for="pn-pushDebtsDay">${esc(t("pushDay"))}</label>${sel("pushDebtsDay",days,P.debtsDay)}</div><div class="field"><label for="pn-pushDebtsTime">${esc(t("pushAt"))}</label><input id="pn-pushDebtsTime" name="pushDebtsTime" type="time" value="${esc(P.debtsTime)}"></div></div>
+      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="pushNames" ${P.names?"checked":""} style="margin-top:5px"><span><b>${esc(t("pushNamesLabel"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("pushNamesHint"))}</span></span></label>
+      <div class="actions"><button class="btn primary" type="submit">${esc(t("save"))}</button><button class="btn" type="button" data-act="pushUpcoming">${esc(t("pushUpcoming"))}</button></div>
+      ${up?`<div class="brief-preview">${up.length?up.map(i=>`<div style="padding:4px 0"><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(new Date(i.at).toLocaleString(locale(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span><br><b>${esc(i.title)}</b><br>${esc(i.body)}</div>`).join(""):esc(t("pushNoUpcoming"))}</div>`:""}
     </form></section>`;
+}
+async function pushAct(a, el){
+  const sp=SP(); if(!sp) return;
+  el.disabled=true;
+  try{
+    if(a==="pushOn"){ await sp.enable(); toast(t("pushOnOk")); await syncPush(null); }
+    else if(a==="pushOff"){ if(!confirm(t("pushOffAsk"))) return; await sp.disable(); toast(t("pushOffOk")); }
+    else if(a==="pushTest"){ await sp.test({title:t("pushTestTitle"), body:t("pushTestBody"), tag:"test", dir:lang==="he"?"rtl":"ltr", lang}); toast(t("pushTestSent")); }
+  }catch(e){ toast((a==="pushTest"?t("pushTestFail"):t("pushFail")).replace("{msg}",e.message||String(e))); }
+  finally{ el.disabled=false; ui.pushState=undefined; if(ui.view==="settings") render(); }
 }
 
 let pulling=false, lastPull=0, seriesBusy=false; const appCreatedEvents=new Set(); /* events this app just created; never import them as new */
@@ -3216,8 +3253,8 @@ document.addEventListener("click", async e=>{
       else { method=await pickMethod(s); if(!method){ toast(t("payHowKept")); return; } }
       const next=await markPaid(s, s.paid!==true, {method}); if(next && await put("sessions",next)) toast(t("saved")); }
     finally{ delete el.dataset.busy; } }
-  else if(a==="briefSync"){ el.disabled=true; briefLastFail=0; await syncBriefs(true); el.disabled=false; }
-  else if(a==="briefPreview"){ ui.briefPreview=!ui.briefPreview; render(); }
+  else if(a==="pushOn"||a==="pushOff"||a==="pushTest") await pushAct(a, el);
+  else if(a==="pushUpcoming"){ ui.pushUpcoming=!ui.pushUpcoming; render(); }
   else if(a==="pullCal"){ el.disabled=true; await pullFromCalendar(true); el.disabled=false; }
   else if(a==="repGroup"){ ui.rep.group=el.dataset.g; render(); }
   else if(a==="repMethodOpen"){ const R=repRange(); ui.pFrom=R.from; ui.pTo=R.to; ui.pMethod=el.dataset.m; ui.pq=ui.rep.clientId?clientName(ui.rep.clientId):""; ui.view="payments"; render(); window.scrollTo(0,0); }
@@ -3256,8 +3293,10 @@ document.addEventListener("change", e=>{
 });
 document.addEventListener("submit", e=>{
   if(e.target.id==="hours-form"){ e.preventDefault(); saveHours(e.target); }
-  if(e.target.id==="brief-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
-    saveSettings({briefOn:f.briefOn==="on", briefTime:/^\d\d:\d\d$/.test(f.briefTime||"")?f.briefTime:"07:30", briefDebts:f.briefDebts==="on", briefEmptyDays:f.briefEmptyDays==="on"}).then(()=>{ toast(t("saved")); briefLastFail=0; if(S.settings.calendarSync) syncBriefs(false); }); }
+  if(e.target.id==="push-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)), tm=(v,d)=>/^\d\d:\d\d$/.test(v||"")?v:d;
+    saveSettings({pushBefore:f.pushBefore==="on", pushBeforeMin:+f.pushBeforeMin||15, pushUnpaid:f.pushUnpaid==="on", pushUnpaidWhen:f.pushUnpaidWhen||"0",
+      pushMorning:f.pushMorning==="on", pushMorningTime:tm(f.pushMorningTime,"07:30"), pushTomorrow:f.pushTomorrow==="on", pushTomorrowTime:tm(f.pushTomorrowTime,"20:00"),
+      pushDebts:f.pushDebts==="on", pushDebtsDay:+f.pushDebtsDay||0, pushDebtsTime:tm(f.pushDebtsTime,"09:00"), pushNames:f.pushNames==="on"}).then(()=>{ toast(t("saved")); syncPush(null); }); }
   if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
     saveSettings({defaultFee:num(f.defaultFee)||350, defaultDuration:num(f.defaultDuration)||50}).then(()=>toast(t("saved"))); }
 });
