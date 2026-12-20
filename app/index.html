@@ -269,6 +269,8 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(24px,env(safe-area-ins
 .field .hint{color:var(--muted);font-size:.82rem}
 .field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;width:100%}
 .field textarea{min-height:80px;resize:vertical}
+.msg-tokens{list-style:none;margin:6px 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.msg-tokens code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.85em}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 
@@ -432,7 +434,12 @@ const T = {
   paidBox:"שולם", paidHint:"פגישה שהתקיימה ולא סומנה כשולמה נספרת כחוב.", coversSessions:"עבור הפגישות", coversHint:"הפגישות שמסומנות כאן יסומנו כשולמו. הסכום מחושב לפיהן ואפשר לשנות אותו.", noUnpaidFor:"אין ללקוח/ה פגישות שלא שולמו.", pickClientFirst:"בוחרים לקוח/ה, והפגישות שלא שולמו יופיעו כאן.", pickAll:"סימון הכול", pickNone:"ניקוי", prepay:"מראש", payDeleteNote:"מחיקת התשלום תסמן את הפגישות שלו כלא שולמו.",
   privateEvent:"אירוע פרטי", newPrivate:"אירוע פרטי", eventTitle:"כותרת", eventLocation:"מקום", titleRequired:"צריך לכתוב כותרת", allDayish:"בלי שעה",
   privateHint:"אירוע פרטי לא קשור ללקוח ולא נכנס לחשבון התשלומים. כשהסנכרון פועל הוא נשמר גם ביומן.",
-  copyInvite:"העתקת הזמנה לוואטסאפ", copyLinkOnly:"העתקת הקישור בלבד", copiedInvite:"הועתק. אפשר להדביק בוואטסאפ.",
+  copyInvite:"העתקת פגישה", copyLinkOnly:"העתקת הקישור בלבד", copiedInvite:"הועתק. אפשר להדביק בוואטסאפ או בהודעה.",
+  msgPanel:"הודעה למטופל", msgPanelHint:"הנוסח שמועתק בכפתור \"העתקת פגישה\", כדי לשלוח למטופל בוואטסאפ או בהודעה. כל מטופל מקבל את ההודעה בשפה שנבחרה בכרטיס שלו.",
+  msgEditLang:"נוסח בשפה", msgClinic:"פגישה בקליניקה", msgZoom:"פגישה בזום", msgReset:"החזרת הנוסח המקורי",
+  msgTokens:"אפשר לכתוב את המילים האלה בסוגריים מסולסלים, והן יוחלפו בפרטי הפגישה:", msgTokensDrop:"שורה עם מילה שאין לה ערך (למשל סיסמה, כשאין) לא תופיע.",
+  tokName:"שם פרטי", tokFullName:"שם מלא", tokDay:"יום בשבוע", tokDate:"תאריך", tokTime:"שעה", tokDuration:"משך בדקות", tokAddress:"כתובת הקליניקה", tokLink:"קישור לזום", tokPasscode:"סיסמת זום",
+  msgLang:"שפת ההודעות למטופל",
   noSessionsDay:"אין פגישות ביום הזה.", noClientYet:"לבחור לקוח/ה",
   cv_day:"יום", cv_week:"שבוע", cv_month:"חודש", cv_list:"רשימה",
   pullLast:"בדיקה אחרונה מול היומן", pullNever:"עדיין לא נבדק מול היומן. אפשר ללחוץ על עדכון מהיומן.", pullStats:"{e} אירועים ביומן, {l} פגישות מקושרות, {a} נוספו, {m} עודכנו, {r} נמחקו", syncOff:"הסנכרון ליומן כבוי בהגדרות", h_calendar_timeout:"היומן לא ענה בזמן. ייתכן שמחכה אישור גישה בחלון אחר.",
@@ -579,7 +586,12 @@ const T = {
   paidBox:"Paid", paidHint:"A held session that is not ticked as paid counts as owed.", coversSessions:"For sessions", coversHint:"Ticked sessions will be marked paid. The amount is the sum of them and you can change it.", noUnpaidFor:"This client has no unpaid sessions.", pickClientFirst:"Choose a client and their unpaid sessions appear here.", pickAll:"Select all", pickNone:"Clear", prepay:"in advance", payDeleteNote:"Deleting this payment marks its sessions as unpaid again.",
   privateEvent:"Private event", newPrivate:"Private event", eventTitle:"Title", eventLocation:"Place", titleRequired:"Enter a title", allDayish:"No time",
   privateHint:"A private event has no client and is not part of payments. When sync is on, it is also saved to the calendar.",
-  copyInvite:"Copy WhatsApp invite", copyLinkOnly:"Copy link only", copiedInvite:"Copied. Paste it into WhatsApp.",
+  copyInvite:"Copy session", copyLinkOnly:"Copy link only", copiedInvite:"Copied. Paste it into WhatsApp or a text message.",
+  msgPanel:"Message to the client", msgPanelHint:"The text that \"Copy session\" copies, to send to the client in WhatsApp or a text message. Each client gets it in the language picked on their card.",
+  msgEditLang:"Text in", msgClinic:"Clinic session", msgZoom:"Zoom session", msgReset:"Restore the original text",
+  msgTokens:"Write these words in curly braces and they are replaced with the session details:", msgTokensDrop:"A line with a word that has no value (such as a passcode, when there is none) is left out.",
+  tokName:"First name", tokFullName:"Full name", tokDay:"Weekday", tokDate:"Date", tokTime:"Time", tokDuration:"Length in minutes", tokAddress:"Clinic address", tokLink:"Zoom link", tokPasscode:"Zoom passcode",
+  msgLang:"Language of messages to the client",
   noSessionsDay:"No sessions on this day.", noClientYet:"choose a client",
   cv_day:"Day", cv_week:"Week", cv_month:"Month", cv_list:"List",
   pullLast:"Last calendar check", pullNever:"Not checked against the calendar yet. Press Update from calendar.", pullStats:"{e} events in calendar, {l} linked sessions, {a} added, {m} updated, {r} deleted", syncOff:"Calendar sync is off in Settings", h_calendar_timeout:"The calendar didn't answer in time. An access prompt may be waiting.",
@@ -1446,7 +1458,8 @@ function sessionRow(s, L, opts={}){
   else if(s.status==="cancelled" && s.vacationId) end += `<span class="chip vac">${esc(t("vacCancelledChip"))}</span>`;
   else if(s.status!=="scheduled") end += `<span class="chip ${s.status==="done"?"accent":"muted"}">${esc(t(s.status))}</span>`;
   if(s.status!=="cancelled") end += `<label class="paybox ${s.paid===true?"on":isCharged(s)?"owed":""}" data-act="togglePaid" data-id="${esc(s.id)}"><input type="checkbox" tabindex="-1" ${s.paid===true?"checked":""}><span>${esc(payMethodOf(s)?t("paidVia").replace("{m}",t(payMethodOf(s))):t("paidBox"))}</span></label>`;
-  if(zoom && s.status==="scheduled") end += `<button class="btn small" data-act="copyInvite" data-id="${esc(s.id)}">${esc(t("copyInvite"))}</button><a class="btn small" href="${esc(zoom)}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`;
+  if(s.status==="scheduled") end += `<button class="btn small" data-act="copyInvite" data-id="${esc(s.id)}">${esc(t("copyInvite"))}</button>`;
+  if(zoom && s.status==="scheduled") end += `<a class="btn small" href="${esc(zoom)}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`;
   if(cal) end += `<a class="btn small ghost" href="${esc(cal)}" target="_blank" rel="noopener">${esc(t("openCalendar"))}</a>`;
   else if(s.calendarEventId) end += `<span class="chip accent">${esc(t("inCalendar"))}</span>`;
   return `<li class="row click" data-act="editSession" data-id="${esc(s.id)}">
@@ -1757,6 +1770,18 @@ function payListHTML(){
     :`<div class="empty"><p>${esc(S.clients.size?t("noPayments"):t("noClients"))}</p>${S.clients.size?"":`<button class="btn" data-act="loadExamples">${esc(t("loadExamples"))}</button>`}</div>`}</section>`;
 }
 
+let msgEditLang=null;
+function msgPanelHTML(){
+  const cur=msgEditLang||(lang==="en"?"en":"he");
+  const box=(ml,kind)=>`<div class="field"><label for="msg-${ml}-${kind}">${esc(t(kind==="zoom"?"msgZoom":"msgClinic"))}</label><textarea id="msg-${ml}-${kind}" name="${ml}_${kind}" dir="${ml==="he"?"rtl":"ltr"}" rows="6" style="min-height:130px">${esc(msgTemplate(ml,kind))}</textarea></div>`;
+  const tok=k=>`<li><code dir="ltr">{${k}}</code> ${esc(t("tok"+k[0].toUpperCase()+k.slice(1)))}</li>`;
+  return `<section class="panel"><div class="panel-head"><h2>${esc(t("msgPanel"))}</h2></div>
+    <form class="settings" id="msg-form"><p style="margin:0;color:var(--muted)">${esc(t("msgPanelHint"))}</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${esc(t("msgEditLang"))}</span><div class="seg" role="group"><button type="button" data-act="msgLang" data-l="he" aria-pressed="${cur==="he"}">עברית</button><button type="button" data-act="msgLang" data-l="en" aria-pressed="${cur==="en"}">English</button></div></div>
+      ${["he","en"].map(ml=>`<div class="msg-lang" data-ml="${ml}" ${ml===cur?"":"hidden"}><div class="grid2">${box(ml,"clinic")}${box(ml,"zoom")}</div></div>`).join("")}
+      <div class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("msgTokens"))}<ul class="msg-tokens">${MSG_TOKENS.map(tok).join("")}</ul>${esc(t("msgTokensDrop"))}</div>
+      <div class="actions"><button class="btn primary" type="submit">${esc(t("save"))}</button><button class="btn ghost" type="button" data-act="msgReset">${esc(t("msgReset"))}</button></div></form></section>`;
+}
 function viewSettings(){
   const hasEx=[...S.clients.values()].some(c=>c.example);
   return `${top(t("settings"))}${banner()}
@@ -1770,6 +1795,7 @@ function viewSettings(){
       <div class="field"><label for="set-fee">${esc(t("defaultFee"))}</label><input id="set-fee" name="defaultFee" inputmode="numeric" value="${esc(S.settings.defaultFee)}"></div>
       <div class="field"><label for="set-dur">${esc(t("defaultDuration"))}</label><input id="set-dur" name="defaultDuration" inputmode="numeric" value="${esc(S.settings.defaultDuration)}"></div>
     </div><div><button class="btn primary" type="submit">${esc(t("save"))}</button></div></form></section>
+  ${msgPanelHTML()}
   ${hoursPanelHTML()}
   ${pushPanelHTML()}
   <section class="panel"><div class="panel-head"><h2>${esc(t("connections"))}</h2></div>
@@ -2124,6 +2150,7 @@ function clientSheet(id){
    <div class="field"><label for="c-email">${esc(t("email"))}</label><input id="c-email" name="email" type="email" dir="ltr" value="${esc(c.email)}"></div></div>
    <div class="grid2"><div class="field"><label for="c-fee">${esc(t("fee"))}</label><input id="c-fee" name="fee" inputmode="numeric" value="${esc(c.fee)}">${id?`<span class="hint">${esc(t("feeHint"))}</span>`:""}</div>
    <div class="field"><label for="c-mode">${esc(t("defaultMode"))}</label><select id="c-mode" name="mode">${opt("in_person",t("in_person"),c.mode!=="remote")}${opt("remote",t("remote"),c.mode==="remote")}</select></div></div>
+   <div class="field"><label for="c-msglang">${esc(t("msgLang"))}</label><select id="c-msglang" name="msgLang">${opt("he","עברית",c.msgLang!=="en")}${opt("en","English",c.msgLang==="en")}</select></div>
    <div class="field"><label for="c-notes">${esc(t("notes"))}</label><textarea id="c-notes" name="notes">${esc(c.notes)}</textarea><span class="hint">${esc(t("notesHint"))}</span></div>
    ${id?`<div><button type="button" class="btn small" data-act="toggleArchive" data-id="${esc(id)}">${esc(c.active===false?t("unarchive"):t("archive"))}</button></div><span class="hint" style="color:var(--muted)">${esc(t("deleteClientWarn"))}</span>`:""}`;
   pendingDelete = id ? async()=>{ for(const s of [...S.sessions.values()].filter(s=>s.clientId===id)) await del("sessions",s.id);
@@ -2131,7 +2158,7 @@ function clientSheet(id){
     await del("clients",id); ui.view="clients"; render(); toast(t("deleted")); } : null;
   sheet(id?t("edit"):t("newClient"), body, foot(!!id), async f=>{
     if(!f.name.trim()) return t("required");
-    const rec={...c, id:id||uid("c"), name:f.name.trim(), phone:f.phone.trim(), email:f.email.trim(), fee:num(f.fee), mode:f.mode, notes:f.notes.trim(), active:c.active!==false, updatedAt:new Date().toISOString()};
+    const rec={...c, id:id||uid("c"), name:f.name.trim(), phone:f.phone.trim(), email:f.email.trim(), fee:num(f.fee), mode:f.mode, msgLang:f.msgLang==="en"?"en":"he", notes:f.notes.trim(), active:c.active!==false, updatedAt:new Date().toISOString()};
     if(!id) rec.createdAt=rec.updatedAt;
     /* Rate change: keep a dated history. Past sessions keep the fee they were saved with; upcoming ones at the old rate can follow if Meirav agrees. */
     const oldFee=num(c.fee), feeChanged=!!id && rec.fee!==oldFee;
@@ -2169,11 +2196,12 @@ function sessionSheet(id, preset={}){
    ${series?`<div class="series-box"><span>${esc(series.label)}</span>${series.others.length?`<div class="field"><label for="s-scope">${esc(t("scope"))}</label><select id="s-scope" name="scope">${opt("one",t("scopeOne"),true)}${opt("following",t("scopeFollowing").replace("{n}",series.others.length+1))}</select><span class="hint" id="scope-hint" hidden>${esc(t("scopeHint"))}</span></div>`:""}</div>`:""}
    <div class="grid2"><div class="field"><label for="s-mode">${esc(t("type"))}</label><select id="s-mode" name="mode">${opt("in_person",t("in_person"),s.mode!=="remote")}${opt("remote",t("remote"),s.mode==="remote")}</select></div>
    <div class="field"><label for="s-fee">${esc(t("fee"))}</label><input id="s-fee" name="fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
-   <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button>${safeUrl(s.zoomJoinUrl)?`<a class="btn small" href="${esc(safeUrl(s.zoomJoinUrl))}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`:""}</div>`:""}</div>
+   <div class="field" id="zoom-field" ${s.mode==="remote"?"":"hidden"}><label for="s-zoom">${esc(t("zoomLink"))}</label><input id="s-zoom" name="zoomJoinUrl" type="url" dir="ltr" placeholder="https://zoom.us/j/…" value="${esc(s.zoomJoinUrl||"")}"><span class="hint">${esc(s.zoomMeetingId?t("zoomAutoHas"):zoomAutoOn()?t("zoomAutoHint"):t("zoomHint"))}</span>${id&&s.zoomJoinUrl?`<div class="actions" style="margin-top:6px"><button type="button" class="btn small ghost" data-act="copyLink" data-id="${esc(id)}">${esc(t("copyLinkOnly"))}</button>${safeUrl(s.zoomJoinUrl)?`<a class="btn small" href="${esc(safeUrl(s.zoomJoinUrl))}" target="_blank" rel="noopener">${esc(t("openZoom"))}</a>`:""}</div>`:""}</div>
    <div class="field" id="status-f"><label for="s-status">${esc(t("status"))}</label><select id="s-status" name="status">${STATUSES.map(k=>opt(k,t(k),s.status===k)).join("")}</select><span class="hint">${esc(t("statusHint"))}</span></div>
    <div id="paid-f" style="display:flex;flex-direction:column;gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem">${esc(t("paidHint"))}</span>
      <div class="field" id="paymethod-f" ${s.paid===true?"":"hidden"}><label for="s-paymethod">${esc(t("method"))}</label><select id="s-paymethod" name="payMethod">${methodsOrdered().map(m=>opt(m,t(m),m===(payMethodOf(s)||methodsOrdered()[0]))).join("")}</select>${sharedNote}</div></div>
    <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
+   ${id&&s.clientId?`<div class="actions"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button></div>`:""}
    ${S.settings.calendarSync?"":`<div class="future">${esc(t("calendarSoon"))}</div>`}`;
   pendingDelete = id ? async()=>{
     if(scope==="following" && series?.others.length){ await deleteFollowing(s, series.others); return; }
@@ -3176,13 +3204,31 @@ async function removeExamples(){
   toast(t("examplesRemoved"));
 }
 
+/* "Copy session": a message for the client, from the template in Settings (per message language, clinic or Zoom). */
+const MSG_TOKENS=["name","fullName","day","date","time","duration","address","link","passcode"];
+const MSG_DEFAULTS={
+  he:{clinic:"שלום {name},\nתזכורת לפגישה שלנו ב{day}, {date}, בשעה {time}.\nהכתובת: {address}\n\nמירב",
+      zoom:"שלום {name},\nקישור לפגישה שלנו בזום ב{day}, {date}, בשעה {time}:\n{link}\nסיסמה: {passcode}\n\nמירב"},
+  en:{clinic:"Hi {name},\nA reminder of our session on {day}, {date} at {time}.\nAddress: {address}\n\nMerav",
+      zoom:"Hi {name},\nHere is the Zoom link for our session on {day}, {date} at {time}:\n{link}\nPasscode: {passcode}\n\nMerav"}};
+const msgTemplate=(ml,kind)=>{ const v=S.settings.msgTemplates?.[ml]?.[kind]; return typeof v==="string"&&v.trim()?v:MSG_DEFAULTS[ml][kind]; };
+function fillTemplate(tpl, vals){
+  /* A line that uses a token with no value (a passcode when there is none) is dropped. Unknown {words} stay as written. */
+  return tpl.split("\n").filter(line=>!MSG_TOKENS.some(k=>line.includes(`{${k}}`) && !vals[k])).join("\n")
+    .replace(/\{(\w+)\}/g,(m,k)=>MSG_TOKENS.includes(k)?String(vals[k]??""):m).replace(/\n{3,}/g,"\n\n").trim();
+}
 function inviteText(sess){
-  const c=S.clients.get(sess.clientId)||{}; const first=(c.name||"").replace(/\(.*?\)/g,"").trim().split(/\s+/)[0]||"";
-  const when=fmtDate(sess.date,{weekday:"long",day:"numeric",month:"long"});
-  const link=sess.zoomJoinUrl||S.settings.zoomPersonalLink||""; const pass=sess.zoomPassword||S.settings.zoomPersonalPasscode||"";
-  return lang==="he"
-    ? `שלום ${first},\nקישור לפגישה שלנו בזום ב${when} בשעה ${sess.time||""}:\n${link}${pass?`\nסיסמה: ${pass}`:""}\n\nמירב`
-    : `Hi ${first},\nHere is the Zoom link for our session on ${when} at ${sess.time||""}:\n${link}${pass?`\nPasscode: ${pass}`:""}\n\nMerav`;
+  const c=S.clients.get(sess.clientId)||{}; const ml=c.msgLang==="en"?"en":"he", loc=ml==="he"?"he-IL":"en-GB";
+  const full=(c.name||sess.calTitle||"").replace(/\(.*?\)/g,"").trim();
+  const d=new Date(sess.date+"T12:00"), remote=sess.mode==="remote";
+  const vals={name:full.split(/\s+/)[0]||"", fullName:full,
+    day:new Intl.DateTimeFormat(loc,{weekday:"long"}).format(d),
+    date:new Intl.DateTimeFormat(loc,{day:"numeric",month:"long"}).format(d),
+    time:sess.time||"", duration:String(sess.durationMin||S.settings.defaultDuration||""),
+    address:S.settings.clinicAddress||"",
+    link:remote?(sess.zoomJoinUrl||S.settings.zoomPersonalLink||""):""};
+  vals.passcode=remote?(sess.zoomPassword||(vals.link&&vals.link===S.settings.zoomPersonalLink?S.settings.zoomPersonalPasscode:"")||""):"";
+  return fillTemplate(msgTemplate(ml, remote?"zoom":"clinic"), vals);
 }
 async function copyText(txt, title){
   try{ await navigator.clipboard.writeText(txt); toast(t("copiedInvite")); }
@@ -3228,6 +3274,8 @@ document.addEventListener("click", async e=>{
     render(); }
   else if(a==="pickAll"||a==="pickNone"){ const f=document.getElementById("sheet-form"); if(f){ f.querySelectorAll('input[name="sess"]').forEach(x=>x.checked=(a==="pickAll")); f.dispatchEvent(new Event("change",{bubbles:true})); const sess=f.querySelector('input[name="sess"]'); if(sess) sess.dispatchEvent(new Event("change",{bubbles:true})); } }
   else if(a==="copyInvite"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(inviteText(x), t("copyInvite")); }
+  else if(a==="msgLang"){ msgEditLang=el.dataset.l; document.querySelectorAll("#msg-form .msg-lang").forEach(x=>x.hidden=x.dataset.ml!==msgEditLang); el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===el))); }
+  else if(a==="msgReset"){ const ml=msgEditLang||(lang==="en"?"en":"he"); for(const k of ["clinic","zoom"]){ const ta=document.getElementById(`msg-${ml}-${k}`); if(ta) ta.value=MSG_DEFAULTS[ml][k]; } }
   else if(a==="copyLink"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(x.zoomJoinUrl||"", t("copyLinkOnly")); }
   else if(a==="calPick"){ ui.calDate=el.dataset.date; render(); }
   else if(a==="calDay"){ ui.calMode="day"; ui.calDate=el.dataset.date; render(); }
@@ -3297,6 +3345,10 @@ document.addEventListener("submit", e=>{
     saveSettings({pushBefore:f.pushBefore==="on", pushBeforeMin:+f.pushBeforeMin||15, pushUnpaid:f.pushUnpaid==="on", pushUnpaidWhen:f.pushUnpaidWhen||"0",
       pushMorning:f.pushMorning==="on", pushMorningTime:tm(f.pushMorningTime,"07:30"), pushTomorrow:f.pushTomorrow==="on", pushTomorrowTime:tm(f.pushTomorrowTime,"20:00"),
       pushDebts:f.pushDebts==="on", pushDebtsDay:+f.pushDebtsDay||0, pushDebtsTime:tm(f.pushDebtsTime,"09:00"), pushNames:f.pushNames==="on"}).then(()=>{ toast(t("saved")); syncPush(null); }); }
+  if(e.target.id==="msg-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)), m={};
+    /* The original text is stored as "" so a later change to the defaults still reaches her. */
+    for(const ml of ["he","en"]){ m[ml]={}; for(const k of ["clinic","zoom"]){ const v=(f[`${ml}_${k}`]||"").replace(/\r/g,"").trim(); m[ml][k]=v===MSG_DEFAULTS[ml][k]?"":v; } }
+    saveSettings({msgTemplates:m}).then(()=>toast(t("saved"))); }
   if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
     saveSettings({defaultFee:num(f.defaultFee)||350, defaultDuration:num(f.defaultDuration)||50}).then(()=>toast(t("saved"))); }
 });
