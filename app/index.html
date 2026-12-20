@@ -438,7 +438,7 @@ const T = {
   msgPanel:"הודעה למטופל", msgPanelHint:"הנוסח שמועתק בכפתור \"העתקת פגישה\", כדי לשלוח למטופל בוואטסאפ או בהודעה. כל מטופל מקבל את ההודעה בשפה שנבחרה בכרטיס שלו.",
   msgEditLang:"נוסח בשפה", msgClinic:"פגישה בקליניקה", msgZoom:"פגישה בזום", msgReset:"החזרת הנוסח המקורי",
   msgTokens:"אפשר לכתוב את המילים האלה בסוגריים מסולסלים, והן יוחלפו בפרטי הפגישה:", msgTokensDrop:"שורה עם מילה שאין לה ערך (למשל סיסמה, כשאין) לא תופיע.",
-  tokName:"שם פרטי", tokFullName:"שם מלא", tokDay:"יום בשבוע", tokDate:"תאריך", tokTime:"שעה", tokDuration:"משך בדקות", tokAddress:"כתובת הקליניקה", tokLink:"קישור לזום", tokPasscode:"סיסמת זום",
+  tokName:"שם פרטי", tokFullName:"שם מלא", tokDay:"יום בשבוע", tokDate:"תאריך", tokTime:"שעה", tokDuration:"משך בדקות", tokAddress:"כתובת הקליניקה", tokLink:"קישור לזום", tokPasscode:"סיסמת זום", tokCalLink:"קישור להוספת הפגישה ליומן של המטופל", calEvTitle:"פגישה עם מירב",
   msgLang:"שפת ההודעות למטופל",
   noSessionsDay:"אין פגישות ביום הזה.", noClientYet:"לבחור לקוח/ה",
   cv_day:"יום", cv_week:"שבוע", cv_month:"חודש", cv_list:"רשימה",
@@ -590,7 +590,7 @@ const T = {
   msgPanel:"Message to the client", msgPanelHint:"The text that \"Copy session\" copies, to send to the client in WhatsApp or a text message. Each client gets it in the language picked on their card.",
   msgEditLang:"Text in", msgClinic:"Clinic session", msgZoom:"Zoom session", msgReset:"Restore the original text",
   msgTokens:"Write these words in curly braces and they are replaced with the session details:", msgTokensDrop:"A line with a word that has no value (such as a passcode, when there is none) is left out.",
-  tokName:"First name", tokFullName:"Full name", tokDay:"Weekday", tokDate:"Date", tokTime:"Time", tokDuration:"Length in minutes", tokAddress:"Clinic address", tokLink:"Zoom link", tokPasscode:"Zoom passcode",
+  tokName:"First name", tokFullName:"Full name", tokDay:"Weekday", tokDate:"Date", tokTime:"Time", tokDuration:"Length in minutes", tokAddress:"Clinic address", tokLink:"Zoom link", tokPasscode:"Zoom passcode", tokCalLink:"Link that adds the session to the client's calendar", calEvTitle:"Session with Merav",
   msgLang:"Language of messages to the client",
   noSessionsDay:"No sessions on this day.", noClientYet:"choose a client",
   cv_day:"Day", cv_week:"Week", cv_month:"Month", cv_list:"List",
@@ -3205,17 +3205,27 @@ async function removeExamples(){
 }
 
 /* "Copy session": a message for the client, from the template in Settings (per message language, clinic or Zoom). */
-const MSG_TOKENS=["name","fullName","day","date","time","duration","address","link","passcode"];
+const MSG_TOKENS=["name","fullName","day","date","time","duration","address","link","passcode","calLink"];
 const MSG_DEFAULTS={
-  he:{clinic:"שלום {name},\nתזכורת לפגישה שלנו ב{day}, {date}, בשעה {time}.\nהכתובת: {address}\n\nמירב",
-      zoom:"שלום {name},\nקישור לפגישה שלנו בזום ב{day}, {date}, בשעה {time}:\n{link}\nסיסמה: {passcode}\n\nמירב"},
-  en:{clinic:"Hi {name},\nA reminder of our session on {day}, {date} at {time}.\nAddress: {address}\n\nMerav",
-      zoom:"Hi {name},\nHere is the Zoom link for our session on {day}, {date} at {time}:\n{link}\nPasscode: {passcode}\n\nMerav"}};
+  he:{clinic:"שלום {name},\nתזכורת לפגישה שלנו ב{day}, {date}, בשעה {time}.\nהכתובת: {address}\nלהוספה ליומן:\n{calLink}\n\nמירב",
+      zoom:"שלום {name},\nקישור לפגישה שלנו בזום ב{day}, {date}, בשעה {time}:\n{link}\nסיסמה: {passcode}\nלהוספה ליומן:\n{calLink}\n\nמירב"},
+  en:{clinic:"Hi {name},\nA reminder of our session on {day}, {date} at {time}.\nAddress: {address}\nAdd to your calendar:\n{calLink}\n\nMerav",
+      zoom:"Hi {name},\nHere is the Zoom link for our session on {day}, {date} at {time}:\n{link}\nPasscode: {passcode}\nAdd to your calendar:\n{calLink}\n\nMerav"}};
 const msgTemplate=(ml,kind)=>{ const v=S.settings.msgTemplates?.[ml]?.[kind]; return typeof v==="string"&&v.trim()?v:MSG_DEFAULTS[ml][kind]; };
 function fillTemplate(tpl, vals){
   /* A line that uses a token with no value (a passcode when there is none) is dropped. Unknown {words} stay as written. */
   return tpl.split("\n").filter(line=>!MSG_TOKENS.some(k=>line.includes(`{${k}}`) && !vals[k])).join("\n")
     .replace(/\{(\w+)\}/g,(m,k)=>MSG_TOKENS.includes(k)?String(vals[k]??""):m).replace(/\n{3,}/g,"\n\n").trim();
+}
+/* A Google Calendar "add event" link the client taps to save the session (no sign-in to the app needed). Times are Israel time. */
+function calAddLink(sess, ml, vals){
+  if(!sess.date || !/^\d\d:\d\d$/.test(sess.time||"")) return "";
+  const st=new Date(`${sess.date}T${sess.time}:00Z`), en=new Date(st.getTime()+(num(sess.durationMin)||num(S.settings.defaultDuration)||50)*60000);
+  const f=d=>d.toISOString().slice(0,19).replace(/[-:]/g,"");
+  const remote=sess.mode==="remote", q=new URLSearchParams({action:"TEMPLATE", text:T[ml].calEvTitle, dates:`${f(st)}/${f(en)}`, ctz:"Asia/Jerusalem"});
+  const loc=remote?vals.link:vals.address; if(loc) q.set("location",loc);
+  if(remote && vals.link) q.set("details",vals.link+(vals.passcode?`\n${ml==="he"?"סיסמה":"Passcode"}: ${vals.passcode}`:""));
+  return "https://calendar.google.com/calendar/render?"+q.toString();
 }
 function inviteText(sess){
   const c=S.clients.get(sess.clientId)||{}; const ml=c.msgLang==="en"?"en":"he", loc=ml==="he"?"he-IL":"en-GB";
@@ -3228,6 +3238,7 @@ function inviteText(sess){
     address:S.settings.clinicAddress||"",
     link:remote?(sess.zoomJoinUrl||S.settings.zoomPersonalLink||""):""};
   vals.passcode=remote?(sess.zoomPassword||(vals.link&&vals.link===S.settings.zoomPersonalLink?S.settings.zoomPersonalPasscode:"")||""):"";
+  vals.calLink=calAddLink(sess, ml, vals);
   return fillTemplate(msgTemplate(ml, remote?"zoom":"clinic"), vals);
 }
 async function copyText(txt, title){
