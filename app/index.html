@@ -435,11 +435,11 @@ const T = {
   privateEvent:"אירוע פרטי", newPrivate:"אירוע פרטי", eventTitle:"כותרת", eventLocation:"מקום", titleRequired:"צריך לכתוב כותרת", allDayish:"בלי שעה",
   privateHint:"אירוע פרטי לא קשור ללקוח ולא נכנס לחשבון התשלומים. כשהסנכרון פועל הוא נשמר גם ביומן.",
   copyInvite:"העתקת פגישה", copyLinkOnly:"העתקת הקישור בלבד", copiedInvite:"הועתק. אפשר להדביק בוואטסאפ או בהודעה.",
-  msgPanel:"הודעה למטופל", msgPanelHint:"הנוסח שמועתק בכפתור \"העתקת פגישה\", כדי לשלוח למטופל בוואטסאפ או בהודעה. כל מטופל מקבל את ההודעה בשפה שנבחרה בכרטיס שלו.",
+  msgPanel:"הודעה למטופל", msgPanelHint:"הנוסח שמועתק בכפתור \"העתקת פגישה\", כדי לשלוח למטופל בוואטסאפ או בהודעה. בלחיצה אפשר לבחור עברית או אנגלית. השפה שנבחרה בכרטיס המטופל מוצעת ראשונה.",
   msgEditLang:"נוסח בשפה", msgClinic:"פגישה בקליניקה", msgZoom:"פגישה בזום", msgReset:"החזרת הנוסח המקורי",
   msgTokens:"אפשר לכתוב את המילים האלה בסוגריים מסולסלים, והן יוחלפו בפרטי הפגישה:", msgTokensDrop:"שורה עם מילה שאין לה ערך (למשל סיסמה, כשאין) לא תופיע.",
   tokName:"שם פרטי", tokFullName:"שם מלא", tokDay:"יום בשבוע", tokDate:"תאריך", tokTime:"שעה", tokDuration:"משך בדקות", tokAddress:"כתובת הקליניקה", tokLink:"קישור לזום", tokPasscode:"סיסמת זום", tokCalLink:"קישור להוספת הפגישה ליומן של המטופל", calEvTitle:"פגישה עם מירב",
-  msgLang:"שפת ההודעות למטופל",
+  msgLang:"שפת ההודעות למטופל", copyLangAsk:"באיזו שפה להעתיק את ההודעה ל{who}?",
   noSessionsDay:"אין פגישות ביום הזה.", noClientYet:"לבחור לקוח/ה",
   cv_day:"יום", cv_week:"שבוע", cv_month:"חודש", cv_list:"רשימה",
   pullLast:"בדיקה אחרונה מול היומן", pullNever:"עדיין לא נבדק מול היומן. אפשר ללחוץ על עדכון מהיומן.", pullStats:"{e} אירועים ביומן, {l} פגישות מקושרות, {a} נוספו, {m} עודכנו, {r} נמחקו", syncOff:"הסנכרון ליומן כבוי בהגדרות", h_calendar_timeout:"היומן לא ענה בזמן. ייתכן שמחכה אישור גישה בחלון אחר.",
@@ -587,11 +587,11 @@ const T = {
   privateEvent:"Private event", newPrivate:"Private event", eventTitle:"Title", eventLocation:"Place", titleRequired:"Enter a title", allDayish:"No time",
   privateHint:"A private event has no client and is not part of payments. When sync is on, it is also saved to the calendar.",
   copyInvite:"Copy session", copyLinkOnly:"Copy link only", copiedInvite:"Copied. Paste it into WhatsApp or a text message.",
-  msgPanel:"Message to the client", msgPanelHint:"The text that \"Copy session\" copies, to send to the client in WhatsApp or a text message. Each client gets it in the language picked on their card.",
+  msgPanel:"Message to the client", msgPanelHint:"The text that \"Copy session\" copies, to send to the client in WhatsApp or a text message. Pressing it asks for Hebrew or English. The language on the client's card is offered first.",
   msgEditLang:"Text in", msgClinic:"Clinic session", msgZoom:"Zoom session", msgReset:"Restore the original text",
   msgTokens:"Write these words in curly braces and they are replaced with the session details:", msgTokensDrop:"A line with a word that has no value (such as a passcode, when there is none) is left out.",
   tokName:"First name", tokFullName:"Full name", tokDay:"Weekday", tokDate:"Date", tokTime:"Time", tokDuration:"Length in minutes", tokAddress:"Clinic address", tokLink:"Zoom link", tokPasscode:"Zoom passcode", tokCalLink:"Link that adds the session to the client's calendar", calEvTitle:"Session with Merav",
-  msgLang:"Language of messages to the client",
+  msgLang:"Language of messages to the client", copyLangAsk:"Which language should the message for {who} be in?",
   noSessionsDay:"No sessions on this day.", noClientYet:"choose a client",
   cv_day:"Day", cv_week:"Week", cv_month:"Month", cv_list:"List",
   pullLast:"Last calendar check", pullNever:"Not checked against the calendar yet. Press Update from calendar.", pullStats:"{e} events in calendar, {l} linked sessions, {a} added, {m} updated, {r} deleted", syncOff:"Calendar sync is off in Settings", h_calendar_timeout:"The calendar didn't answer in time. An access prompt may be waiting.",
@@ -2093,6 +2093,23 @@ function ask(title, msg, okLabel, opts={}){
     setTimeout(()=>box.querySelector('[data-ask="0"]').focus(),30);
   });
 }
+/* "Copy session": which language to copy. The client's own language comes first. Resolves "he", "en" or null. */
+function pickMsgLang(sess){
+  return new Promise(res=>{
+    const prev=document.activeElement, box=document.createElement("div"), mine=clientMsgLang(sess);
+    box.className="askbox";
+    const b=l=>`<button type="button" class="btn ${l===mine?"primary":""}" data-ask="${l}">${l==="he"?"עברית":"English"}</button>`;
+    box.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-m">
+      <div class="sheet-head"><h2 id="ask-t">${esc(t("copyInvite"))}</h2></div>
+      <div class="sheet-body"><p id="ask-m">${esc(t("copyLangAsk").replace("{who}", `${sessName(sess)} · ${fmtDate(sess.date)}`))}</p></div>
+      <div class="sheet-foot"><button type="button" class="btn" data-ask="">${esc(t("cancel"))}</button><span class="grow"></span>${b(mine)}${b(mine==="he"?"en":"he")}</div></div>`;
+    const done=v=>{ if(askOpen!==done) return; askOpen=null; box.remove(); try{ prev&&prev.focus(); }catch{} res(v||null); };
+    box.addEventListener("click", e=>{ e.stopPropagation(); const x=e.target.closest("[data-ask]"); if(x) done(x.dataset.ask); else if(e.target===box) done(null); });
+    askOpen && askOpen(null); askOpen=done;
+    document.body.appendChild(box);
+    setTimeout(()=>box.querySelector(`[data-ask="${mine}"]`).focus(),30);
+  });
+}
 /* "How was it paid?": one tap on a method marks the session paid. The last method used comes first. */
 const methodsOrdered = () => { const last=S.settings.lastMethod; return last && METHODS.includes(last) ? [last, ...METHODS.filter(m=>m!==last)] : METHODS; };
 const payMethodOf = s => (s && s.paid===true && s.paymentId && S.payments.get(s.paymentId)?.method) || "";
@@ -2185,7 +2202,7 @@ function sessionSheet(id, preset={}){
   let scope="one";
   const curPay = s.paid===true && s.paymentId ? S.payments.get(s.paymentId) : null, others=(curPay?.sessionIds||[]).filter(x=>x!==id).length;
   const sharedNote = others ? `<span class="hint" id="paymethod-shared" hidden>${esc(t("payMethodShared").replace("{n}",others))}</span>` : "";
-  const body=`<div class="field"><label for="s-client">${esc(t("client"))}</label><select id="s-client" name="clientId">${clientOptions(s.clientId)}</select></div>
+  const body=`${id&&s.clientId?`<div class="actions"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">⧉ ${esc(t("copyInvite"))}</button></div>`:""}<div class="field"><label for="s-client">${esc(t("client"))}</label><select id="s-client" name="clientId">${clientOptions(s.clientId)}</select></div>
    <div class="grid3"><div class="field"><label for="s-date">${esc(t("date"))}</label><input id="s-date" name="date" type="date" value="${esc(s.date)}"></div>
    <div class="field"><label for="s-time">${esc(t("time"))}</label><input id="s-time" name="time" type="time" value="${esc(s.time)}"></div>
    <div class="field"><label for="s-dur">${esc(t("duration"))}</label><input id="s-dur" name="durationMin" inputmode="numeric" value="${esc(s.durationMin)}"></div></div>
@@ -2201,7 +2218,6 @@ function sessionSheet(id, preset={}){
    <div id="paid-f" style="display:flex;flex-direction:column;gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s-paid" name="paid" ${s.paid===true?"checked":""} style="width:18px;height:18px;accent-color:var(--good)"> ${esc(t("paidBox"))}</label><span class="hint" style="color:var(--muted);font-size:.82rem">${esc(t("paidHint"))}</span>
      <div class="field" id="paymethod-f" ${s.paid===true?"":"hidden"}><label for="s-paymethod">${esc(t("method"))}</label><select id="s-paymethod" name="payMethod">${methodsOrdered().map(m=>opt(m,t(m),m===(payMethodOf(s)||methodsOrdered()[0]))).join("")}</select>${sharedNote}</div></div>
    <div class="field"><label for="s-notes">${esc(t("note"))}</label><textarea id="s-notes" name="notes" style="min-height:56px">${esc(s.notes)}</textarea></div>
-   ${id&&s.clientId?`<div class="actions"><button type="button" class="btn small" data-act="copyInvite" data-id="${esc(id)}">${esc(t("copyInvite"))}</button></div>`:""}
    ${S.settings.calendarSync?"":`<div class="future">${esc(t("calendarSoon"))}</div>`}`;
   pendingDelete = id ? async()=>{
     if(scope==="following" && series?.others.length){ await deleteFollowing(s, series.others); return; }
@@ -3227,8 +3243,9 @@ function calAddLink(sess, ml, vals){
   if(remote && vals.link) q.set("details",vals.link+(vals.passcode?`\n${ml==="he"?"סיסמה":"Passcode"}: ${vals.passcode}`:""));
   return "https://calendar.google.com/calendar/render?"+q.toString();
 }
-function inviteText(sess){
-  const c=S.clients.get(sess.clientId)||{}; const ml=c.msgLang==="en"?"en":"he", loc=ml==="he"?"he-IL":"en-GB";
+const clientMsgLang = sess => S.clients.get(sess.clientId)?.msgLang==="en"?"en":"he";
+function inviteText(sess, ml=clientMsgLang(sess)){
+  const c=S.clients.get(sess.clientId)||{}; ml=ml==="en"?"en":"he"; const loc=ml==="he"?"he-IL":"en-GB";
   const full=(c.name||sess.calTitle||"").replace(/\(.*?\)/g,"").trim();
   const d=new Date(sess.date+"T12:00"), remote=sess.mode==="remote";
   const vals={name:full.split(/\s+/)[0]||"", fullName:full,
@@ -3284,7 +3301,7 @@ document.addEventListener("click", async e=>{
     else { const x=new Date(d+"T12:00"); x.setDate(1); x.setMonth(x.getMonth()+n); ui.calDate=isoDay(x); }
     render(); }
   else if(a==="pickAll"||a==="pickNone"){ const f=document.getElementById("sheet-form"); if(f){ f.querySelectorAll('input[name="sess"]').forEach(x=>x.checked=(a==="pickAll")); f.dispatchEvent(new Event("change",{bubbles:true})); const sess=f.querySelector('input[name="sess"]'); if(sess) sess.dispatchEvent(new Event("change",{bubbles:true})); } }
-  else if(a==="copyInvite"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(inviteText(x), t("copyInvite")); }
+  else if(a==="copyInvite"){ const x=S.sessions.get(el.dataset.id); const ml=x&&await pickMsgLang(x); if(ml) await copyText(inviteText(x, ml), t("copyInvite")); }
   else if(a==="msgLang"){ msgEditLang=el.dataset.l; document.querySelectorAll("#msg-form .msg-lang").forEach(x=>x.hidden=x.dataset.ml!==msgEditLang); el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===el))); }
   else if(a==="msgReset"){ const ml=msgEditLang||(lang==="en"?"en":"he"); for(const k of ["clinic","zoom"]){ const ta=document.getElementById(`msg-${ml}-${k}`); if(ta) ta.value=MSG_DEFAULTS[ml][k]; } }
   else if(a==="copyLink"){ const x=S.sessions.get(el.dataset.id); if(x) await copyText(x.zoomJoinUrl||"", t("copyLinkOnly")); }
