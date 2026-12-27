@@ -439,6 +439,7 @@ const T = {
   msgEditLang:"נוסח בשפה", msgClinic:"פגישה בקליניקה", msgZoom:"פגישה בזום", msgReset:"החזרת הנוסח המקורי",
   msgTokens:"אפשר לכתוב את המילים האלה בסוגריים מסולסלים, והן יוחלפו בפרטי הפגישה:", msgTokensDrop:"שורה עם מילה שאין לה ערך (למשל סיסמה, כשאין) לא תופיע.",
   tokName:"שם פרטי", tokFullName:"שם מלא", tokDay:"יום בשבוע", tokDate:"תאריך", tokTime:"שעה", tokDuration:"משך בדקות", tokAddress:"כתובת הקליניקה", tokLink:"קישור לזום", tokPasscode:"סיסמת זום", tokCalLink:"קישור להוספת הפגישה ליומן של המטופל", calEvTitle:"פגישה עם מירב",
+  msgHidePass:"בלי סיסמת זום כשהיא כבר בקישור", msgHidePassHint:"כשהקישור של זום כבר כולל את הסיסמה, המטופל נכנס בלחיצה והשורה עם הסיסמה לא תופיע בהודעה. אם הקישור לא כולל סיסמה, היא תישלח כרגיל.",
   msgLang:"שפת ההודעות למטופל", copyLangAsk:"באיזו שפה להעתיק את ההודעה ל{who}?",
   noSessionsDay:"אין פגישות ביום הזה.", noClientYet:"לבחור לקוח/ה",
   cv_day:"יום", cv_week:"שבוע", cv_month:"חודש", cv_list:"רשימה",
@@ -591,6 +592,7 @@ const T = {
   msgEditLang:"Text in", msgClinic:"Clinic session", msgZoom:"Zoom session", msgReset:"Restore the original text",
   msgTokens:"Write these words in curly braces and they are replaced with the session details:", msgTokensDrop:"A line with a word that has no value (such as a passcode, when there is none) is left out.",
   tokName:"First name", tokFullName:"Full name", tokDay:"Weekday", tokDate:"Date", tokTime:"Time", tokDuration:"Length in minutes", tokAddress:"Clinic address", tokLink:"Zoom link", tokPasscode:"Zoom passcode", tokCalLink:"Link that adds the session to the client's calendar", calEvTitle:"Session with Merav",
+  msgHidePass:"Leave out the Zoom passcode when it is already in the link", msgHidePassHint:"When the Zoom link already includes the passcode, the client joins with one tap and the passcode line is left out of the message. If the link has no passcode in it, the passcode is sent as usual.",
   msgLang:"Language of messages to the client", copyLangAsk:"Which language should the message for {who} be in?",
   noSessionsDay:"No sessions on this day.", noClientYet:"choose a client",
   cv_day:"Day", cv_week:"Week", cv_month:"Month", cv_list:"List",
@@ -1780,6 +1782,7 @@ function msgPanelHTML(){
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${esc(t("msgEditLang"))}</span><div class="seg" role="group"><button type="button" data-act="msgLang" data-l="he" aria-pressed="${cur==="he"}">עברית</button><button type="button" data-act="msgLang" data-l="en" aria-pressed="${cur==="en"}">English</button></div></div>
       ${["he","en"].map(ml=>`<div class="msg-lang" data-ml="${ml}" ${ml===cur?"":"hidden"}><div class="grid2">${box(ml,"clinic")}${box(ml,"zoom")}</div></div>`).join("")}
       <div class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("msgTokens"))}<ul class="msg-tokens">${MSG_TOKENS.map(tok).join("")}</ul>${esc(t("msgTokensDrop"))}</div>
+      <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="msg-hidepass" name="msgHidePass" ${S.settings.msgHidePass?"checked":""} style="margin-top:5px"><span><b>${esc(t("msgHidePass"))}</b><br><span class="hint" style="color:var(--muted);font-size:.85rem">${esc(t("msgHidePassHint"))}</span></span></label>
       <div class="actions"><button class="btn primary" type="submit">${esc(t("save"))}</button><button class="btn ghost" type="button" data-act="msgReset">${esc(t("msgReset"))}</button></div></form></section>`;
 }
 function viewSettings(){
@@ -3233,6 +3236,10 @@ function fillTemplate(tpl, vals){
   return tpl.split("\n").filter(line=>!MSG_TOKENS.some(k=>line.includes(`{${k}}`) && !vals[k])).join("\n")
     .replace(/\{(\w+)\}/g,(m,k)=>MSG_TOKENS.includes(k)?String(vals[k]??""):m).replace(/\n{3,}/g,"\n\n").trim();
 }
+/* Zoom puts the (encoded) passcode in the join link as ?pwd=…, and then the client is not asked for it. */
+const linkHasPasscode = url => { try{ return !!new URL(url).searchParams.get("pwd"); }catch{ return false; } };
+/* Drops the lines that are only about the passcode. A line that also holds another word (such as the link) stays whole. */
+const withoutPasscodeLines = tpl => tpl.split("\n").filter(line=>!line.includes("{passcode}") || MSG_TOKENS.some(k=>k!=="passcode" && line.includes(`{${k}}`))).join("\n");
 /* A Google Calendar "add event" link the client taps to save the session (no sign-in to the app needed). Times are Israel time. */
 function calAddLink(sess, ml, vals){
   if(!sess.date || !/^\d\d:\d\d$/.test(sess.time||"")) return "";
@@ -3255,8 +3262,9 @@ function inviteText(sess, ml=clientMsgLang(sess)){
     address:S.settings.clinicAddress||"",
     link:remote?(sess.zoomJoinUrl||S.settings.zoomPersonalLink||""):""};
   vals.passcode=remote?(sess.zoomPassword||(vals.link&&vals.link===S.settings.zoomPersonalLink?S.settings.zoomPersonalPasscode:"")||""):"";
-  vals.calLink=calAddLink(sess, ml, vals);
-  return fillTemplate(msgTemplate(ml, remote?"zoom":"clinic"), vals);
+  const hidePass=!!S.settings.msgHidePass && linkHasPasscode(vals.link), tpl=msgTemplate(ml, remote?"zoom":"clinic");
+  vals.calLink=calAddLink(sess, ml, hidePass?{...vals, passcode:""}:vals);
+  return fillTemplate(hidePass?withoutPasscodeLines(tpl):tpl, vals);
 }
 async function copyText(txt, title){
   try{ await navigator.clipboard.writeText(txt); toast(t("copiedInvite")); }
@@ -3376,7 +3384,7 @@ document.addEventListener("submit", e=>{
   if(e.target.id==="msg-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)), m={};
     /* The original text is stored as "" so a later change to the defaults still reaches her. */
     for(const ml of ["he","en"]){ m[ml]={}; for(const k of ["clinic","zoom"]){ const v=(f[`${ml}_${k}`]||"").replace(/\r/g,"").trim(); m[ml][k]=v===MSG_DEFAULTS[ml][k]?"":v; } }
-    saveSettings({msgTemplates:m}).then(()=>toast(t("saved"))); }
+    saveSettings({msgTemplates:m, msgHidePass:f.msgHidePass==="on"}).then(()=>toast(t("saved"))); }
   if(e.target.id==="settings-form"){ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
     saveSettings({defaultFee:num(f.defaultFee)||350, defaultDuration:num(f.defaultDuration)||50}).then(()=>toast(t("saved"))); }
 });
